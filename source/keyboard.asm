@@ -178,6 +178,9 @@ KB_POLL_NO_KEY:
 ;; Scan the C64 matrix. Shift and right-shift are modifiers, not characters.
 ;; Return a keymap character in A, or zero if no printable key is down.
 ;;
+;; Matrix wiring: AY port A drives C64 columns (PA0..PA7), port B reads rows
+;; (PB0..PB7), both active low. The keymap is laid out as [PA][PB].
+;;
 KB_SCANKEYS:
     CALL PSGIOCFG
 
@@ -191,21 +194,22 @@ KB_SCANKEYS:
 KB_SCAN_SHIFT:
     CALL KB_READ_ROWS
     LD A, (KBDCOLMSK)
-    CP $7F                         ; C64 left shift: row 1, column 7
+    CP $FD                         ; C64 left shift: PA1, PB7
     JR NZ, KB_CHECK_RIGHT_SHIFT
     LD A, (KBDROWMSK)
-    AND $02
+    AND $80
     JR Z, KB_SHIFT_PRESSED
 KB_CHECK_RIGHT_SHIFT:
     LD A, (KBDCOLMSK)
-    CP $EF                         ; C64 right shift: row 6, column 4
+    CP $BF                         ; C64 right shift: PA6, PB4
     JR NZ, KB_NEXT_SHIFT
     LD A, (KBDROWMSK)
-    AND $40
+    AND $10
     JR Z, KB_SHIFT_PRESSED
 KB_NEXT_SHIFT:
     LD A, (KBDCOLMSK)
-    RRCA
+    SCF
+    RRA                            ; Walk active-low bit down through PA7..PA0
     JP C, KB_SCAN_SHIFT
     JR KB_SCAN_KEY_START
 
@@ -234,7 +238,8 @@ KB_SCAN_KEY:
 
 KB_NEXT_KEY:
     LD A, (KBDCOLMSK)
-    RRCA
+    SCF
+    RRA                            ; Walk active-low bit down through PA7..PA0
     JP C, KB_SCAN_KEY
     LD A, $FF
     LD (KBDROWMSK), A
@@ -262,21 +267,22 @@ KB_READ_ROWS:
 
 KB_REMOVE_SHIFT:
     LD A, (KBDCOLMSK)
-    CP $7F
+    CP $FD                         ; Left shift column (PA1)
     JR NZ, KB_REMOVE_RIGHT_SHIFT
     LD A, (KBDROWMSK)
-    OR $02
+    OR $80                         ; Ignore left shift row (PB7)
     LD (KBDROWMSK), A
     RET
 KB_REMOVE_RIGHT_SHIFT:
-    CP $EF
+    CP $BF                         ; Right shift column (PA6)
     RET NZ
     LD A, (KBDROWMSK)
-    OR $40
+    OR $10                         ; Ignore right shift row (PB4)
     LD (KBDROWMSK), A
     RET
 
 ;; KB_KEYCODE maps the current row/column masks to a character in A.
+;; Keymap index = PA_index * 8 + PB_index.
 KB_KEYCODE:
     LD A, (KBDCOLMSK)
     CALL KB_MASK_INDEX
@@ -288,13 +294,13 @@ KB_KEYCODE:
     JR C, KB_KEYCODE_INVALID
     LD (KBDROW), A
 
-    LD A, (KBDROW)
+    LD A, (KBDCOL)                 ; PA index selects the keymap row
     SLA A
     SLA A
     SLA A
     LD B, A
-    LD A, (KBDCOL)
-    ADD B
+    LD A, (KBDROW)                 ; PB index selects the key within row
+    ADD A, B
     LD E, A
     LD D, 0
     CALL GETKEYMAP
