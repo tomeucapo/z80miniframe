@@ -376,9 +376,14 @@ RPTFLL1:        push    bc
 ;       A = Character to output
 
 VDP_PUTCHAR::   
+                PUSH  AF                ; Save character to print
                 LD    A, (VDP_READY)        
                 CP    0
-                RET   Z  
+                JR    NZ, VDP_PUTC_RDY
+                POP   AF
+                RET
+
+VDP_PUTC_RDY:   POP   AF                ; Restore character to print
 
                 PUSH AF
                 PUSH DE
