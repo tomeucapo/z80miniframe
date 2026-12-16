@@ -149,8 +149,8 @@ INIT::
                 endif
                 CALL      PPI_LED_BLINK          ; PPI LED Hello world welcome
                         
-               xor  A
-               ld   (TMRCNT), A                
+               LD   A, 25
+               LD   (TMRCNT), A                ; 25 * 20ms PIT ticks = 0.5s blink
 
                LD   A, 1
                LD   (CURSORSTATE), A   
@@ -190,10 +190,18 @@ INT_HND_PIT:   DI
 
                CALL   PIT_RESET
 
-               ; Blink text cursor and D1 LED together when cursor is enabled.
+               ; Blink text cursor and D1 LED together every 0.5 seconds.
+               ; PIT ticks ~20ms; count 25 ticks = 0.5s.
                LD     A,(ENABLEDCURSOR)
                OR     A
                JR     Z,PIT_NO_BLINK
+
+               LD     A,(TMRCNT)
+               DEC    A
+               LD     (TMRCNT),A
+               JR     NZ,PIT_NO_BLINK
+               LD     A,25
+               LD     (TMRCNT),A
 
                CALL   VDP_BLINK_CURSOR
 
