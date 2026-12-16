@@ -4519,9 +4519,14 @@ CSAVE:
         jr      Z,SAVE1         ; no, jump over
         ret
 
-SAVE1: 
+SAVE1:
+        PUSH    HL              ; Save code-string ptr (at 00 or ':').
+                                ; CASWRFILE destroys HL, and on return
+                                ; RUNCNT tests (HL) for 00/':' - without
+                                ; restoring it, it reads garbage and
+                                ; raises a spurious ?SN Error.
         ld      HL,(PROGND)
-        ld      DE,PROGST             
+        ld      DE,PROGST
 
         xor     a               ; Check if exists program in memory or not
         sbc     hl, de
@@ -4531,7 +4536,7 @@ SAVE1:
         jp      nz, prsave
         ld      a,l
         cp      $03
-        ret     z
+        jr      z,SAVE_DONE
 
 prsave:
         ld      HL,(PROGND)     ; End of program
@@ -4547,7 +4552,12 @@ prsave:
         ld      de, (BASTXT)
         call    CASWRFILE
 
+        pop     hl              ; Restore code-string ptr for RUNCNT
         xor     a
+        ret
+
+SAVE_DONE:
+        pop     hl              ; Restore code-string ptr for RUNCNT
         ret
 
 CLOAD:

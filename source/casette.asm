@@ -111,6 +111,13 @@ FULL_BLOCK:
             LD  A, MaxDataLen
             LD  (CCHUNK), A
 WRITE_BLOCK:
+            ; Leader before every block: the reader re-acquires sync
+            ; (CRRSYNC=0) at each block, so a single $55 preamble byte
+            ; leaves too little margin - notably for the EOF block.
+            LD  B, LeadLen
+            CALL CASWRLEADER
+            LD  A, (CCHUNK)
+            LD  B, A
             LD  C, BlkDataType
             LD  DE, (CDPTR)
             CALL CASWRBLOCK
@@ -126,6 +133,8 @@ WRITE_BLOCK:
             JR  SNDBLK
 
 SEND_EOF:
+            LD  B, LeadLen          ; Leader before EOF block (see WRITE_BLOCK)
+            CALL CASWRLEADER
             LD  B, 0
             LD  C, BlkEOFType
             LD  DE, (CDPTR)
@@ -275,28 +284,28 @@ CASRDFILE::
             LD  (CFLEN), A
 RFILE_NAME_LEN_OK:
             CALL PPI_RCAL
-            JP  C, RFILE_ERROR
+            JP  C, RERR1
 
             ; First block must be a 15-byte BASIC namefile.
             LD  HL, NameFileLen
             LD  (CBMAX), HL
             LD  DE, CNMBUF
             CALL CASRDBLOCK
-            JP  C, RFILE_ERROR
+            JP  C, RERR2
             CP  BlkNameFileType
-            JP  NZ, RFILE_ERROR
+            JP  NZ, RERR3
             LD  A, B
             CP  NameFileLen
-            JP  NZ, RFILE_ERROR
+            JP  NZ, RERR4
             LD  A, (CNMBUF+8)       ; Only tokenised BASIC files supported
             OR  A
-            JP  NZ, RFILE_ERROR
+            JP  NZ, RERR5
             LD  A, (CNMBUF+9)       ; Reject ASCII text BASIC files
             OR  A
-            JP  NZ, RFILE_ERROR
+            JP  NZ, RERR5
             LD  A, (CNMBUF+10)      ; BASIC data is continuous
             OR  A
-            JP  NZ, RFILE_ERROR
+            JP  NZ, RERR5
 
             ; If a name was supplied, compare it with the padded 8-byte field.
             LD  A, (CFLEN)
@@ -322,7 +331,7 @@ RFILE_NAME_SPACE:
             LD  A, ' '
 RFILE_NAME_COMPARE:
             CP  (HL)
-            JP  NZ, RFILE_ERROR
+            JP  NZ, RERR6
             INC HL
             DJNZ RFILE_NAME_LOOP
 
@@ -335,11 +344,11 @@ RFILE_DATA:
             LD  (CBMAX), HL
             LD  DE, (CDPTR)
             CALL CASRDBLOCK
-            JP  C, RFILE_ERROR
+            JP  C, RERR7
             CP  BlkEOFType
             JR  Z, RFILE_EOF
             CP  BlkDataType
-            JP  NZ, RFILE_ERROR
+            JP  NZ, RERR8
 
             LD  (CDPTR), DE
             LD  A, B
@@ -361,27 +370,97 @@ RFILE_EOF:
             JR  NZ, RFILE_CHECK_END
             LD  A, L
             CP  2
-            JP  C, RFILE_ERROR
+            JP  C, RERR9
 RFILE_CHECK_END:
             LD  HL, (CDPTR)
             DEC HL
             LD  A, (HL)
             OR  A
-            JP  NZ, RFILE_ERROR
+            JP  NZ, RERR10
             DEC HL
             LD  A, (HL)
             OR  A
-            JP  NZ, RFILE_ERROR
+            JP  NZ, RERR10
             LD  DE, (CDPTR)
             CALL CASMOF
             EI
             OR  A                       ; Successful return, carry clear
             RET
 
+; Error stage codes (stored in CCHUNK, unused by the reader):
+; 1=RCAL 2=namefile block 3=namefile type 4=namefile len 5=metadata
+; 6=name mismatch 7=data/EOF block 8=data type 9=EOF size 10=A=end check
+RERR1:      LD  A, 1
+            JR  RERR_SET
+RERR2:      LD  A, 2
+            JR  RERR_SET
+RERR3:      LD  A, 3
+            JR  RERR_SET
+RERR4:      LD  A, 4
+            JR  RERR_SET
+RERR5:      LD  A, 5
+            JR  RERR_SET
+RERR6:      LD  A, 6
+            JR  RERR_SET
+RERR7:      LD  A, 7
+            JR  RERR_SET
+RERR8:      LD  A, 8
+            JR  RERR_SET
+RERR9:      LD  A, 9
+            JR  RERR_SET
+RERR10:     LD  A, 10
+RERR_SET:
+            LD  (CCHUNK), A
+            JP  RFILE_ERROR
+
 RFILE_ERROR:
             CALL CASMOF
             EI
+            CALL PR_RFILE_ERROR
             SCF
+            RET
+
+; Print "CASERR <stage> <bytes loaded, hex>" before the ?IO Error.
+PR_RFILE_ERROR:
+            LD  HL, CASERRMSG
+            CALL CON_PRINT
+            LD  A, (CCHUNK)
+            CP  10
+            JR  C, CASERR_DIGIT
+            ADD A, 55             ; 10 -> 'A'
+            JR  CASERR_OUT
+CASERR_DIGIT:
+            ADD A, 48             ; '0'
+CASERR_OUT:
+            PUSH HL
+            CALL CON_PUTC
+            POP  HL
+            LD  A, ' '
+            PUSH HL
+            CALL CON_PUTC
+            POP  HL
+            LD  HL, (CLDSIZ)
+            LD  B, 4
+CASERR_HEX:
+            PUSH BC
+            PUSH HL
+            ADD HL, HL
+            ADD HL, HL
+            ADD HL, HL
+            ADD HL, HL
+            LD  A, H
+            AND $0F
+            CP  10
+            JR  C, CASERR_HEX_DIGIT
+            ADD A, 55
+            JR  CASERR_HEX_PUT
+CASERR_HEX_DIGIT:
+            ADD A, 48
+CASERR_HEX_PUT:
+            CALL CON_PUTC
+            POP  HL
+            POP  BC
+            DJNZ CASERR_HEX
             RET
 
 PR_RFILE_FOUND:
@@ -545,3 +624,4 @@ RDFIND_TEST:
 CASWRMSG:       .BYTE "Saving file: ", 0
 CASRDSEARCHMSG: .BYTE "Searching ...", 0
 CASRDFOUNDMSG:  .BYTE "Found: ", 0
+CASERRMSG:      .BYTE "CASERR ", 0
