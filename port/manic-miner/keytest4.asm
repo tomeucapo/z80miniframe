@@ -6,7 +6,7 @@
 ; If it hangs inside the shim, the screen freezes mid-line.
 ;************************************************************************
 WRTPSG      .EQU    $8300
-RDPSG       .EQU    $8349
+RDPSG       .EQU    $834D
 
                 .ORG    $8700
 START:          DI

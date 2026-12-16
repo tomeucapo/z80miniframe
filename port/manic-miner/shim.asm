@@ -33,6 +33,7 @@ VDPDATA     .EQU    $004E
 ; WRTPSG: A = register, E = data. Preserves BC/DE/HL.
 ;----------------------------------------------------------------------
 WRTPSG:         PUSH    BC
+                PUSH    DE
                 PUSH    HL
                 PUSH    AF              ; saved register number
                 CP      7
@@ -57,10 +58,12 @@ WRTPSG:         PUSH    BC
                 POP     DE
                 LD      (HL),E          ; shadow latch for RDPSG
                 POP     HL
+                POP     DE
                 POP     BC
                 RET
 WPX:            POP     AF              ; discard saved register
                 POP     HL
+                POP     DE
                 POP     BC
                 RET
 WP7:              ; R7: force keyboard I/O directions, keep tone/noise bits
@@ -76,6 +79,7 @@ WP7:              ; R7: force keyboard I/O directions, keep tone/noise bits
                 LD      BC,AYDATA
                 OUT     (C),A
                 POP     HL
+                POP     DE
                 POP     BC
                 RET
 
@@ -85,6 +89,7 @@ WP7:              ; R7: force keyboard I/O directions, keep tone/noise bits
 ; (no joystick pressed).
 ;----------------------------------------------------------------------
 RDPSG:          PUSH    BC
+                PUSH    DE              ; game $983C keeps its loop counter in D
                 PUSH    HL
                 CP      7
                 JR      Z,RP7
@@ -96,14 +101,17 @@ RDPSG:          PUSH    BC
                 ADD     HL,DE
                 LD      A,(HL)
                 POP     HL
+                POP     DE
                 POP     BC
                 RET
 RP7:            LD      A,(SHADOW7)
                 POP     HL
+                POP     DE
                 POP     BC
                 RET
 RPFF:           LD      A,$FF
                 POP     HL
+                POP     DE
                 POP     BC
                 RET
 
