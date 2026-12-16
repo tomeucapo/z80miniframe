@@ -64,25 +64,30 @@ CHIMPSOUND::
              PUSH   AF
              PUSH   BC
 
-             LD     A, 7
-             LD     C, 62
+             LD     A, AYMIXCTRL
+             LD     C, 00111110b      ; Tone A on, tone B/C off, noise off
              CALL   AYREGWRITE
-             LD     D, 1
 
-LOOP1VOL:    LD     A, 8
+             LD     A, 1              ; Channel A period coarse = 1
+             LD     C, 1
+             CALL   AYREGWRITE
+
+             LD     D, 1              ; Volume ramp 1..12
+
+LOOP1VOL:    LD     A, 8              ; Channel A volume
              LD     C, D
              CALL   AYREGWRITE
 
-             LD     E, 0
-LOOP2PITCH:  LD     A, 1
+             LD     E, 200            ; Start period fine (lower pitch)
+LOOP2PITCH:  LD     A, 0              ; Channel A period fine
              LD     C, E
              CALL   AYREGWRITE
 
-             LD     BC,200
+             LD     BC, 200
              CALL   PAUSE
              
-             INC    E
-             LD     A, 7
+             DEC    E
+             LD     A, 40             ; End period fine (higher pitch)
              CP     E
              JR     NZ, LOOP2PITCH   
 
@@ -92,12 +97,14 @@ LOOP2PITCH:  LD     A, 1
 
              INC    D
              LD     A, D
-             CP     20
+             CP     12               ; Max volume (keep within 0-15)
              JR     NZ, LOOP1VOL
 
-             LD     A, 8
+             LD     A, 8              ; Silence
              LD     C, 0
              CALL   AYREGWRITE   
+
+             CALL   PSGIOCFG          ; Restore keyboard I/O port directions
 
              POP    BC
              POP    AF
