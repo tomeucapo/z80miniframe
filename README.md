@@ -43,6 +43,8 @@ The firmware provides:
 - CompactFlash IDE PIO routines for 512-byte LBA28 sector reads and writes
 - Interrupt-mode 2 support and firmware service routines at `RST $20`
 
+With the C64-type keyboard, `CTRL+1` to `CTRL+8` and `C=+1` to `C=+8` select the global text foreground colour (like BASIC `COLOR`), without typing the digit: `CTRL+1` is black (`BLK`), followed by white, red, cyan, purple, green, blue and yellow; the Commodore key selects the second series, where `C=+1` is orange, approximated with TMS9918 dark yellow (code 10) because the TMS9918 palette has no exact orange. This applies to text modes 0 and 1.
+
 The CompactFlash routines use the `$A0-$A7` I/O ports. Call `CF_INIT` before
 transfers, then set the four-byte little-endian `CF_LBA` and two-byte
 little-endian `CF_BUFFER` values and call `CF_READ_SECTOR` or

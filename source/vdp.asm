@@ -32,6 +32,12 @@ VDP_INIT::      PUSH DE
                 CALL VDP_RESET_VRAM
                 CALL VDP_SET_MODE
 
+                ; Text colour tracking (used by the keyboard colour keys)
+                LD A, 15
+                LD (SCR_COLOR_FG), A
+                LD A, 5
+                LD (SCR_COLOR_BG), A
+
                 LD A, (SCR_MODE)
                 CP $02
                 JR Z, INIT2
@@ -610,6 +616,20 @@ ENDPRT:         POP HL
 
 VDP_SETCOLOR::
         PUSH BC
+
+        ; Keep SCR_COLOR_FG/BG in sync with the colour byte in A so the
+        ; keyboard colour keys preserve a background set by BASIC COLOR.
+        LD C, A
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        AND $0F
+        LD (SCR_COLOR_FG), A
+        LD A, C
+        AND $0F
+        LD (SCR_COLOR_BG), A
+        LD A, C
 
         LD B, A                 ; Detects if not TEXT Mode you need change first color table
         LD A, (SCR_MODE)        ; and then sets 7 register to set backdrop color.

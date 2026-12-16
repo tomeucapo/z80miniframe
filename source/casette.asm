@@ -465,7 +465,59 @@ CASERR_HEX_PUT:
             POP  HL
             POP  BC
             DJNZ CASERR_HEX
+            ; Stage 1/B (calibration): also dump measured period range.
+            ; MIN=FF MAX=00 SYNC=0: never locked (PA4 static/no edges).
+            ; MIN=FF MAX=00 SYNC=1: locked but every period overflowed.
+            LD  A, (CCHUNK)
+            CP  1
+            JR  Z, CASERR_STAGE1
+            CP  11
+            JR  NZ, CASERR_RET
+CASERR_STAGE1:
+            CALL CON_NL         ; second line, fits 40-column screens
+            LD  HL, CASERRMINMSG
+            CALL CON_PRINT
+            LD  A, (CRRMIN)
+            CALL PR_HEX8
+            LD  HL, CASERRMAXMSG
+            CALL CON_PRINT
+            LD  A, (CRRMAX)
+            CALL PR_HEX8
+            LD  HL, CASERRVALMSG
+            CALL CON_PRINT
+            LD  A, (CRRVAL)
+            CALL PR_HEX8
+            LD  HL, CASERRSYNCMSG
+            CALL CON_PRINT
+            LD  A, (CRRSYNC)
+            ADD A, 48
+            JP  CON_PUTC        ; tail-call: returns to RFILE_ERROR
+CASERR_RET:
             RET
+
+; Print A as two hex digits. Clobbers A, preserves HL/BC.
+PR_HEX8:
+            PUSH AF
+            RRCA
+            RRCA
+            RRCA
+            RRCA
+            CALL PR_HEX4
+            POP  AF
+            CALL PR_HEX4
+            RET
+
+; Print low nibble of A as one hex digit.
+PR_HEX4:
+            AND $0F
+            CP  10
+            JR  C, PR_HEX4_DIGIT
+            ADD A, 55
+            JR  PR_HEX4_OUT
+PR_HEX4_DIGIT:
+            ADD A, 48
+PR_HEX4_OUT:
+            JP  CON_PUTC
 
 PR_RFILE_FOUND:
             LD  HL, CASRDFOUNDMSG
@@ -629,3 +681,7 @@ CASWRMSG:       .BYTE "Saving file: ", 0
 CASRDSEARCHMSG: .BYTE "Searching ...", 0
 CASRDFOUNDMSG:  .BYTE "Found: ", 0
 CASERRMSG:      .BYTE "CASERR ", 0
+CASERRMINMSG:   .BYTE " MIN=", 0
+CASERRMAXMSG:   .BYTE " MAX=", 0
+CASERRVALMSG:   .BYTE " VAL=", 0
+CASERRSYNCMSG:  .BYTE " SYNC=", 0
