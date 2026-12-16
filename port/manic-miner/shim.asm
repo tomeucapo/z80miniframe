@@ -360,7 +360,9 @@ SHIFTDET:       .DB     0               ; 1 if either SHIFT is held
 SHADOW7:        .DB     $40             ; PSG R7 shadow (dirs forced)
 MASKB:          .DB     0               ; SNSMAT running bitmask
 SCANCTR:        .DB     0               ; SCAN loop counter
-POSCODE:        .DB     $7F,$BF,$DF,$EF,$F7,$FB,$FD,$FE  ; ~(1<<PA)
+POSCODE:        .DB     $FE,$FD,$FB,$F7,$EF,$DF,$BF,$7F  ; ~(1<<PA): driven
+                ; low bit k selects firmware PA index k (KB_MASK_INDEX:
+                ; first zero bit from bit 0; mask $FE -> PA0 ... $7F -> PA7)
 
 ;----------------------------------------------------------------------
 ; Loader: run with monitor G<LOADER>. Sets up stack/interrupts,

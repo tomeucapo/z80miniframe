@@ -86,7 +86,8 @@ TMRCNT          .EQU     CURSORSTATE+$01          ; $801A
 PIT_TICKS       .EQU     TMRCNT+$01               ; (2) Free-running PIT tick counter, 16-bit little-endian. Byte TMRCNT+3 was unused padding before ENABLEDCURSOR.
 CURBACK         .EQU     TMRCNT+$03               ; (1) Character saved under the visible cursor, restored when it is dropped/moved
 ENABLEDCURSOR   .EQU     TMRCNT+$04               ; $808A
-ENABLECTC       .EQU     ENABLEDCURSOR+$01        ; $808B
+ENABLECTC       .EQU     ENABLEDCURSOR+$01        ; $808B (2 bytes, unused: only referenced from commented-out code)
+CASMOT          .EQU     ENABLECTC                ; (1) Cassette motor relay mask while motor is on (PC1). Moved here from just below BASIC_WRKSPC: that slot is overwritten by every BASIC stack push (SP starts at BASIC_WRKSPC), which made the PIT LED gate see a stale non-zero "motor on" and skip the LED mirror in BASIC.
 CHASNDDTN       .EQU     ENABLECTC+$02            ; $808D
 CHBSNDDTN       .EQU     CHASNDDTN+$02            ; $808F
 CHCSNDDTN       .EQU     CHBSNDDTN+$02            ; $8091
@@ -180,9 +181,9 @@ CRRSYNC         .EQU     CRRTHR+1     ; Period detector has acquired an edge
 CRRWIN          .EQU     CRRSYNC+1    ; Sliding sync-byte window
 CRRBITS         .EQU     CRRWIN+1     ; Bits seen while searching sync
 CRRVAL          .EQU     CRRBITS+1    ; Temporary received bit/period
-CASMOT          .EQU     CRRVAL+1     ; PC1 relay mask while cassette motor is on
+CASPAD          .EQU     CRRVAL+1     ; (1) Unused padding (was CASMOT; see CASMOT at ENABLECTC above)
 
-BASIC_WRKSPC    .EQU     CASMOT+1
+BASIC_WRKSPC    .EQU     CASPAD+1
 
 TEMPSTACK       .EQU     BASIC_WRKSPC+$61                  ;  Top of BASIC line input buffer so is "free ram" when BASIC resets 
 
