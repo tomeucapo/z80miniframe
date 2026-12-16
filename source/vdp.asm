@@ -836,7 +836,7 @@ VDP_LOCATE::
         JR Z, LOC_POP           ; Already off: SCR_CUR_* cell is not
                                 ; cursor-owned, leave its contents alone
         XOR A
-        CALL VDP_PUT_CURSOR     ; Hide: write blank at old cursor cell
+        CALL VDP_PUT_CURSOR     ; Hide: restore the char under the cursor block
         XOR A
         LD (ENABLEDCURSOR), A   ; Stop the PIT blink painting at the
         LD (CURSORSTATE), A     ; new target position
@@ -844,6 +844,21 @@ LOC_POP:
         POP DE
         POP AF
 VDP_SETPOS:
+        ; Internal entry (PUTCHAR/scroll/home): restore the character
+        ; under the old cursor before SCR_CUR_* move (a no-op for the
+        ; callers that already dropped it, and after the LOCATE prelude
+        ; above). Without this, PUTCHAR overwrites the glyph cell while
+        ; CURSORSTATE stays 1 with SCR_CUR_* already moved, so the next
+        ; show would not re-save and a later drop would restore the
+        ; wrong character (and the wrap-to-NEW_LINE drop would write it
+        ; at SCR_CUR_X = screen width, i.e. the next line's first cell).
+        PUSH    AF
+        PUSH    DE
+        XOR     A
+        CALL    VDP_PUT_CURSOR
+        POP     DE
+        POP     AF
+
         LD      (SCR_X), A
 
         ; Control if need increment cursor character after printed character or not
