@@ -135,11 +135,13 @@ SNSLP:          LD      A,(HL)
                 SRL     A
                 SRL     A               ; A = PA
                 PUSH    HL
+                PUSH    DE              ; preserve PB in D (LD DE,MATBUF clobbers it)
                 LD      L,A
                 LD      H,0
                 LD      DE,MATBUF
                 ADD     HL,DE
                 LD      A,(HL)          ; matrix byte for column PA
+                POP     DE              ; D = PB again
                 POP     HL
                 LD      E,A             ; E = matrix byte
                 LD      A,D
