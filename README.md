@@ -2,7 +2,9 @@
 
 Z80MiniFrame is a Z80-based microcomputer project. This repository contains its firmware source, hardware schematics and previously built firmware images.
 
-![Z80MiniFrame hardware](https://cdn.hackaday.io/images/9041991566431402353.jpg)
+<p align="center"><img src="images/z80allinone_running.jpg" alt="Z80MiniFrame All-in-One running Z80 BASIC" width="620"></p>
+
+*Z80MiniFrame All-in-One (Z80AIO) running Z80 BASIC*
 
 ## Hardware
 
@@ -14,6 +16,12 @@ The design includes:
 - AY-3-8910 programmable sound generator (PSG)
 - Serial console
 - PPI-based I/O and a keyboard interface
+
+The Z80 All-in-One board inside its case, and the C64-type keyboard fitted to it:
+
+<p align="center"><img src="images/z80allinone_board.jpg" alt="Z80MiniFrame All-in-One board" width="740"></p>
+
+<p align="center"><img src="images/z80allinone_keyboard.jpg" alt="Z80MiniFrame All-in-One with C64-type keyboard" width="740"></p>
 
 ## Required tools
 This project uses the ZMAC Z80 Macro assembler and LD80 linker from
@@ -44,6 +52,8 @@ The firmware provides:
 - Interrupt-mode 2 support and firmware service routines at `RST $20`
 
 With the C64-type keyboard, `CTRL+1` to `CTRL+8` and `C=+1` to `C=+8` select the global text foreground colour (like BASIC `COLOR`), without typing the digit: `CTRL+1` is black (`BLK`), followed by white, red, cyan, purple, green, blue and yellow; the Commodore key selects the second series, where `C=+1` is orange, approximated with TMS9918 dark yellow (code 10) because the TMS9918 palette has no exact orange. This applies to text modes 0 and 1. `C=` (Commodore) held with an alphabetic key instead types the left-side C64 graphic symbol printed on that keycap, mapped to the closest glyph in the built-in charset (SHIFT still gives uppercase); the resulting graphic codes can be used in BASIC strings and are shown correctly by `LIST`. The CLR/HOME key clears the text screen, homes the cursor and discards the input line being typed.
+
+The BASIC function `GETKEY(n)` waits for a key press and returns its ASCII code. `GETKEY(0)` waits forever; `GETKEY(n)` with `n` from 1 to 255 waits at most `n` seconds and returns `0` if no key was pressed in that time. The timeout is measured with the 8253 PIT tick (one tick every 20 ms, 50 per second) on the Z80AIO target; `n` is an integer number of seconds, so fractions are truncated (`GETKEY(0.5)` behaves like `GETKEY(0)`). The BASIC function `TICKS(0)` (the argument is a dummy, as with `POS(0)`) returns the current value of that same PIT tick counter as an unsigned 16-bit number (0 to 65535, wrapping every ~1310.7 seconds); for example, `DT=TICKS(0)-T0: IF DT<0 THEN DT=DT+65536` gives the ticks elapsed since `T0=TICKS(0)`, and seconds are `ticks/50`.
 
 The CompactFlash routines use the `$A0-$A7` I/O ports. Call `CF_INIT` before
 transfers, then set the four-byte little-endian `CF_LBA` and two-byte
@@ -90,6 +100,7 @@ sector buffer.
 | `source/bin/` | Build output (`firmware.hex`, linker symbols and intermediate files) |
 | `firmware/` | Checked-in firmware images from earlier releases |
 | `schematics/` | Hardware schematics, PCB files and component libraries |
+| `images/` | Photographs of the Z80 All-in-One hardware (web-ready JPG versions) |
 
 
 ## Programming the ROM

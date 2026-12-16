@@ -152,6 +152,10 @@ INIT::
                LD   A, 25
                LD   (TMRCNT), A                ; 25 * 20ms PIT ticks = 0.5s blink
 
+               XOR  A
+               LD   (PIT_TICKS), A             ; Free-running 20ms tick counter starts at 0
+               LD   (PIT_TICKS+1), A
+
                LD   A, 1
                LD   (CURSORSTATE), A   
                 
@@ -189,6 +193,16 @@ INT_HND_PIT:   DI
                PUSH   HL
 
                CALL   PIT_RESET
+
+               ; Free-running tick for timed waits (e.g. BASIC GETKEY(n)):
+               ; incremented on every 20ms PIT tick, independent of the
+               ; cursor-blink divider below (which is gated by ENABLEDCURSOR).
+               LD     HL,PIT_TICKS
+               INC    (HL)
+               JR     NZ,PIT_TK_DONE
+               INC    HL
+               INC    (HL)
+PIT_TK_DONE:
 
                ; Blink text cursor and D1 LED together every 0.5 seconds.
                ; PIT ticks ~20ms; count 25 ticks = 0.5s.

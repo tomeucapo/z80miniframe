@@ -71,7 +71,8 @@ VIDEOBUFF       .EQU     VDP_READY+2                     ; $804E (40) buffer use
 VIDTMP1         .EQU     VIDEOBUFF+$28            ; $8075      (2) temporary video word
 VIDTMP2         .EQU     VIDTMP1+$02              ; $8078      (2) temporary video word
 CURSORSTATE     .EQU     VIDTMP2+1                ; $8079
-TMRCNT          .EQU     CURSORSTATE+$01          ; $801A 
+TMRCNT          .EQU     CURSORSTATE+$01          ; $801A
+PIT_TICKS       .EQU     TMRCNT+$01               ; (2) Free-running PIT tick counter, 16-bit little-endian. Bytes TMRCNT+1..+3 were unused padding before ENABLEDCURSOR.
 ENABLEDCURSOR   .EQU     TMRCNT+$04               ; $808A
 ENABLECTC       .EQU     ENABLEDCURSOR+$01        ; $808B
 CHASNDDTN       .EQU     ENABLECTC+$02            ; $808D

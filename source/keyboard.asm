@@ -110,6 +110,102 @@ KB_GETCHAR_WAIT:
     POP BC
     RET
 
+;;
+;; KB_WAITKEY_TMO - like KB_GETCHAR, but with a timeout measured in PIT
+;; ticks (1 tick = 20ms, 50 ticks = 1 second on Z80AIO).
+;;   Input:  DE = timeout in PIT ticks; 0 waits forever.
+;;   Output: A = character with NZ set if a key arrived;
+;;           A = 0 with Z set if the timeout expired.
+;; BC, DE and HL are preserved.
+;;
+;; Interrupts are enabled while waiting: this routine is reached through
+;; RST $20, which enters with DI, and the PIT tick would never advance
+;; (no cursor blink, no timeout) if they stayed disabled. The routine
+;; therefore returns with interrupts enabled; RST $20 re-enables them
+;; anyway on its way out.
+;;
+;; The start tick and the timeout are kept in two scratch words on the
+;; stack (below the saved BC/DE/HL), because KB_POLL clobbers BC/DE/HL.
+;; Elapsed time is computed with 16-bit unsigned subtraction, so it stays
+;; correct across a PIT_TICKS wrap as long as the timeout itself is
+;; shorter than 65536 ticks (~21.8 minutes); BASIC GETKEY(n) limits this
+;; to at most 255 seconds (12750 ticks).
+;;
+KB_WAITKEY_TMO::
+    PUSH BC
+    PUSH DE
+    PUSH HL
+    PUSH DE                      ; Scratch: timeout ticks (DE on entry)
+    PUSH HL                      ; Scratch: start tick (filled in below)
+
+    DI                           ; Snapshot PIT_TICKS without a torn read
+    LD DE, (PIT_TICKS)
+    EI
+    LD HL, 0
+    ADD HL, SP                     ; HL = SP (there is no LD HL,SP on the Z80)
+    LD (HL), E
+    INC HL
+    LD (HL), D                    ; Scratch[0..1] = start tick
+
+KB_TMO_WAIT:
+    CALL KB_POLL
+    LD A, (KBDCHARREADY)
+    OR A
+    JR NZ, KB_TMO_GOTKEY
+
+    LD HL, 0
+    ADD HL, SP                     ; HL = SP (there is no LD HL,SP on the Z80)
+    INC HL
+    INC HL
+    LD A, (HL)                   ; Timeout == 0?
+    INC HL
+    OR (HL)
+    JR Z, KB_TMO_WAIT            ; Yes: wait forever
+
+    DI                           ; Snapshot PIT_TICKS without a torn read
+    LD DE, (PIT_TICKS)
+    EI
+
+    LD HL, 0
+    ADD HL, SP                     ; HL = SP (there is no LD HL,SP on the Z80)
+    LD C, (HL)                   ; BC = start tick
+    INC HL
+    LD B, (HL)
+    LD A, E                      ; DE = now - start (16-bit unsigned)
+    SUB C
+    LD E, A
+    LD A, D
+    SBC A, B
+    LD D, A
+
+    INC HL
+    LD C, (HL)                   ; BC = timeout ticks
+    INC HL
+    LD B, (HL)
+    LD A, E                      ; Carry set if elapsed < timeout
+    SUB C
+    LD A, D
+    SBC A, B
+    JR C, KB_TMO_WAIT
+
+    XOR A                        ; Timeout: A = 0, Z set
+    JR KB_TMO_EXIT
+
+KB_TMO_GOTKEY:
+    XOR A
+    LD (KBDCHARREADY), A
+    LD A, (KBDCHAR)
+    LD (LASTKEYCODE), A
+    OR A                         ; NZ: a character (never 0) was received
+
+KB_TMO_EXIT:
+    POP HL                       ; Discard start-tick scratch
+    POP DE                       ; Discard timeout scratch
+    POP HL
+    POP DE
+    POP BC
+    RET
+
 KB_READKEY::
     JP KB_GETCHAR
 

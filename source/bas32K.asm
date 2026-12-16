@@ -170,6 +170,7 @@ FNCTAB: .WORD   SGN     ; B9
         .WORD   LEFT    ; D4
         .WORD   RIGHT
         .WORD   MID
+        .WORD   TICKS   ; DA (appended after MID$ so existing tokens keep their values)
 
 ; RESERVED WORD LIST
 
@@ -271,6 +272,7 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'L'+80H,"EFT$"
         .BYTE   'R'+80H,"IGHT$"
         .BYTE   'M'+80H,"ID$"
+        .BYTE   'T'+80H,"ICKS"
         .BYTE   80H             ; End of list marker
 
 ; KEYWORD ADDRESS TABLE
@@ -353,7 +355,8 @@ ZLTH    .EQU    0BBH            ; <
 ZSGN    .EQU    0BCH            ; SGN
 ZPOINT  .EQU    0CFH            ; POINT
 ZLEFT   .EQU    0D7H            ; LEFT$
-ZMID    .EQU    0D9H            ; MID$ (highest token value)
+ZMID    .EQU    0D9H            ; MID$
+ZTICKS  .EQU    0DAH            ; TICKS (highest token value)
 
 ; ARITHMETIC PRECEDENCE TABLE
 
@@ -1032,7 +1035,7 @@ LSTLP3: LD      A,(HL)          ; Get next byte in line
 LSTLP3_NOTQ: DEC HL             ; Restore the byte
         LD      A,(HL)
         INC     HL
-        CP      ZMID+1          ; Above the last token (MID$) a byte can
+        CP      ZTICKS+1        ; Above the last token (TICKS) a byte can
         JR      NC,LSTLP2       ; only be a literal graphic - output it
         SUB     ZEND-1          ; Find and output word
         LD      C,A             ; Token offset+1 to C
@@ -1944,6 +1947,8 @@ FNOFST: LD      B,0             ; Get address of function
         LD      A,C             ; Get adjusted token value
         CP      2*(ZLEFT-ZSGN)-1; Adj' LEFT$,RIGHT$ or MID$ ?
         JP      C,FNVAL         ; No - Do function
+        CP      2*(ZTICKS-ZSGN) ; Adj' TICKS ?
+        JP      Z,FNVAL         ; Yes - numeric function appended after MID$
         CALL    OPNPAR          ; Evaluate expression  (X,...
         CALL    CHKSYN          ; Make sure ',' follows
         .BYTE      ','
@@ -4384,12 +4389,62 @@ VPEEK:  CALL    DEINT
         EX      DE, HL
         RET
 
+; GETKEY(n): wait for a key press.
+;   n = 0      -> wait forever
+;   n = 1..255 -> wait at most n seconds, measured with the PIT tick
+;                 (20ms per tick, 50 ticks per second)
+; Returns the ASCII code of the key pressed, or 0 if the timeout expired.
+; n is taken as an integer number of seconds: values above 255 or
+; negative raise an ?FC error, and any fraction is truncated by DEINT
+; (so GETKEY(0.5) behaves like GETKEY(0), i.e. waits forever).
 GETKEY:
+        CALL    DEINT           ; Argument (already evaluated by EVLPAR) -> DE = seconds
+        LD      A, D
+        OR      A
+        JP      NZ,FCERR        ; >255 or negative (D <> 0) -> ?FC error
+
+        LD      H,0             ; HL = 0 (tick accumulator)
+        LD      L,0
+        LD      B,50            ; 50 PIT ticks = 1 second; DE = seconds (D=0)
+GK_TICKS:
+        ADD     HL,DE           ; HL += seconds, 50 times -> HL = ticks
+        DJNZ    GK_TICKS
+        EX      DE,HL           ; DE = timeout in PIT ticks (0 = forever)
+
         LD      B, KBWAITKEY
         RST     $20
 
-        LD      A, B
+        LD      A, B            ; B = 0 on timeout, key ASCII otherwise
         JP      PASSA
+        RET
+
+; TICKS(x): return the free-running PIT tick counter (PIT_TICKS).
+;   1 tick = 20ms (50 per second), so elapsed seconds = ticks / 50.
+;   The counter is 16 bits unsigned (0..65535) and wraps every
+;   65536 ticks = ~1310.7 seconds (~21.8 minutes).
+;   The argument x is a dummy, evaluated by EVLPAR and ignored, like
+;   POS(0) or FRE(0): use TICKS(0).
+; On Z80FRAME there is no PIT and the counter stays at 0.
+TICKS:
+        DI                      ; Atomic 16-bit snapshot of PIT_TICKS
+        LD      HL,(PIT_TICKS)
+        EI
+        LD      B,L             ; ABPASS input (as in DEEK): B = ticks LSB
+        LD      A,H             ;                  A = ticks MSB
+        LD      HL,TCK_CONT     ; Jump back here when RETINT returns,
+        PUSH    HL              ; instead of to RETNUM (same trick as
+        JP      ABPASS          ; NEGAFT): FPREG now holds the signed value
+TCK_CONT:
+        LD      A,(FPEXP)       ; Zero ticks -> FP is already correct
+        OR      A
+        JR      Z,TCK_RET
+        LD      A,(FPREG+2)     ; Sign bit of the FP mantissa MSB
+        ADD     A,A
+        JR      NC,TCK_RET      ; Positive (<32768 ticks): done
+        LD      BC,9100H        ; 65536.0 packed as BCDE for FPADD:
+        LD      DE,0            ; exponent 91H, mantissa 0 (cf. HALF/QUARTR)
+        JP      FPADD           ; FPREG += 65536 -> unsigned 0..65535, RET to RETNUM
+TCK_RET:
         RET
 
 ; check if the color is not 0 and into the range 1~15
