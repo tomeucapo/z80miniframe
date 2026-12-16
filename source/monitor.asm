@@ -52,6 +52,14 @@ MON_LOOP:		EI
 				RET		  Z
 				CP		  BKSP
 				RET		  Z
+				CP		  CUR_UP
+				RET		  Z
+				CP		  CUR_DN
+				RET		  Z
+				CP		  CUR_LF
+				RET		  Z
+				CP		  CUR_RT
+				RET		  Z
 				CP		  0
 				RET		  Z
 				CP		  ESCAPE

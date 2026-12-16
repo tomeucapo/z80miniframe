@@ -48,14 +48,26 @@ CON_CLR::
 ;; CON_PUTC - Prints a character to console
 ;;      A = Character to print
 
-CON_PUTC:: 
+CON_PUTC::
         ifndef VDP_DISABLE
-          DI               
-          CALL     VDP_PUTCHAR            
-          EI 
+          DI
+          CALL     VDP_PUTCHAR
+          EI
         endif
-        
-        CALL       UART_WRITE                     
+
+        ; Cursor keys (CUR_UP/CUR_DN/CUR_LF/CUR_RT) only move the local
+        ; VDP text cursor: they are console control codes for this
+        ; screen, so they must not be echoed to the serial port.
+        CP       CUR_UP
+        RET    Z
+        CP       CUR_DN
+        RET    Z
+        CP       CUR_LF
+        RET    Z
+        CP       CUR_RT
+        RET    Z
+
+        CALL       UART_WRITE
 		RET
 
 ;; CON_CKINCHAR - Check if exists any character into input buffer
