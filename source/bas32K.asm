@@ -56,6 +56,10 @@ COPY:   LD      A,(DE)          ; Get source
         DEC     B               ; Count bytes
         JP      NZ,COPY         ; More to move
         LD      SP,HL           ; Temporary stack
+        LD      A,$F0
+        LD      (FRGNDCLR),A    ; Default foreground: white (stored <<4)
+        LD      A,5
+        LD      (BKGNDCLR),A    ; Default background: light blue
         CALL    CLREG           ; Clear registers and stack
         CALL    PRNTCRLF        ; Output CRLF
         LD      (BUFFER+88+1),A ; Mark end of buffer                    ; 72
@@ -4497,7 +4501,12 @@ CIRCLE: call    CHKG2M          ; check if in G2 mode
 
 ; check if a color is passed as argument with PLOT, LINE, and CIRCLE
 ; commands. If not present, the default foreground color will be used
-CLRPRM: ld      A,(FRGNDCLR)    ; load foreground color
+CLRPRM: ld      A,(FRGNDCLR)    ; load foreground color (stored <<4 by COLOR)
+        rrca
+        rrca
+        rrca
+        rrca
+        and     $0F             ; back to a 0-15 code for PLOT/LINE/CIRCLE
         ld      (TMPBFR3),A     ; store into temp buffer
         dec     HL              ; dec 'cos GETCHR INCs
         call    GETCHR          ; Get next character
