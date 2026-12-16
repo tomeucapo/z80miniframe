@@ -863,6 +863,12 @@ OTKLN:  CALL    OUTC            ; Output character in A
 KILIN:  CALL    PRNTCRLF        ; Output CRLF
         JP      TTYLIN          ; Get line again
 
+CLRHOME: LD     A,CS            ; Clear the screen (VDP homes the cursor)
+        CALL    MONOUT          ; Bypass OUTC so ^O cannot suppress it
+        XOR     A
+        LD      (CURPOS),A      ; Restart column count on the blank line
+        JP      GETLIN          ; Discard the line being typed
+
 GETLIN:
 TTYLIN: LD      HL,BUFFER       ; Get a line by character
         LD      B,1             ; Set buffer as empty
@@ -896,6 +902,8 @@ PROCES: LD      A,C             ; Get character
         JP      Z,DELCHR        ; Yes - Delete character
         CP      BKSP            ; Is it backspace?
         JP      Z,DELCHR        ; Yes - Delete character
+        CP      CS              ; CLR/HOME key?
+        JP      Z,CLRHOME       ; Yes - Clear screen, cursor home
         JP      PUTBUF          ; Put in buffer. Byte 18 here is the C=
                                 ; graphic for E, so the old ^R line
                                 ; reprint is no longer recognised.
