@@ -33,6 +33,7 @@ VDPDATA     .EQU    $004E
 ; WRTPSG: A = register, E = data. Preserves BC/DE/HL.
 ;----------------------------------------------------------------------
 WRTPSG:         PUSH    BC
+                PUSH    HL
                 PUSH    AF              ; saved register number
                 CP      7
                 JR      Z,WP7
@@ -43,12 +44,23 @@ WRTPSG:         PUSH    BC
                 POP     AF              ; A = register
                 LD      BC,AYCTRL
                 OUT     (C),A           ; select register
+                PUSH    AF              ; save register for shadow store
                 LD      A,E
                 LD      BC,AYDATA
                 OUT     (C),A           ; write data
+                POP     AF              ; A = register
+                LD      L,A
+                LD      H,0
+                PUSH    DE              ; preserve data in E
+                LD      DE,SHADOWS
+                ADD     HL,DE
+                POP     DE
+                LD      (HL),E          ; shadow latch for RDPSG
+                POP     HL
                 POP     BC
                 RET
 WPX:            POP     AF              ; discard saved register
+                POP     HL
                 POP     BC
                 RET
 WP7:              ; R7: force keyboard I/O directions, keep tone/noise bits
@@ -63,6 +75,7 @@ WP7:              ; R7: force keyboard I/O directions, keep tone/noise bits
                 LD      A,(SHADOW7)
                 LD      BC,AYDATA
                 OUT     (C),A
+                POP     HL
                 POP     BC
                 RET
 
@@ -72,21 +85,25 @@ WP7:              ; R7: force keyboard I/O directions, keep tone/noise bits
 ; (no joystick pressed).
 ;----------------------------------------------------------------------
 RDPSG:          PUSH    BC
+                PUSH    HL
                 CP      7
                 JR      Z,RP7
                 CP      14
-                JR      Z,RPFF
-                CP      15
-                JR      Z,RPFF
-                LD      BC,AYCTRL
-                OUT     (C),A
-                IN      A,(C)
+                JR      NC,RPFF         ; 14/15: no joystick -> $FF
+                LD      L,A
+                LD      H,0
+                LD      DE,SHADOWS      ; latch shadow (see WRTPSG)
+                ADD     HL,DE
+                LD      A,(HL)
+                POP     HL
                 POP     BC
                 RET
 RP7:            LD      A,(SHADOW7)
+                POP     HL
                 POP     BC
                 RET
 RPFF:           LD      A,$FF
+                POP     HL
                 POP     BC
                 RET
 
@@ -365,6 +382,10 @@ SCANCTR:        .DB     0               ; SCAN loop counter
 POSCODE:        .DB     $FE,$FD,$FB,$F7,$EF,$DF,$BF,$7F  ; ~(1<<PA): driven
                 ; low bit k selects firmware PA index k (KB_MASK_INDEX:
                 ; first zero bit from bit 0; mask $FE -> PA0 ... $7F -> PA7)
+SHADOWS:        .DS     16              ; AY register latch shadows R0-R13
+                ; (RDPSG returns these; hardware read-back of the volume
+                ; registers does not reliably return the written latch
+                ; on this board and the game's $97FC wait loop needs it)
 
 ;----------------------------------------------------------------------
 ; Loader: run with monitor G<LOADER>. Sets up stack/interrupts,
@@ -420,5 +441,11 @@ LOADER:         DI
                 LD      (HL),$00        ; STATFL
                 LD      A,$40
                 LD      (SHADOW7),A
+                LD      HL,SHADOWS      ; clear AY latch shadows
+                LD      B,16
+                XOR     A
+SHCL:           LD      (HL),A
+                INC     HL
+                DJNZ    SHCL
                 JP      $98FB           ; game entry (CLEAR 100,&H8500 image)
                 .END
