@@ -72,18 +72,18 @@ CHIMPSOUND::
              LD     C, 1
              CALL   AYREGWRITE
 
-             LD     D, 1              ; Volume ramp 1..12
+             LD     D, 4              ; Volume ramp 4..10
 
 LOOP1VOL:    LD     A, 8              ; Channel A volume
              LD     C, D
              CALL   AYREGWRITE
 
-             LD     E, 200            ; Start period fine (lower pitch)
+             LD     E, 120            ; Start period fine (lower pitch)
 LOOP2PITCH:  LD     A, 0              ; Channel A period fine
              LD     C, E
              CALL   AYREGWRITE
 
-             LD     BC, 200
+             LD     BC, 10            ; ~1ms per step
              CALL   PAUSE
              
              DEC    E
@@ -91,13 +91,9 @@ LOOP2PITCH:  LD     A, 0              ; Channel A period fine
              CP     E
              JR     NZ, LOOP2PITCH   
 
-             LD     A, 8
-             LD     C, 0
-             CALL   AYREGWRITE   
-
              INC    D
-             LD     A, D
-             CP     12               ; Max volume (keep within 0-15)
+             LD     A, 11
+             CP     D
              JR     NZ, LOOP1VOL
 
              LD     A, 8              ; Silence
@@ -170,7 +166,8 @@ AYREGREAD::
             PUSH BC
             LD BC, AYCTRL       ; Select PSG register to read
             OUT (C), A
-            IN  A, (C)          ; Read PSG register data
+            LD BC, AYDATA       ; Read PSG register data
+            IN  A, (C)
             POP BC         
             RET
                 
