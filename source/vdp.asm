@@ -407,6 +407,9 @@ VDP_PUTC_RDY:   POP   AF                ; Restore character to print
                 CP $02
                 JP Z, PUTEND
 
+                LD A, 1
+                LD (ENABLEDCURSOR), A   ; Printing resumes the cursor
+                                        ; blink that LOCATE switched off
                 LD A, B
 
                 ; Store last character to variable
@@ -814,14 +817,33 @@ SET_REG_COLOR:
 ;       E = Y
 
 VDP_LOCATE::
+        ; External LOCATE (BASIC LOCATE statement via RST $20, which
+        ; enters with DI so the PIT blink cannot fire in the middle):
+        ; erase the cursor block at the OLD SCR_CUR_X/Y before those
+        ; variables move (otherwise it stays on screen as a ghost
+        ; block), and switch the blink off so the PIT ISR does not
+        ; paint the block over the target cell before the program
+        ; PRINTs there. The next VDP_PUTCHAR (after its mode 2 check)
+        ; switches the blink back on. Internal users call VDP_SETPOS
+        ; directly and keep their existing cursor handling.
+        PUSH AF
+        PUSH DE
+        LD A, (SCR_MODE)
+        CP 2
+        JR Z, LOC_POP           ; Graphics mode: no text cursor to hide
+        LD A, (ENABLEDCURSOR)
+        OR A
+        JR Z, LOC_POP           ; Already off: SCR_CUR_* cell is not
+                                ; cursor-owned, leave its contents alone
+        XOR A
+        CALL VDP_PUT_CURSOR     ; Hide: write blank at old cursor cell
+        XOR A
+        LD (ENABLEDCURSOR), A   ; Stop the PIT blink painting at the
+        LD (CURSORSTATE), A     ; new target position
+LOC_POP:
+        POP DE
+        POP AF
 VDP_SETPOS:
-        PUSH    AF
-        PUSH    DE
-        XOR     A
-        CALL    VDP_PUT_CURSOR  ; Restore the character under the old cursor (no-op if not shown)
-        POP     DE
-        POP     AF
-
         LD      (SCR_X), A
 
         ; Control if need increment cursor character after printed character or not

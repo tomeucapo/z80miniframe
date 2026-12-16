@@ -79,7 +79,7 @@ At startup, the monitor offers these commands:
 | `M` | Dump memory |
 | `R` | Receive Intel HEX records |
 | `G` | Jump to an address |
-| `T` | Run the keyboard test |
+| `T` | Hardware test menu (see below) |
 | `C` | Initialize the CompactFlash card |
 | `F` | Initialize the CF and mount a FAT32 volume |
 | `L` | Initialize the CF and list the FAT32 root directory |
@@ -91,6 +91,24 @@ records within the 16-bit Z80 address space, and ignores start-address
 records. Data is written only to free RAM (`TEMPSTACK+1` through `$FDFF` in
 the current memory map); the upper 512 bytes are reserved for the FAT32
 sector buffer.
+
+Monitor command `T` opens a hardware test menu (ESC or `Q` returns to the
+monitor prompt). The tests live in their own module, `source/hwtest.asm`,
+entered through the `MON_TEST` entry point:
+
+- `V` video VRAM write/read round-trip at a scratch cell (original byte restored)
+- `G` graphics mode 2 demo (borders, diagonal and circle); the previous text
+  mode and colours are restored on exit
+- `S` PSG sound sweep plus a mixer-register read-back check
+- `K` keyboard test showing character, hex code, modifiers and matrix row/column
+- `P` PIT test: ticks elapsed during a nominal 1-second `PAUSE` (expect ~50)
+- `U` UART/PPI info (DIP switch values, divisor/baud read back, scratch register,
+  LED blink) followed by a keyboard/serial echo test
+- `C` CompactFlash test, read-only: init, sector 0 read with boot signature,
+  and FAT32 mount attempt
+- `M` cassette motor on with the PA4 comparator level shown live (ESC stops)
+- `R` RAM pattern test (`00 FF 55 AA`) over the reserved sector buffer at `$FE00`
+- `A` automatic run of the non-interactive tests (`R`, `V`, `P`, `U` info, `C`, `S`)
 
 ## Repository layout
 
