@@ -315,7 +315,8 @@ SCAN:           PUSH    BC
                 OUT     (C),A
                 LD      HL,MATBUF
                 LD      DE,POSCODE
-                LD      B,8
+                LD      A,8             ; counter in memory: BC is the
+                LD      (SCANCTR),A     ; port address inside the loop
 SCANLP:         LD      A,14            ; AY port A = column drive
                 LD      BC,AYCTRL
                 OUT     (C),A
@@ -329,7 +330,10 @@ SCANLP:         LD      A,14            ; AY port A = column drive
                 IN      A,(C)
                 LD      (HL),A
                 INC     HL
-                DJNZ    SCANLP
+                LD      A,(SCANCTR)
+                DEC     A
+                LD      (SCANCTR),A
+                JR      NZ,SCANLP
                 LD      A,14            ; columns idle (all high)
                 LD      BC,AYCTRL
                 OUT     (C),A
@@ -355,6 +359,7 @@ MATBUF:         .DS     8               ; PA0-PA7 row masks (active low)
 SHIFTDET:       .DB     0               ; 1 if either SHIFT is held
 SHADOW7:        .DB     $40             ; PSG R7 shadow (dirs forced)
 MASKB:          .DB     0               ; SNSMAT running bitmask
+SCANCTR:        .DB     0               ; SCAN loop counter
 POSCODE:        .DB     $7F,$BF,$DF,$EF,$F7,$FB,$FD,$FE  ; ~(1<<PA)
 
 ;----------------------------------------------------------------------

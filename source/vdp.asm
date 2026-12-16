@@ -214,6 +214,11 @@ VDP_SET_ADDR:
 
 VDP_SCROLL_UP:  PUSH HL
                 PUSH DE
+                PUSH AF
+                LD A, (CURSORSTATE)
+                PUSH AF                     ; CURSORSTATE aliases VIDTMP2+1,
+                                            ; which the LD (VIDTMP2),DE below
+                                            ; overwrites with an address byte
 
                 LD A, 0
                 LD (ENABLEDCURSOR), A
@@ -309,6 +314,9 @@ CLR_LAST_LINE:  PUSH BC
                 LD A, 1
                 LD (ENABLEDCURSOR), A
 
+                POP AF
+                LD (CURSORSTATE), A         ; Undo the VIDTMP2 alias clobber
+                POP AF
                 POP DE
                 POP HL
                 RET
@@ -329,6 +337,7 @@ VDP_CLRSCR:     LD    A, (VDP_READY)
 
                 XOR A
                 LD (CURSORSTATE), A     ; Screen is wiped: no cursor is shown, so VDP_HOME must not "restore" CURBACK over the cleared screen
+                LD (CURBACK), A         ; ...and the (0,0) cell the blink will paint over is now blank
                 LD BC, 960           ; Total text area = 24 * 40
 CLRBUFF:        LD A, 0
                 PUSH BC
@@ -643,23 +652,40 @@ VDP_BLINK_CURSOR::
                 PUSH DE
                 PUSH HL
                 PUSH BC
-               
+
                 LD A, (CURSORSTATE)
-                CP 0
-                JR Z, CURSORSTATE1
+                OR A
+                JR Z, BLINK_SHOW
+
+                ; Off phase: put back the saved character. Deliberately
+                ; no VRAM read and no VDP_PUT_CURSOR call in interrupt
+                ; context: the blink only writes, like the original did.
                 XOR A
-                JP SHOWCURSOR
+                LD (CURSORSTATE), A
+                CALL VDP_LOCATE_CURSOR
+                LD A, (CURBACK)
+                JR BLINK_OUT
 
-CURSORSTATE1:   LD A, 1
+BLINK_SHOW:     ; On phase: paint the glyph. CURBACK already holds this
+                ; cell's character (saved by the last main-context show
+                ; or drop; see VDP_PUT_CURSOR), so nothing is read here.
+                LD A, 1
+                LD (CURSORSTATE), A
+                CALL VDP_LOCATE_CURSOR
+                LD A, (SCR_MODE)
+                LD HL, VDPCURSORS
+                LD D, 0
+                LD E, A
+                ADD HL, DE
+                LD A, (HL)
 
-SHOWCURSOR:     ; Do NOT store CURSORSTATE here: VDP_PUT_CURSOR owns it and
-                ; its drop path reads the previous state to decide whether
-                ; to restore CURBACK. Pre-storing the toggled 0 here made
-                ; every blink-off leave the cursor glyph on screen, and
-                ; the next blink-on then saved that glyph as CURBACK,
-                ; leaving a permanent trail of cursor blocks.
-                CALL VDP_PUT_CURSOR
-                
+BLINK_OUT:      PUSH BC
+                LD BC, VDP_DATA
+                OUT (C), A
+                NOP
+                POP BC
+                CALL VDP_LOCATE_CURSOR
+
                 POP BC
                 POP HL
                 POP DE
@@ -675,10 +701,13 @@ SHOWCURSOR:     ; Do NOT store CURSORSTATE here: VDP_PUT_CURSOR owns it and
 ; no longer blanks the cell underneath (as on the C64). Dropping when the
 ; cursor is not shown is a no-op, and showing when it already is shown does
 ; not re-save (CURBACK would become the cursor glyph itself). CURSORSTATE
-; is the single source of truth for "glyph currently painted" and is only
-; written here (plus wiped-screen/init cases where nothing is painted):
-; callers such as the blink routine must pass the desired state in A and
-; let this routine record it, never pre-store it.
+; is the single source of truth for "glyph currently painted".
+;
+; This routine (with its VRAM read on show) is only called from main
+; context, with interrupts off (PUTCHAR via CON_PUTC, the LOCATE prelude
+; and the cursor service via RST $20). The PIT blink above deliberately
+; does NOT call it: in interrupt context it only toggles between the
+; glyph and CURBACK, which the last main-context show/drop saved.
 
 VDP_PUT_CURSOR:
                 OR A

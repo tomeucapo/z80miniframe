@@ -7,7 +7,7 @@ Port del Manic Miner MSX (Software Projects, 1984; versión MSX de Cameron Else,
 `roms/MANIC_MINER_Z80MF.hex` — Intel HEX para cargar con el monitor por UART:
 
 1. Arrancar la máquina, en el monitor pulsar `R` y enviar el fichero HEX.
-2. Cuando termine, ejecutar `G852E` (el `build.py` imprime la dirección del loader; puede variar si se recompila el shim).
+2. Cuando termine, ejecutar `G8539` (el `build.py` imprime la dirección del loader; puede variar si se recompila el shim).
 
 No hay que regrabar la EPROM: el juego se ejecuta desde RAM encima del firmware actual.
 
@@ -41,14 +41,14 @@ El acceso a puertos VDP es indirecto y portátil en origen: lee los bytes de pue
 ## Parches aplicados (`build.py`, todos verificados byte a byte)
 
 1. **Puertos (7 sitios):** `LD A,($0006)` / `LD A,($0007)` → `LD A,$4E`. Con `INC A` se obtiene `$4F` (control), y el bucle de automodificación suma `$4E` a los inmediatos del bloque `$F263`, dejando los puertos Z80AIO correctos ($4E/$4F).
-2. **BIOS (38 sitios):** cada `CALL`/`JP` a las cinco rutinas pasa a las rutinas shim de `shim.asm` (cargadas en `$8300-$857E`; loader en `$852E`).
+2. **BIOS (38 sitios):** cada `CALL`/`JP` a las cinco rutinas pasa a las rutinas shim de `shim.asm` (cargadas en `$8300-$8589`; loader en `$8539`).
 
 ## Shim y loader (`shim.asm`)
 
 - `WRTPSG`/`RDPSG`: puertos AY `$60/$61` (en la Z80AIO el `$60` selecciona y también lee, como hace `AYREGREAD` del firmware). Al escribir R7 se fuerzan los bits de dirección del teclado C64 (bit6=1 salida columna, bit7=0 entrada filas) y se ignoran escrituras a R14/R15, para que el juego no rompa el escaneo. Lecturas de R14/R15 devuelven `$FF`.
 - `SNSMAT`: escanea la matriz C64 del teclado (puertos AY A/B, como `KB_READ_ROWS`) y traduce la fila MSX pedida. Mapa completo en la tabla `ROWTAB` de `shim.asm`. Filas 9-10 (teclado numérico) devuelven «nada pulsado».
 - `GTSTCK`: sin joystick en esta máquina; devuelve la dirección de las teclas cursor para cualquier stick (0-2). `GTTRIG`: SPACE para trigger 0/1/2, nada para 3/4.
-- Loader (`$852E`): pone pila en `$8300`, `IM 1`, llama al servicio de firmware `VDMODE` (RST $20) con modo 1 para dejar la fuente MSX International en VRAM $0000 (la fuente que el juego copia de VRAM a su área), inicializa las variables espejo que lee el juego (`$F3C1` = base de patrones SCREEN 1, `$F3E0` RG1SAV, resto de RG$sav) y salta a `$98FB`.
+- Loader (`$8539`): pone pila en `$8300`, `IM 1`, llama al servicio de firmware `VDMODE` (RST $20) con modo 1 para dejar la fuente MSX International en VRAM $0000 (la fuente que el juego copia de VRAM a su área), inicializa las variables espejo que lee el juego (`$F3C1` = base de patrones SCREEN 1, `$F3E0` RG1SAV, resto de RG$sav) y salta a `$98FB`.
 
 ## Controles resultantes
 
@@ -69,7 +69,7 @@ Las teclas de cursor C64 no tienen repetición automática (como el resto del te
 - Sin joystick: las direcciones vienen de las teclas cursor; el disparador es SPACE.
 - Fuente: se usa el charset MSX International del firmware (`font88.inc`) en VRAM $0000, que es el mismo que cargaría el BIOS en SCREEN 1.
 - Teclas F1-F5, CODE, GRAPH, CAPS, TAB, ESC, SELECT y el teclado numérico no tienen equivalente físico; quedan sin pulsar (el juego no las necesita según la auditoría).
-- Verificación realizada: trazado recursivo completo loader→juego→shim sin llamadas BIOS residuales, checksums y rangos del HEX dentro de lo que acepta el monitor (`$81CD-$FDFF`). **No probado aún en hardware real** — si al arrancar la pantalla queda negra o se cuelga, comprobar primero que la transferencia HEX terminó bien (volcar memoria con `M` en `$8980` y `$852E`) y decir qué se ve.
+- Verificación realizada: trazado recursivo completo loader→juego→shim sin llamadas BIOS residuales, checksums y rangos del HEX dentro de lo que acepta el monitor (`$81CD-$FDFF`). **No probado aún en hardware real** — si al arrancar la pantalla queda negra o se cuelga, comprobar primero que la transferencia HEX terminó bien (volcar memoria con `M` en `$8980` y `$8539`) y decir qué se ve.
 
 ## Rebuild
 
