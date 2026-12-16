@@ -571,7 +571,7 @@
       "gencad": "",
       "idf": "",
       "netlist": "",
-      "plot": "gerbers_102/",
+      "plot": "gerbers_12/",
       "pos_files": "",
       "specctra_dsn": "",
       "step": "",
@@ -728,7 +728,7 @@
         "uuid": "e348c8a4-22c3-4723-b3a5-be65b9110626"
       }
     ],
-    "used_designators": "#PWR150-151,R10,R42",
+    "used_designators": "#PWR118,#PWR150-151,C7,D5,F1,P1,R10,R42,U27,U29",
     "variants": []
   },
   "sheets": [
