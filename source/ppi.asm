@@ -90,6 +90,15 @@ PPI_LED_BLINK::
         POP     AF
         RET                    
 
+; Set LEDs to a fixed idle/ready state (D1 on, D2 off).
+; This is called once after boot; do not toggle LEDs from ISRs.
+PPI_LED_READY::
+        PUSH    AF
+        LD      A, LED_PIN_1
+        CALL    PPI_LWRT
+        POP     AF
+        RET
+
 ; Write the LED port without disturbing the cassette relay. On Z80AIO
 ; the relay shares PC1 with LED2, so LED2 is suppressed when the motor is off.
 PPI_LWRT::

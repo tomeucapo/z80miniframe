@@ -20,13 +20,13 @@ include "svcroutine.inc"
                 extern SVC_ROUTINE
                 extern UART_INIT, UART_READ 
                 
-                extern PPI_INIT, PPI_GETSWSTATE, PPI_LED_BLINK, PPI_LWRT
+                extern PPI_INIT, PPI_GETSWSTATE, PPI_LED_BLINK, PPI_LWRT, PPI_LED_READY
                 ifdef Z80AIO
                 extern PIT_INIT, PIT_RESET
                 endif
                 extern KB_INIT
                 extern PSG_INIT, CHIMPSOUND
-                extern VDP_INIT, BUFF_PUTC, KB_KEYSCAN
+                extern VDP_INIT, VDP_BLINK_CURSOR, BUFF_PUTC, KB_KEYSCAN
 
                 extern CON_PRINT, CON_PUTC, CON_CKINCHAR, CON_GETCHAR
                 extern MON_WELCOM, BASIC_INIT, MON_MAIN
@@ -112,9 +112,6 @@ INIT::
 
                CALL	    PPI_INIT               ; Initialize PPI
                CALL     PPI_GETSWSTATE         ; Get dipswitches configuration for UART speed
-               
-                LD      A, 1
-                CALL    PPI_LWRT
 
                LD        H, 0   
                LD	     L, C
@@ -127,9 +124,6 @@ INIT::
                else
                    IM   1                       ; Interrupt mode 1
                endif
-
-                LD      A, 2
-                CALL    PPI_LWRT
 
             ;    LD        A, B
             ;    LD        (ENABLECTC), A         ; Check if starts without VDP, CTC and PSG
@@ -161,7 +155,8 @@ INIT::
                LD   A, 1
                LD   (CURSORSTATE), A   
                 
-               CALL      PPI_LED_BLINK          ; PPI LED Hello world welcome                               
+               CALL      PPI_LED_BLINK          ; PPI LED Hello world welcome
+               CALL      PPI_LED_READY           ; Fixed LED state: D1=on (ready), D2=off
                CALL      MON_WELCOM      
 
                EI
@@ -188,28 +183,38 @@ INT_HND_UART:  DI
 
                 ifdef Z80AIO
 INT_HND_PIT:   DI
-               ; Reset counter
+               PUSH   AF
+               PUSH   BC
+               PUSH   DE
+               PUSH   HL
 
-               CALL PIT_RESET
+               CALL   PIT_RESET
 
-               PUSH AF
-               PUSH BC
+               ; Blink text cursor and D1 LED together when cursor is enabled.
+               LD     A,(ENABLEDCURSOR)
+               OR     A
+               JR     Z,PIT_NO_BLINK
 
-                LD      A, (ENABLEDCURSOR)
-                CALL    PPI_LWRT
-               CPL
-               LD      (ENABLEDCURSOR), A       
+               CALL   VDP_BLINK_CURSOR
 
-;                ld      HL,TMRCNT       ; load starting address of the timer
-;                ld      B,$04           ; 4 bytes to check
-; INCTMR3:       inc     (HL)            ; increment timer
-;                jr      NZ,EXIT_INT     ; if not zero then exit (finished increment)
-;                inc     HL              ; if yes, there was an overflow, so increment next byte
-;                djnz    INCTMR3         ; repeat for 4 bytes
-; EXIT_INT:                 
-               POP     BC
-               POP     AF
+               ; Mirror cursor phase on LED D1 (ON when cursor visible).
+               ; Skip LED write while cassette motor is on (Z80AIO shares PC1/port C).
+               LD     A,(CASMOT)
+               OR     A
+               JR     NZ,PIT_NO_BLINK
+               LD     A,(CURSORSTATE)
+               OR     A
+               JR     Z,PIT_LED_OFF
+               LD     A,LED_PIN_1
+               JR     PIT_LED_SET
+PIT_LED_OFF:   XOR    A
+PIT_LED_SET:   CALL   PPI_LWRT
 
+PIT_NO_BLINK:
+               POP    HL
+               POP    DE
+               POP    BC
+               POP    AF
                EI
                RETI
                 endif
