@@ -10,11 +10,12 @@ include "svcroutine.inc"
 				extern PAUSE, TO_UPPER, CHAR_ISHEX
 				extern CON_PRINT, CON_NL, CON_GETCHAR, GETHEXBYTE, GETHEXWORD, PRHEXWORD, PRHEXBYTE
 				extern BASCOLD, BASWARM
-				extern CON_PUTC, KB_READKEY, PRHEXBYTE
+				extern CON_PUTC, PRHEXBYTE
 				extern CASWRLEADER
 				extern CF_INIT
 				extern F32MNT
 				extern UART_GETCHAR
+				extern MON_TEST
 
 MON_MAIN::				
 MON_LOOP:		EI
@@ -454,35 +455,7 @@ MEMORY_DUMP_BYTES:
 			
 
 
-; Test hardware routine
-
-MON_TEST::	
-		LD HL, MON_TEST_KBD_MSG
-		CALL CON_PRINT
-		
-		LD HL, MSG_TST_KBD
-		CALL CON_PRINT
-KEYLOOP:
-		CALL KB_READKEY
-
-		CP ESCAPE
-    	RET Z
-		CP CTRLC
-		RET Z
-    	CP CR
-    	JR Z, CRNL
-
-    	CALL CON_PUTC
-	    JR KEYLOOP
-       
-CRNL:
-	    LD A, CR
-	    CALL CON_PUTC
-	    LD A, LF
-	    CALL CON_PUTC		
-	    JR KEYLOOP
-			
-
+; Hardware tests (command 'T', entry point MON_TEST) live in hwtest.asm.
 
 WELCOMEMSG:    .BYTE     "Z80MiniFrame 32K",CR,LF
                .BYTE     "Firmware v2.0 by Tomeu Capo",CR,LF,0
@@ -495,7 +468,7 @@ MON_MENU:		.BYTE	CR,LF,"Monitor v2.0",CR,LF,CR,LF
 				.BYTE	"M - Dump memory",CR,LF
 				.BYTE   "R - Receive HEX",CR,LF
 				.BYTE   "G - Go",CR,LF
-				.BYTE   "T - Tests", CR, LF
+				.BYTE   "T - Hardware tests", CR, LF
 				.BYTE   "C - Initialize CompactFlash", CR, LF
 				.BYTE   "F - Mount FAT32 volume", CR, LF
 				.BYTE   "L - List FAT32 root directory", CR, LF
@@ -513,16 +486,5 @@ BASICSTARTMSG: .BYTE     CR,LF
 
 MDC_1: 			.BYTE CR,LF
 	   			.BYTE "Address (in hex): ",0
-
-MON_TEST_SND_MSG:	.BYTE CR,LF," * Testing sound",CR,LF,0
-MON_TEST_VID_MSG:	.BYTE " * Testing video",CR,LF,0
-MON_TEST_KBD_MSG:	.BYTE " * Testing keyboard", CR,LF,0
-
-MSG_TST_KBD:
-    .BYTE "Press any key to test (RUN-STOP to exit)", CR, LF, 0    
-
-MON_TST_VID_MODE:	.BYTE "VIDEO MODE ",0
-
-TST_FILE_NAME:		.BYTE "MYPROG", 0
 
 .END
