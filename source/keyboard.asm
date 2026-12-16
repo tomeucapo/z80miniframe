@@ -259,6 +259,16 @@ KB_SHIFT_PRESSED:
     JR KB_NEXT_SHIFT
 
 KB_SCAN_KEY_START:
+    ; C= held: alphabetic keys produce their left-side graphic glyphs
+    ; (KEYS_CBMGRAPHICS) instead of letters, regardless of SHIFT. Digits
+    ; still return '1'..'8' from that map so KB_TRY_COLOR_KEY can consume
+    ; them as colour keys.
+    LD A, (KBMODSTATE)
+    AND KBMOD_CBM
+    JR Z, KB_SCAN_KEY_START_CONT
+    LD HL, KEYS_CBMGRAPHICS
+    CALL KB_SETMAP
+KB_SCAN_KEY_START_CONT:
     LD A, MASK
 KB_SCAN_KEY:
     CALL KB_READ_ROWS

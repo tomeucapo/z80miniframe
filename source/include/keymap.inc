@@ -32,6 +32,22 @@ KEYS_LOWCASE:
     .DB '|', '*', ';',  CS,   0, '=', '~', '/'
     .DB '1',   0,   0, '2', ' ',   0, 'q',  CTRLC
 
+; C= (Commodore) + alphabetic key: left-side PETSCII graphic of the C64
+; keycap, mapped to the closest glyph in the built-in charset. Same layout
+; as KEYS_LOWCASE except the A-Z entries. Corners/tees use the centre-line
+; semigraphics 17-27; blocks/quadrants use 192-223. PETSCII eighth/quarter
+; bars that have no exact width here use the nearest available width
+; (192/195, 198/201, 220-223), see keyboard.asm KB_SCANKEYS.
+KEYS_CBMGRAPHICS:
+    .DB  BKSP, CR, 0,   0,   0,   0,   0, 0
+    .DB '3',  19,  24,  '4', 26,  25,  18, 0
+    .DB '5',  17, 212,  '6', 213, 214, 195, 27
+    .DB '7', 195, 198,  '8', 193, 198, 223, 211
+    .DB '9', 220, 221,  '0', 201, 221, 220, 201
+    .DB '+', 192, 222,  '-', '.', ':', '@', ','
+    .DB '|', '*', ';',  CS,   0, '=', '~', '/'
+    .DB '1',   0,   0, '2', ' ',   0,  20,  CTRLC
+
 ; Text colour tables for CTRL+1..8 and C=+1..8 (global foreground colour,
 ; TMS9918 colour codes). The TMS9918 palette differs from the C64 palette,
 ; so some colours are approximations (there is no exact orange, brown or

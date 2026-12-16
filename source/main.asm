@@ -271,15 +271,6 @@ IRQ_FAULT_HALT:
                 HALT
                 JR      IRQ_FAULT_HALT
 
-
-HELLOWORLD:
-               LD        HL,UEPMSG    
-               CALL      CON_PRINT          
-               HALT
-               RET     
-
-UEPMSG:       .BYTE   "UEP, COM ANAN?",CR,LF,0
-
 CTCENABLEDMSG:  .BYTE    "PIT Enabled", CR,LF,0
 UARTENABLEDMSG: .BYTE   "UART Enabled", CR,LF,0
 

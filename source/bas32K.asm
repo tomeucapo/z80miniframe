@@ -896,22 +896,12 @@ PROCES: LD      A,C             ; Get character
         JP      Z,DELCHR        ; Yes - Delete character
         CP      BKSP            ; Is it backspace?
         JP      Z,DELCHR        ; Yes - Delete character
-        CP      CTRLR           ; Is it control "R"?
-        JP      NZ,PUTBUF       ; No - Put in buffer
-        PUSH    BC              ; Save buffer length
-        PUSH    DE              ; Save DE
-        PUSH    HL              ; Save buffer address
-        LD      (HL),0          ; Mark end of buffer
-        CALL    OUTNCR          ; Output and do CRLF
-        LD      HL,BUFFER       ; Point to buffer start
-        CALL    PRS             ; Output buffer
-        POP     HL              ; Restore buffer address
-        POP     DE              ; Restore DE
-        POP     BC              ; Restore buffer length
-        JP      MORINP          ; Get another character
+        JP      PUTBUF          ; Put in buffer. Byte 18 here is the C=
+                                ; graphic for E, so the old ^R line
+                                ; reprint is no longer recognised.
 
-PUTBUF: CP      ' '             ; Is it a control code?
-        JP      C,MORINP        ; Yes - Ignore
+PUTBUF: CP      16              ; Control codes < 16 are ignored, but
+        JP      C,MORINP        ; C= graphic codes 16-31 are stored/echoed
 PUTCTL: LD      A,B             ; Get number of bytes in buffer
         CP      72+1            ; Test for line overflow
         LD      A,CTRLG         ; Set a bell
@@ -1010,6 +1000,8 @@ LSTLP3: LD      A,(HL)          ; Get next byte in line
         INC     HL              ; To next byte in line
         JP      Z,LISTLP        ; Yes - get next line
         JP      P,LSTLP2        ; No token - output it
+        CP      ZFILES+1        ; Above the last token a byte can only be
+        JR      NC,LSTLP2       ; a literal graphic - output it as it is
         SUB     ZEND-1          ; Find and output word
         LD      C,A             ; Token offset+1 to C
         LD      DE,WORDS        ; Reserved word list
