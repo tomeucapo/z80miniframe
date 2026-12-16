@@ -349,6 +349,7 @@ ZLTH    .EQU    0BBH            ; <
 ZSGN    .EQU    0BCH            ; SGN
 ZPOINT  .EQU    0CFH            ; POINT
 ZLEFT   .EQU    0D7H            ; LEFT$
+ZMID    .EQU    0D9H            ; MID$ (highest token value)
 
 ; ARITHMETIC PRECEDENCE TABLE
 
@@ -1000,16 +1001,35 @@ LISTLP: POP     HL              ; Restore address of line
         PUSH    HL              ; Save address of line start
         EX      DE,HL           ; Line number to HL
         CALL    PRNTHL          ; Output line number in decimal
+        XOR     A
+        LD      (DATFLG),A      ; Reset literal (in-quote) flag for this line
         LD      A,' '           ; Space after line number
         POP     HL              ; Restore start of line address
-LSTLP2: CALL    OUTC            ; Output character in A
+LSTLP2: PUSH    AF              ; Save character to output
+        CP      '"'             ; A quote toggles literal string state
+        JR      NZ,LSTLP2_NOQ
+        LD      A,(DATFLG)
+        XOR     1
+        LD      (DATFLG),A
+LSTLP2_NOQ: POP AF
+        CALL    OUTC            ; Output character in A
 LSTLP3: LD      A,(HL)          ; Get next byte in line
         OR      A               ; End of line?
         INC     HL              ; To next byte in line
         JP      Z,LISTLP        ; Yes - get next line
         JP      P,LSTLP2        ; No token - output it
-        CP      ZFILES+1        ; Above the last token a byte can only be
-        JR      NC,LSTLP2       ; a literal graphic - output it as it is
+        LD      A,(DATFLG)      ; Inside a string literal?
+        OR      A
+        JR      Z,LSTLP3_NOTQ
+        DEC     HL              ; Restore the byte
+        LD      A,(HL)
+        INC     HL
+        JR      LSTLP2          ; Yes - output it as it is
+LSTLP3_NOTQ: DEC HL             ; Restore the byte
+        LD      A,(HL)
+        INC     HL
+        CP      ZMID+1          ; Above the last token (MID$) a byte can
+        JR      NC,LSTLP2       ; only be a literal graphic - output it
         SUB     ZEND-1          ; Find and output word
         LD      C,A             ; Token offset+1 to C
         LD      DE,WORDS        ; Reserved word list
