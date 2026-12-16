@@ -718,16 +718,20 @@ VDP_PUT_CURSOR:
                 ; transition: a repeated show must not overwrite CURBACK
                 ; with the cursor glyph itself (219), or the later drop
                 ; would restore the glyph and leave it on screen.
-                LD C, A
+                ; Record the new state BEFORE any call: VDP_LOCATE_CURSOR
+                ; (via GOTOXY/GETTABLENAME) destroys BC, so a value kept
+                ; in C across it would come back as 0. (That bug left
+                ; CURSORSTATE=0 with the glyph painted, so the drop on
+                ; ENTER/DEL/move never restored the cell: trail.)
                 LD A, (CURSORSTATE)
                 OR A
                 JR NZ, CURSOR_PAINT             ; Already shown: CURBACK still valid
+                LD A, 1
+                LD (CURSORSTATE), A             ; Shown (all callers run with IRQs off)
                 CALL VDP_LOCATE_CURSOR          ; DE = VRAM address of the cursor cell
                 EX DE, HL
                 CALL VDP_READ_VIDEO_LOC         ; A = character under the cursor
                 LD (CURBACK), A
-                LD A, C
-                LD (CURSORSTATE), A             ; Shown (non-zero = on)
 
 CURSOR_PAINT:   CALL VDP_LOCATE_CURSOR          ; (Re)point the VRAM write at the cursor cell
                 LD A, (SCR_MODE)                ; Detects cursor character depends on mode
