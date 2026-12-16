@@ -1,5 +1,10 @@
 MASK:   .EQU    01111111b
 
+; KBMODSTATE bits
+KBMOD_SHIFT     .EQU    01H
+KBMOD_CBM       .EQU    02H
+KBMOD_CTRL      .EQU    04H
+
 MSG_SCAN:
     .BYTE "SCAN", CR,LF, 0    
 

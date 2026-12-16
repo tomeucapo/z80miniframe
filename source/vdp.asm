@@ -32,6 +32,12 @@ VDP_INIT::      PUSH DE
                 CALL VDP_RESET_VRAM
                 CALL VDP_SET_MODE
 
+                ; Text colour tracking (used by the keyboard colour keys)
+                LD A, 15
+                LD (SCR_COLOR_FG), A
+                LD A, 5
+                LD (SCR_COLOR_BG), A
+
                 LD A, (SCR_MODE)
                 CP $02
                 JR Z, INIT2
@@ -611,6 +617,20 @@ ENDPRT:         POP HL
 VDP_SETCOLOR::
         PUSH BC
 
+        ; Keep SCR_COLOR_FG/BG in sync with the colour byte in A so the
+        ; keyboard colour keys preserve a background set by BASIC COLOR.
+        LD C, A
+        RRCA
+        RRCA
+        RRCA
+        RRCA
+        AND $0F
+        LD (SCR_COLOR_FG), A
+        LD A, C
+        AND $0F
+        LD (SCR_COLOR_BG), A
+        LD A, C
+
         LD B, A                 ; Detects if not TEXT Mode you need change first color table
         LD A, (SCR_MODE)        ; and then sets 7 register to set backdrop color.
         CP 0
@@ -882,16 +902,30 @@ NOGD:   pop     DE              ; retrieve DE
 ;; with COLOR will be used 
 ;;      A = X, E = Y, D = X2, H = Y2, C = Color
 
-VDP_LINE::   
+VDP_LINE::
+        ; Store coordinates as full words with zero high bytes. The old
+        ; byte-only stores left stale high bytes that corrupted the 16-bit
+        ; DX/DY/SX/SY arithmetic below. The colour is NOT stored to
+        ; SCR_DOT_COLOR yet: that byte aliases Y1's high byte, so it is
+        ; only loaded just before each PLOT (see RPTDRW). A copy is kept
+        ; in RADIUS+1, which this routine does not use.
         ld      (X1), A         ; X1
+        xor     A
+        ld      (X1+1), A
         ld      A, E            ; Y1
         ld      (Y1), A
+        xor     A
+        ld      (Y1+1), A
         ld      A, D            ; X2
         ld      (X2), A
+        xor     A
+        ld      (X2+1), A
         ld      A, H            ; Y2
         ld      (Y2), A
+        xor     A
+        ld      (Y2+1), A
         ld      A, C
-        ld      (SCR_DOT_COLOR), A      
+        ld      (RADIUS+1), A   ; colour copy (SCR_DOT_COLOR aliases Y1+1)
 
         push    HL              ; store register we'll use
         ld      DE,(X1)         ; load X1 and
@@ -939,15 +973,17 @@ ER2:    ld      HL,(ER)         ; load ER
         jp      Z,STRE2         ; no, jump over
         inc     HL              ; yes, add 1 'cos INT of a negative number needs to be incremented
 STRE2:  ld      (ER),HL         ; store ER
-RPTDRW: 
+RPTDRW:
+        ld      A,(RADIUS+1)    ; restore colour (Y1 word ops alias it)
+        ld      (SCR_DOT_COLOR), A
         call    PLOT            ; plot first pixel
         ld      HL,(X1)
         ld      DE,(X2)
         call    CMP16           ; X1=X2?
         jr      NZ,CNTDRW       ; no, continue drawing
-        ld      HL,(Y1)         ; yes, so check
-        ld      DE,(Y2)         ; also Y
-        call    CMP16           ; Y1=Y2?
+        ld      A,(Y1)          ; yes, so check Y (low byte only: Y1's
+        ld      HL,(Y2)         ; high byte is the SCR_DOT_COLOR alias)
+        cp      L               ; Y1=Y2?
         jp      Z,ENDDRAW       ; yes, finished drawing: exit
 CNTDRW: ld      DE,(ER)
         ld      (E2),DE         ; E2=ER
@@ -1072,8 +1108,9 @@ RPTCRL: ld      DE,(XI)         ; load XI
         jp      P,RPTCLP        ; YI>XI: draw current point
         jp      ENDCRL          ; yes, so we've finished
 RPTCLP: call    DRWCRL          ; draw current point before advancing
-RPTCL1: ld      HL,XI
-        inc     (HL)            ; XI=XI+1
+RPTCL1: ld      HL,(XI)
+        inc     HL              ; XI=XI+1 (16-bit, so radius 255 cannot wrap)
+        ld      (XI),HL
         ld      HL,(DC)         ; load D
         ld      A,H
         or      L               ; is D=0? Yes, jump over
@@ -1115,7 +1152,8 @@ DRWCRL: ld      HL,(XC)
         ld      HL,(YC)
         ld      DE,(YI)
         add     HL,DE           ; Y=YC+YI
-        ld      (SCR_DOT_Y),HL         ; store Y
+        ld      A,L
+        ld      (SCR_DOT_Y),A         ; store Y
         call    VALIDY          ; check if Y is valid (0~191)
         call    NC,PLOT      ; if Carry is reset, Y is valid and plot the pixel
 CNTCL1: xor     A               ; clear Carry
@@ -1128,7 +1166,8 @@ CNTCL1: xor     A               ; clear Carry
         ld      HL,(YC)
         ld      DE,(YI)
         add     HL,DE           ; Y=YC+YI
-        ld      (SCR_DOT_Y),HL         ; store Y
+        ld      A,L
+        ld      (SCR_DOT_Y),A         ; store Y
         call    VALIDY          ; check if Y is valid (0~191)
         call    NC,PLOT      ; if Carry is reset, Y is valid and plot the pixel
 CNTCL2: ld      HL,(XC)
@@ -1141,7 +1180,8 @@ CNTCL2: ld      HL,(XC)
         ld      HL,(YC)
         ld      DE,(YI)
         sbc     HL,DE           ; Y=YC-YI
-        ld      (SCR_DOT_Y),HL         ; store Y
+        ld      A,L
+        ld      (SCR_DOT_Y),A         ; store Y
         call    VALIDY          ; check if Y is valid (0~191)
         call    NC,PLOT      ; if Carry is reset, Y is valid and plot the pixel
 CNTCL3: xor     A               ; clear Carry
@@ -1155,7 +1195,8 @@ CNTCL3: xor     A               ; clear Carry
         ld      HL,(YC)
         ld      DE,(YI)
         sbc     HL,DE           ; Y=YC-YI
-        ld      (SCR_DOT_Y),HL         ; store Y
+        ld      A,L
+        ld      (SCR_DOT_Y),A         ; store Y
         call    VALIDY          ; check if Y is valid (0~191)
         call    NC,PLOT      ; if Carry is reset, Y is valid and plot the pixel
 CNTCL4: ld      HL,(XC)
@@ -1167,7 +1208,8 @@ CNTCL4: ld      HL,(XC)
         ld      HL,(YC)
         ld      DE,(XI)
         add     HL,DE           ; Y=YC+XI
-        ld      (SCR_DOT_Y),HL         ; store Y
+        ld      A,L
+        ld      (SCR_DOT_Y),A         ; store Y
         call    VALIDY          ; check if Y is valid (0~191)
         call    NC,PLOT      ; if Carry is reset, Y is valid and plot the pixel
 CNTCL5: xor     A               ; clear Carry
@@ -1180,7 +1222,8 @@ CNTCL5: xor     A               ; clear Carry
         ld      HL,(YC)
         ld      DE,(XI)
         add     HL,DE           ; Y=YC+XI
-        ld      (SCR_DOT_Y),HL         ; store Y
+        ld      A,L
+        ld      (SCR_DOT_Y),A         ; store Y
         call    VALIDY          ; check if Y is valid (0~191)
         call    NC,PLOT      ; if Carry is reset, Y is valid and plot the pixel
 CNTCL6: ld      HL,(XC)
@@ -1193,7 +1236,8 @@ CNTCL6: ld      HL,(XC)
         ld      HL,(YC)
         ld      DE,(XI)
         sbc     HL,DE           ; Y=YC-XI
-        ld      (SCR_DOT_Y),HL         ; store Y
+        ld      A,L
+        ld      (SCR_DOT_Y),A         ; store Y
         call    VALIDY          ; check if Y is valid (0~191)
         call    NC,PLOT         ; if Carry is reset, Y is valid and plot the pixel
 CNTCL7: xor     A               ; clear Carry
@@ -1207,7 +1251,8 @@ CNTCL7: xor     A               ; clear Carry
         ld      HL,(YC)
         ld      DE,(XI)
         sbc     HL,DE           ; Y=YC-XI
-        ld      (SCR_DOT_Y),HL         ; store Y
+        ld      A,L
+        ld      (SCR_DOT_Y),A         ; store Y
         call    VALIDY          ; check if Y is valid (0~191)
         call    NC,PLOT      ; if Carry is reset, Y is valid and plot the pixel
         ret                     ; return to caller

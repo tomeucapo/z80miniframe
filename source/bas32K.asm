@@ -56,6 +56,10 @@ COPY:   LD      A,(DE)          ; Get source
         DEC     B               ; Count bytes
         JP      NZ,COPY         ; More to move
         LD      SP,HL           ; Temporary stack
+        LD      A,$F0
+        LD      (FRGNDCLR),A    ; Default foreground: white (stored <<4)
+        LD      A,5
+        LD      (BKGNDCLR),A    ; Default background: light blue
         CALL    CLREG           ; Clear registers and stack
         CALL    PRNTCRLF        ; Output CRLF
         LD      (BUFFER+88+1),A ; Mark end of buffer                    ; 72
@@ -166,6 +170,7 @@ FNCTAB: .WORD   SGN     ; B9
         .WORD   LEFT    ; D4
         .WORD   RIGHT
         .WORD   MID
+        .WORD   TICKS   ; DA (appended after MID$ so existing tokens keep their values)
 
 ; RESERVED WORD LIST
 
@@ -267,6 +272,7 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'L'+80H,"EFT$"
         .BYTE   'R'+80H,"IGHT$"
         .BYTE   'M'+80H,"ID$"
+        .BYTE   'T'+80H,"ICKS"
         .BYTE   80H             ; End of list marker
 
 ; KEYWORD ADDRESS TABLE
@@ -349,6 +355,8 @@ ZLTH    .EQU    0BBH            ; <
 ZSGN    .EQU    0BCH            ; SGN
 ZPOINT  .EQU    0CFH            ; POINT
 ZLEFT   .EQU    0D7H            ; LEFT$
+ZMID    .EQU    0D9H            ; MID$
+ZTICKS  .EQU    0DAH            ; TICKS (highest token value)
 
 ; ARITHMETIC PRECEDENCE TABLE
 
@@ -863,6 +871,12 @@ OTKLN:  CALL    OUTC            ; Output character in A
 KILIN:  CALL    PRNTCRLF        ; Output CRLF
         JP      TTYLIN          ; Get line again
 
+CLRHOME: LD     A,CS            ; Clear the screen (VDP homes the cursor)
+        CALL    MONOUT          ; Bypass OUTC so ^O cannot suppress it
+        XOR     A
+        LD      (CURPOS),A      ; Restart column count on the blank line
+        JP      GETLIN          ; Discard the line being typed
+
 GETLIN:
 TTYLIN: LD      HL,BUFFER       ; Get a line by character
         LD      B,1             ; Set buffer as empty
@@ -896,22 +910,14 @@ PROCES: LD      A,C             ; Get character
         JP      Z,DELCHR        ; Yes - Delete character
         CP      BKSP            ; Is it backspace?
         JP      Z,DELCHR        ; Yes - Delete character
-        CP      CTRLR           ; Is it control "R"?
-        JP      NZ,PUTBUF       ; No - Put in buffer
-        PUSH    BC              ; Save buffer length
-        PUSH    DE              ; Save DE
-        PUSH    HL              ; Save buffer address
-        LD      (HL),0          ; Mark end of buffer
-        CALL    OUTNCR          ; Output and do CRLF
-        LD      HL,BUFFER       ; Point to buffer start
-        CALL    PRS             ; Output buffer
-        POP     HL              ; Restore buffer address
-        POP     DE              ; Restore DE
-        POP     BC              ; Restore buffer length
-        JP      MORINP          ; Get another character
+        CP      CS              ; CLR/HOME key?
+        JP      Z,CLRHOME       ; Yes - Clear screen, cursor home
+        JP      PUTBUF          ; Put in buffer. Byte 18 here is the C=
+                                ; graphic for E, so the old ^R line
+                                ; reprint is no longer recognised.
 
-PUTBUF: CP      ' '             ; Is it a control code?
-        JP      C,MORINP        ; Yes - Ignore
+PUTBUF: CP      16              ; Control codes < 16 are ignored, but
+        JP      C,MORINP        ; C= graphic codes 16-31 are stored/echoed
 PUTCTL: LD      A,B             ; Get number of bytes in buffer
         CP      72+1            ; Test for line overflow
         LD      A,CTRLG         ; Set a bell
@@ -1002,14 +1008,35 @@ LISTLP: POP     HL              ; Restore address of line
         PUSH    HL              ; Save address of line start
         EX      DE,HL           ; Line number to HL
         CALL    PRNTHL          ; Output line number in decimal
+        XOR     A
+        LD      (DATFLG),A      ; Reset literal (in-quote) flag for this line
         LD      A,' '           ; Space after line number
         POP     HL              ; Restore start of line address
-LSTLP2: CALL    OUTC            ; Output character in A
+LSTLP2: PUSH    AF              ; Save character to output
+        CP      '"'             ; A quote toggles literal string state
+        JR      NZ,LSTLP2_NOQ
+        LD      A,(DATFLG)
+        XOR     1
+        LD      (DATFLG),A
+LSTLP2_NOQ: POP AF
+        CALL    OUTC            ; Output character in A
 LSTLP3: LD      A,(HL)          ; Get next byte in line
         OR      A               ; End of line?
         INC     HL              ; To next byte in line
         JP      Z,LISTLP        ; Yes - get next line
         JP      P,LSTLP2        ; No token - output it
+        LD      A,(DATFLG)      ; Inside a string literal?
+        OR      A
+        JR      Z,LSTLP3_NOTQ
+        DEC     HL              ; Restore the byte
+        LD      A,(HL)
+        INC     HL
+        JR      LSTLP2          ; Yes - output it as it is
+LSTLP3_NOTQ: DEC HL             ; Restore the byte
+        LD      A,(HL)
+        INC     HL
+        CP      ZTICKS+1        ; Above the last token (TICKS) a byte can
+        JR      NC,LSTLP2       ; only be a literal graphic - output it
         SUB     ZEND-1          ; Find and output word
         LD      C,A             ; Token offset+1 to C
         LD      DE,WORDS        ; Reserved word list
@@ -1920,6 +1947,8 @@ FNOFST: LD      B,0             ; Get address of function
         LD      A,C             ; Get adjusted token value
         CP      2*(ZLEFT-ZSGN)-1; Adj' LEFT$,RIGHT$ or MID$ ?
         JP      C,FNVAL         ; No - Do function
+        CP      2*(ZTICKS-ZSGN) ; Adj' TICKS ?
+        JP      Z,FNVAL         ; Yes - numeric function appended after MID$
         CALL    OPNPAR          ; Evaluate expression  (X,...
         CALL    CHKSYN          ; Make sure ',' follows
         .BYTE      ','
@@ -4360,12 +4389,62 @@ VPEEK:  CALL    DEINT
         EX      DE, HL
         RET
 
+; GETKEY(n): wait for a key press.
+;   n = 0      -> wait forever
+;   n = 1..255 -> wait at most n seconds, measured with the PIT tick
+;                 (20ms per tick, 50 ticks per second)
+; Returns the ASCII code of the key pressed, or 0 if the timeout expired.
+; n is taken as an integer number of seconds: values above 255 or
+; negative raise an ?FC error, and any fraction is truncated by DEINT
+; (so GETKEY(0.5) behaves like GETKEY(0), i.e. waits forever).
 GETKEY:
+        CALL    DEINT           ; Argument (already evaluated by EVLPAR) -> DE = seconds
+        LD      A, D
+        OR      A
+        JP      NZ,FCERR        ; >255 or negative (D <> 0) -> ?FC error
+
+        LD      H,0             ; HL = 0 (tick accumulator)
+        LD      L,0
+        LD      B,50            ; 50 PIT ticks = 1 second; DE = seconds (D=0)
+GK_TICKS:
+        ADD     HL,DE           ; HL += seconds, 50 times -> HL = ticks
+        DJNZ    GK_TICKS
+        EX      DE,HL           ; DE = timeout in PIT ticks (0 = forever)
+
         LD      B, KBWAITKEY
         RST     $20
 
-        LD      A, B
+        LD      A, B            ; B = 0 on timeout, key ASCII otherwise
         JP      PASSA
+        RET
+
+; TICKS(x): return the free-running PIT tick counter (PIT_TICKS).
+;   1 tick = 20ms (50 per second), so elapsed seconds = ticks / 50.
+;   The counter is 16 bits unsigned (0..65535) and wraps every
+;   65536 ticks = ~1310.7 seconds (~21.8 minutes).
+;   The argument x is a dummy, evaluated by EVLPAR and ignored, like
+;   POS(0) or FRE(0): use TICKS(0).
+; On Z80FRAME there is no PIT and the counter stays at 0.
+TICKS:
+        DI                      ; Atomic 16-bit snapshot of PIT_TICKS
+        LD      HL,(PIT_TICKS)
+        EI
+        LD      B,L             ; ABPASS input (as in DEEK): B = ticks LSB
+        LD      A,H             ;                  A = ticks MSB
+        LD      HL,TCK_CONT     ; Jump back here when RETINT returns,
+        PUSH    HL              ; instead of to RETNUM (same trick as
+        JP      ABPASS          ; NEGAFT): FPREG now holds the signed value
+TCK_CONT:
+        LD      A,(FPEXP)       ; Zero ticks -> FP is already correct
+        OR      A
+        JR      Z,TCK_RET
+        LD      A,(FPREG+2)     ; Sign bit of the FP mantissa MSB
+        ADD     A,A
+        JR      NC,TCK_RET      ; Positive (<32768 ticks): done
+        LD      BC,9100H        ; 65536.0 packed as BCDE for FPADD:
+        LD      DE,0            ; exponent 91H, mantissa 0 (cf. HALF/QUARTR)
+        JP      FPADD           ; FPREG += 65536 -> unsigned 0..65535, RET to RETNUM
+TCK_RET:
         RET
 
 ; check if the color is not 0 and into the range 1~15
@@ -4477,7 +4556,12 @@ CIRCLE: call    CHKG2M          ; check if in G2 mode
 
 ; check if a color is passed as argument with PLOT, LINE, and CIRCLE
 ; commands. If not present, the default foreground color will be used
-CLRPRM: ld      A,(FRGNDCLR)    ; load foreground color
+CLRPRM: ld      A,(FRGNDCLR)    ; load foreground color (stored <<4 by COLOR)
+        rrca
+        rrca
+        rrca
+        rrca
+        and     $0F             ; back to a 0-15 code for PLOT/LINE/CIRCLE
         ld      (TMPBFR3),A     ; store into temp buffer
         dec     HL              ; dec 'cos GETCHR INCs
         call    GETCHR          ; Get next character

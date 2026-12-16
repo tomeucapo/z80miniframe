@@ -7,3 +7,5 @@ build/
 *.log
 *.rel
 *.lck
+# Original camera files; web-ready JPG versions are kept in images/
+*.heic

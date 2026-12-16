@@ -17,7 +17,7 @@ include "svcroutine.inc"
 
                 extern MON_MAIN
                 extern VDP_INIT, VDP_LOCATE, VDP_SETCOLOR, VDP_WRITE_VIDEO_LOC, VDP_READ_VIDEO_LOC, VDP_PLOT
-                extern VDP_CURSOR, VDP_LINE, VDP_CIRCLE, KB_READKEY
+                extern VDP_CURSOR, VDP_LINE, VDP_CIRCLE, KB_READKEY, KB_WAITKEY_TMO
                 extern F32DIR
 
 ;;
@@ -103,8 +103,9 @@ _VDP_CIRCLE:    EX      AF, AF'
                 JP      END20
 
 _KB_WAITFORKEY:
-                EX      AF, AF' 
-                CALL    KB_READKEY
+                EX      AF, AF'
+                ;; DE = timeout in PIT ticks (0 = wait forever); A = char, or 0 on timeout
+                CALL    KB_WAITKEY_TMO
                 LD      B, A
                 JP      END20
 
