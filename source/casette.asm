@@ -388,9 +388,13 @@ RFILE_CHECK_END:
             RET
 
 ; Error stage codes (stored in CCHUNK, unused by the reader):
-; 1=RCAL 2=namefile block 3=namefile type 4=namefile len 5=metadata
-; 6=name mismatch 7=data/EOF block 8=data type 9=EOF size 10=A=end check
-RERR1:      LD  A, 1
+; 1=RCAL (no signal/timeout) B=RCAL (contrast<3) 2=namefile block
+; 3=namefile type 4=namefile len 5=metadata 6=name mismatch
+; 7=data/EOF block 8=data type 9=EOF size 10=A=end check
+RERR1:      LD  A, (CCHUNK)     ; PPI_RCAL may have set 11 ('B')
+            CP  11
+            JP  Z, RFILE_ERROR
+            LD  A, 1
             JR  RERR_SET
 RERR2:      LD  A, 2
             JR  RERR_SET

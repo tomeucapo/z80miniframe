@@ -266,20 +266,63 @@ RPER_DONE:
 
 ; PPI_RCAL - Calibrate from the alternating 0/1 cassette leader.
 ; Returns carry set if there is no usable two-tone signal.
+;
+; The motor is started by CASMON immediately before calibration, so
+; the first periods come from a tape that is still accelerating and
+; may overflow the 8-bit period counter in PPI_RPER. Tolerate those
+; failures: first discard periods until the speed stabilises (period
+; <= 48 counts, 16 in a row; at 4 MHz full-speed periods are ~21/39
+; counts), then collect the samples, retrying on overflow with
+; CRRSYNC locked. A carry with CRRSYNC still clear means no edges
+; were seen at all and is a genuine no-signal abort.
+; Scratch counters use CASBITMASK/CASLASTBYTE (TX-only variables).
 PPI_RCAL::
         XOR     A
         LD      (CRRSYNC),A
         LD      (CRRMAX),A
         LD      (CRRTHR),A
         LD      (CRRVAL),A
+        LD      (CASBITMASK),A  ; stable-period count = 0
         LD      A,$FF
         LD      (CRRMIN),A
+        LD      (CASLASTBYTE),A ; settle budget = 255 measures
+RCAL_SETTLE:
+        CALL    PPI_RPER
+        JR      C,RCAL_SETTLE_CARRY
+        CP      49
+        JR      NC,RCAL_SETTLE_SLOW
+        LD      A,(CASBITMASK)
+        INC     A
+        LD      (CASBITMASK),A
+        CP      17
+        JR      NC,RCAL_SAMPLE_INIT
+        JR      RCAL_SETTLE_NEXT
+RCAL_SETTLE_SLOW:
+        XOR     A
+        LD      (CASBITMASK),A
+        JR      RCAL_SETTLE_NEXT
+RCAL_SETTLE_CARRY:
+        LD      A,(CRRSYNC)
+        OR      A
+        JP      Z,RCAL_ABORT    ; no edges seen: genuine no-signal
+        XOR     A               ; period overflow: tape still slow
+        LD      (CASBITMASK),A
+RCAL_SETTLE_NEXT:
+        LD      A,(CASLASTBYTE)
+        DEC     A
+        LD      (CASLASTBYTE),A
+        JR      NZ,RCAL_SETTLE
+        ; Budget exhausted (e.g. deck running constantly slow):
+        ; fall through and sample at whatever speed we have.
+RCAL_SAMPLE_INIT:
+        LD      A,255
+        LD      (CASLASTBYTE),A ; sample-retry budget
         LD      B,16
 RCAL_SAMPLE:
         PUSH    BC
         CALL    PPI_RPER
         POP     BC
-        RET     C
+        JR      C,RCAL_RETRY
         LD      (CRRVAL),A
         LD      D,A
         LD      A,(CRRMIN)
@@ -312,6 +355,19 @@ RCAL_NOT_MAX:
         OR      A                       ; Clear carry
         RET
 RCAL_ERROR:
+        LD      A,11            ; 'B': samples OK but contrast < 3
+        LD      (CCHUNK),A      ; reader error-stage variable
+        SCF
+        RET
+RCAL_RETRY:
+        LD      A,(CRRSYNC)
+        OR      A
+        JP      Z,RCAL_ABORT    ; lost lock entirely: no-signal
+        LD      A,(CASLASTBYTE)
+        DEC     A
+        LD      (CASLASTBYTE),A
+        JR      NZ,RCAL_SAMPLE
+RCAL_ABORT:
         SCF
         RET
 
