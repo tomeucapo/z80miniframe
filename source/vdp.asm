@@ -120,9 +120,8 @@ LDREGVLS:       LD D, (HL)
                 LD (SCR_CUR_Y), A
                 LD (SCR_LAST_CHAR), A
                 LD (CURBACK), A          ; Nothing saved under the cursor yet
-                 
-                LD A, 1
-                LD (CURSORSTATE), A
+
+                LD (CURSORSTATE), A      ; 0 = not painted yet (first blink/char shows it)
 
                 RET
 
@@ -649,8 +648,13 @@ VDP_BLINK_CURSOR::
                 JP SHOWCURSOR
 
 CURSORSTATE1:   LD A, 1
-                 
-SHOWCURSOR:     LD (CURSORSTATE), A
+
+SHOWCURSOR:     ; Do NOT store CURSORSTATE here: VDP_PUT_CURSOR owns it and
+                ; its drop path reads the previous state to decide whether
+                ; to restore CURBACK. Pre-storing the toggled 0 here made
+                ; every blink-off leave the cursor glyph on screen, and
+                ; the next blink-on then saved that glyph as CURBACK,
+                ; leaving a permanent trail of cursor blocks.
                 CALL VDP_PUT_CURSOR
                 
                 POP BC
@@ -666,22 +670,34 @@ SHOWCURSOR:     LD (CURSORSTATE), A
 ; Showing the cursor saves the character it covers in CURBACK and dropping
 ; it writes that character back, so moving/blinking the cursor over text
 ; no longer blanks the cell underneath (as on the C64). Dropping when the
-; cursor is not shown is a no-op. CURSORSTATE is updated to the state
-; actually painted, keeping the blink routine and the forced show at PUTE
-; in sync (previously a forced show could make the next blink "show" an
-; already visible cursor a second time).
+; cursor is not shown is a no-op, and showing when it already is shown does
+; not re-save (CURBACK would become the cursor glyph itself). CURSORSTATE
+; is the single source of truth for "glyph currently painted" and is only
+; written here (plus wiped-screen/init cases where nothing is painted):
+; callers such as the blink routine must pass the desired state in A and
+; let this routine record it, never pre-store it.
 
 VDP_PUT_CURSOR:
                 OR A
                 JR Z, DROPCURSOR
 
-                LD (CURSORSTATE), A             ; Shown (non-zero = on)
+                ; CURSORSTATE means "glyph currently painted". Only save
+                ; the covered character on the not-shown -> shown
+                ; transition: a repeated show must not overwrite CURBACK
+                ; with the cursor glyph itself (219), or the later drop
+                ; would restore the glyph and leave it on screen.
+                LD C, A
+                LD A, (CURSORSTATE)
+                OR A
+                JR NZ, CURSOR_PAINT             ; Already shown: CURBACK still valid
                 CALL VDP_LOCATE_CURSOR          ; DE = VRAM address of the cursor cell
                 EX DE, HL
                 CALL VDP_READ_VIDEO_LOC         ; A = character under the cursor
                 LD (CURBACK), A
-                CALL VDP_LOCATE_CURSOR          ; The read moved the VRAM pointer
+                LD A, C
+                LD (CURSORSTATE), A             ; Shown (non-zero = on)
 
+CURSOR_PAINT:   CALL VDP_LOCATE_CURSOR          ; (Re)point the VRAM write at the cursor cell
                 LD A, (SCR_MODE)                ; Detects cursor character depends on mode
                 LD HL, VDPCURSORS
                 LD D,0

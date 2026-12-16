@@ -156,8 +156,8 @@ INIT::
                LD   (PIT_TICKS), A             ; Free-running 20ms tick counter starts at 0
                LD   (PIT_TICKS+1), A
 
-               LD   A, 1
-               LD   (CURSORSTATE), A   
+               XOR  A
+               LD   (CURSORSTATE), A      ; 0 = cursor glyph not painted yet
                 
                CALL      PPI_LED_BLINK          ; PPI LED Hello world welcome
                CALL      PPI_IDL                 ; Fixed LED state: D1=on (ready), D2=off
