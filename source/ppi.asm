@@ -92,7 +92,7 @@ PPI_LED_BLINK::
 
 ; Set LEDs to a fixed idle/ready state (D1 on, D2 off).
 ; This is called once after boot; do not toggle LEDs from ISRs.
-PPI_LED_READY::
+PPI_IDL::
         PUSH    AF
         LD      A, LED_PIN_1
         CALL    PPI_LWRT

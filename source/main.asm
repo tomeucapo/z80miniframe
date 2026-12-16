@@ -20,7 +20,7 @@ include "svcroutine.inc"
                 extern SVC_ROUTINE
                 extern UART_INIT, UART_READ 
                 
-                extern PPI_INIT, PPI_GETSWSTATE, PPI_LED_BLINK, PPI_LWRT, PPI_LED_READY
+                extern PPI_INIT, PPI_GETSWSTATE, PPI_LED_BLINK, PPI_LWRT, PPI_IDL
                 ifdef Z80AIO
                 extern PIT_INIT, PIT_RESET
                 endif
@@ -156,7 +156,7 @@ INIT::
                LD   (CURSORSTATE), A   
                 
                CALL      PPI_LED_BLINK          ; PPI LED Hello world welcome
-               CALL      PPI_LED_READY           ; Fixed LED state: D1=on (ready), D2=off
+               CALL      PPI_IDL                 ; Fixed LED state: D1=on (ready), D2=off
                CALL      MON_WELCOM      
 
                EI
