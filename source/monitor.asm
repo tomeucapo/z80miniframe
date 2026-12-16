@@ -76,7 +76,14 @@ CF_INIT_FAILED:
 				LD		HL, CF_INIT_ERROR_MSG
 				CALL	CON_PRINT
 				POP		AF
+				PUSH	AF
 				CALL	PRHEXBYTE
+				LD		HL, CF_INIT_ERRREG_MSG
+				CALL	CON_PRINT
+				LD		BC,$00A1		; CF_ERROR register
+				IN		A,(C)
+				CALL	PRHEXBYTE
+				POP		AF
 				CALL	CON_NL
 				RET
 
@@ -497,6 +504,7 @@ MON_MENU:		.BYTE	CR,LF,"Monitor v1.2",CR,LF,CR,LF
 CF_INIT_START_MSG: .BYTE "Initializing CompactFlash...", CR, LF, 0
 CF_INIT_OK_MSG:    .BYTE "CompactFlash initialized (8-bit PIO)", CR, LF, 0
 CF_INIT_ERROR_MSG: .BYTE "CompactFlash init failed; status=$", 0
+CF_INIT_ERRREG_MSG: .BYTE " error=$", 0
 FAT32_MOUNT_OK_MSG: .BYTE "FAT32 volume mounted", CR, LF, 0
 FAT32_MOUNT_ERROR_MSG: .BYTE "FAT32 mount failed; code/status=$", 0
 
