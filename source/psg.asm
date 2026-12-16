@@ -65,7 +65,7 @@ CHIMPSOUND::
              PUSH   BC
 
              LD     A, AYMIXCTRL
-             LD     C, 00111110b      ; Tone A on, tone B/C off, noise off
+             LD     C, 01111110b      ; Tone A on, B/C off, noise off; I/O dirs as board expects
              CALL   AYREGWRITE
 
              LD     A, 1              ; Channel A period coarse = 1
@@ -166,8 +166,7 @@ AYREGREAD::
             PUSH BC
             LD BC, AYCTRL       ; Select PSG register to read
             OUT (C), A
-            LD BC, AYDATA       ; Read PSG register data
-            IN  A, (C)
+            IN  A, (C)          ; Read selected PSG register (data on AYCTRL for this board)
             POP BC         
             RET
                 
