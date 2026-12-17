@@ -877,6 +877,21 @@ CLRHOME: LD     A,CS            ; Clear the screen (VDP homes the cursor)
         LD      (CURPOS),A      ; Restart column count on the blank line
         JP      GETLIN          ; Discard the line being typed
 
+; Cursor key while typing a line: echo it so the VDP moves the screen
+; cursor, but do not store it in the input buffer. CURPOS (POS())
+; follows the physical cursor column in text modes.
+; Note: this is not the C64 screen editor. Characters typed after moving
+; the cursor are still appended to (and BKSP still deletes from the end
+; of) the buffer, wherever the cursor now is on the screen.
+CURINP: LD      A,C             ; Restore cursor code (C holds the input char)
+        CALL    OUTC            ; Echo it: the VDP moves the cursor
+        LD      A,(SCR_MODE)
+        CP      2
+        JP      NC,MORINP       ; Graphics mode: no text cursor to sync with
+        LD      A,(SCR_X)
+        LD      (CURPOS),A      ; POS() follows the physical cursor
+        JP      MORINP
+
 GETLIN:
 TTYLIN: LD      HL,BUFFER       ; Get a line by character
         LD      B,1             ; Set buffer as empty
@@ -912,6 +927,14 @@ PROCES: LD      A,C             ; Get character
         JP      Z,DELCHR        ; Yes - Delete character
         CP      CS              ; CLR/HOME key?
         JP      Z,CLRHOME       ; Yes - Clear screen, cursor home
+        CP      CUR_UP          ; Cursor keys? Move the screen cursor
+        JP      Z,CURINP        ; and do not store them in the buffer
+        CP      CUR_DN
+        JP      Z,CURINP
+        CP      CUR_LF
+        JP      Z,CURINP
+        CP      CUR_RT
+        JP      Z,CURINP
         JP      PUTBUF          ; Put in buffer. Byte 18 here is the C=
                                 ; graphic for E, so the old ^R line
                                 ; reprint is no longer recognised.

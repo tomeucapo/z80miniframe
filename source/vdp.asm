@@ -119,9 +119,9 @@ LDREGVLS:       LD D, (HL)
                 LD (SCR_CUR_X), A
                 LD (SCR_CUR_Y), A
                 LD (SCR_LAST_CHAR), A
-                 
-                LD A, 1
-                LD (CURSORSTATE), A
+                LD (CURBACK), A          ; Nothing saved under the cursor yet
+
+                LD (CURSORSTATE), A      ; 0 = not painted yet (first blink/char shows it)
 
                 RET
 
@@ -214,6 +214,11 @@ VDP_SET_ADDR:
 
 VDP_SCROLL_UP:  PUSH HL
                 PUSH DE
+                PUSH AF
+                LD A, (CURSORSTATE)
+                PUSH AF                     ; CURSORSTATE aliases VIDTMP2+1,
+                                            ; which the LD (VIDTMP2),DE below
+                                            ; overwrites with an address byte
 
                 LD A, 0
                 LD (ENABLEDCURSOR), A
@@ -309,6 +314,9 @@ CLR_LAST_LINE:  PUSH BC
                 LD A, 1
                 LD (ENABLEDCURSOR), A
 
+                POP AF
+                LD (CURSORSTATE), A         ; Undo the VIDTMP2 alias clobber
+                POP AF
                 POP DE
                 POP HL
                 RET
@@ -326,7 +334,10 @@ VDP_CLRSCR:     LD    A, (VDP_READY)
                 LD D, B
                 LD E, C
                 CALL VDP_WRITEADDR
-               
+
+                XOR A
+                LD (CURSORSTATE), A     ; Screen is wiped: no cursor is shown, so VDP_HOME must not "restore" CURBACK over the cleared screen
+                LD (CURBACK), A         ; ...and the (0,0) cell the blink will paint over is now blank
                 LD BC, 960           ; Total text area = 24 * 40
 CLRBUFF:        LD A, 0
                 PUSH BC
@@ -424,13 +435,21 @@ VDP_PUTC_RDY:   POP   AF                ; Restore character to print
                 JP Z, PUTEND
                 CP BKSP
                 JR Z, DELCHAR
+                CP CUR_UP
+                JP Z, MOVE_UP
+                CP CUR_DN
+                JP Z, MOVE_DN
+                CP CUR_LF
+                JP Z, MOVE_LF
+                CP CUR_RT
+                JP Z, MOVE_RT
 
                 ; Otherwise print character
-                JR PUTC
+                JP PUTC
 
                 ; Clear screen
 CLEARSCREEN:    CALL VDP_CLRSCR
-                JR PUTEND
+                JP PUTEND
 
                 ; New line
 NEW_LINE:       XOR A                          ; Disable cursor
@@ -461,7 +480,7 @@ DELCHAR:        XOR A
                 LD E, A
                 LD A, (SCR_X)
                 OR A
-                JR Z,PUTE
+                JP Z,PUTE
                 DEC A
 
                 PUSH DE
@@ -478,7 +497,117 @@ DELCHAR:        XOR A
                 POP DE
 
                 CALL VDP_SETPOS
-                JR PUTE
+                JP PUTE
+
+                ; Cursor movement (Commodore style). The character under
+                ; the old cursor is restored by dropping it first. Right
+                ; at the last column wraps to the next line, left at
+                ; column 0 wraps to the end of the previous line, and
+                ; down on the last line scrolls the screen up - as the
+                ; C64 editor does - so the visible cursor can be moved
+                ; anywhere on the text screen.
+MOVE_UP:        XOR A                          ; Disable cursor
+                CALL VDP_PUT_CURSOR
+
+                LD A, (SCR_Y)
+                OR A
+                JR Z, CURMOVE_ORIGIN           ; Top line: stay (A = 0)
+                DEC A
+                LD E, A
+                LD A, (SCR_X)
+                JR CURMOVE_SET
+
+MOVE_DN:        XOR A
+                CALL VDP_PUT_CURSOR
+
+                LD A, (SCR_Y)
+                INC A
+                LD C, A                        ; C = Y+1
+                LD A, (SCR_SIZE_H)
+                CP C
+                JR Z, CURMOVE_DN_SCROLL        ; Was on the last line
+                LD A, C
+                LD E, A
+                LD A, (SCR_X)
+                JR CURMOVE_SET
+
+CURMOVE_DN_SCROLL:
+                LD A, (SCR_X)
+                PUSH AF                        ; Save X (scroll resets SCR_X)
+                CALL VDP_SCROLL_UP
+                LD A, (SCR_SIZE_H)
+                DEC A
+                LD E, A                        ; E = H-1 (last line)
+                POP AF                         ; A = saved X
+                JR CURMOVE_SET
+
+MOVE_LF:        XOR A
+                CALL VDP_PUT_CURSOR
+
+                LD A, (SCR_X)
+                OR A
+                JR NZ, CURMOVE_LF_DEC
+                LD A, (SCR_Y)                  ; At column 0
+                OR A
+                JR Z, CURMOVE_ORIGIN           ; Top line: stay (A = 0)
+                DEC A
+                LD E, A                        ; E = Y-1
+                LD A, (SCR_SIZE_W)
+                DEC A                          ; A = W-1
+                JR CURMOVE_SET
+
+CURMOVE_LF_DEC: DEC A                          ; A = X-1
+                LD C, A
+                LD A, (SCR_Y)
+                LD E, A
+                LD A, C
+                JR CURMOVE_SET
+
+MOVE_RT:        XOR A
+                CALL VDP_PUT_CURSOR
+
+                LD A, (SCR_X)
+                INC A
+                LD C, A                        ; C = X+1
+                LD A, (SCR_SIZE_W)
+                CP C
+                JR Z, CURMOVE_RT_WRAP          ; Was on the last column
+                LD A, (SCR_Y)
+                LD E, A
+                LD A, C
+                JR CURMOVE_SET
+
+CURMOVE_RT_WRAP:
+                LD A, (SCR_Y)
+                INC A
+                LD C, A                        ; C = Y+1
+                LD A, (SCR_SIZE_H)
+                CP C
+                JR Z, CURMOVE_RT_SCROLL        ; Was on the last line
+                LD A, C
+                LD E, A
+                XOR A                          ; A = 0 (first column)
+                JR CURMOVE_SET
+
+CURMOVE_RT_SCROLL:
+                CALL VDP_SCROLL_UP
+                LD A, (SCR_SIZE_H)
+                DEC A
+                LD E, A                        ; E = H-1 (last line)
+                XOR A                          ; A = 0 (first column)
+                JR CURMOVE_SET
+
+CURMOVE_ORIGIN: LD E, A                        ; A = Y = 0
+                LD A, (SCR_X)
+                JR CURMOVE_SET
+
+                ; Common end of cursor moves: A = new X, E = new Y.
+                ; SCR_LAST_CHAR holds a CUR_ code, which VDP_SETPOS treats
+                ; as no-increment, so SCR_CUR_X/Y become the new position.
+CURMOVE_SET:    CALL VDP_SETPOS
+                LD A, 1
+                CALL VDP_PUT_CURSOR            ; Show cursor at the new position
+                JP PUTEND
 
                 ; Printout character
 PUTC:           PUSH AF                         ; Save character
@@ -502,8 +631,8 @@ PUTC:           PUSH AF                         ; Save character
                 LD (SCR_X), A
                 LD B, A
                 LD A, (SCR_SIZE_W)
-                CP B                
-                JR Z, NEW_LINE
+                CP B
+                JP Z, NEW_LINE
                 
 PUTE:           LD A, 1
                 CALL VDP_PUT_CURSOR
@@ -523,18 +652,40 @@ VDP_BLINK_CURSOR::
                 PUSH DE
                 PUSH HL
                 PUSH BC
-               
-                LD A, (CURSORSTATE)
-                CP 0
-                JR Z, CURSORSTATE1
-                XOR A
-                JP SHOWCURSOR
 
-CURSORSTATE1:   LD A, 1
-                 
-SHOWCURSOR:     LD (CURSORSTATE), A
-                CALL VDP_PUT_CURSOR
-                
+                LD A, (CURSORSTATE)
+                OR A
+                JR Z, BLINK_SHOW
+
+                ; Off phase: put back the saved character. Deliberately
+                ; no VRAM read and no VDP_PUT_CURSOR call in interrupt
+                ; context: the blink only writes, like the original did.
+                XOR A
+                LD (CURSORSTATE), A
+                CALL VDP_LOCATE_CURSOR
+                LD A, (CURBACK)
+                JR BLINK_OUT
+
+BLINK_SHOW:     ; On phase: paint the glyph. CURBACK already holds this
+                ; cell's character (saved by the last main-context show
+                ; or drop; see VDP_PUT_CURSOR), so nothing is read here.
+                LD A, 1
+                LD (CURSORSTATE), A
+                CALL VDP_LOCATE_CURSOR
+                LD A, (SCR_MODE)
+                LD HL, VDPCURSORS
+                LD D, 0
+                LD E, A
+                ADD HL, DE
+                LD A, (HL)
+
+BLINK_OUT:      PUSH BC
+                LD BC, VDP_DATA
+                OUT (C), A
+                NOP
+                POP BC
+                CALL VDP_LOCATE_CURSOR
+
                 POP BC
                 POP HL
                 POP DE
@@ -543,13 +694,46 @@ SHOWCURSOR:     LD (CURSORSTATE), A
 
 ; ************************************************************************************
 ; VDP_PUT_CURSOR - Paint cursor to their position
-;       A - Temporary state of cursor
+;       A - Temporary state of cursor: 0 drops it, anything else shows it.
+;
+; Showing the cursor saves the character it covers in CURBACK and dropping
+; it writes that character back, so moving/blinking the cursor over text
+; no longer blanks the cell underneath (as on the C64). Dropping when the
+; cursor is not shown is a no-op, and showing when it already is shown does
+; not re-save (CURBACK would become the cursor glyph itself). CURSORSTATE
+; is the single source of truth for "glyph currently painted".
+;
+; This routine (with its VRAM read on show) is only called from main
+; context, with interrupts off (PUTCHAR via CON_PUTC, the LOCATE prelude
+; and the cursor service via RST $20). The PIT blink above deliberately
+; does NOT call it: in interrupt context it only toggles between the
+; glyph and CURBACK, which the last main-context show/drop saved.
 
-VDP_PUT_CURSOR:     
-                CALL VDP_LOCATE_CURSOR
-                CP 0
+VDP_PUT_CURSOR:
+                OR A
                 JR Z, DROPCURSOR
-                
+
+                ; CURSORSTATE means "glyph currently painted". Only save
+                ; the covered character on the not-shown -> shown
+                ; transition: a repeated show must not overwrite CURBACK
+                ; with the cursor glyph itself (219), or the later drop
+                ; would restore the glyph and leave it on screen.
+                ; Record the new state BEFORE any call: VDP_LOCATE_CURSOR
+                ; (via GOTOXY/GETTABLENAME) destroys BC, so a value kept
+                ; in C across it would come back as 0. (That bug left
+                ; CURSORSTATE=0 with the glyph painted, so the drop on
+                ; ENTER/DEL/move never restored the cell: trail.)
+                LD A, (CURSORSTATE)
+                OR A
+                JR NZ, CURSOR_PAINT             ; Already shown: CURBACK still valid
+                LD A, 1
+                LD (CURSORSTATE), A             ; Shown (all callers run with IRQs off)
+                CALL VDP_LOCATE_CURSOR          ; DE = VRAM address of the cursor cell
+                EX DE, HL
+                CALL VDP_READ_VIDEO_LOC         ; A = character under the cursor
+                LD (CURBACK), A
+
+CURSOR_PAINT:   CALL VDP_LOCATE_CURSOR          ; (Re)point the VRAM write at the cursor cell
                 LD A, (SCR_MODE)                ; Detects cursor character depends on mode
                 LD HL, VDPCURSORS
                 LD D,0
@@ -562,9 +746,15 @@ VDP_PUT_CURSOR:
                 OUT (C), A
                 NOP
                 POP BC
-                JP ENDCURSOR
-                
-DROPCURSOR:     LD A, 0
+                JR ENDCURSOR
+
+DROPCURSOR:     LD A, (CURSORSTATE)
+                OR A
+                JR Z, ENDCURSOR                 ; Not shown: cell already holds its character
+                XOR A
+                LD (CURSORSTATE), A
+                CALL VDP_LOCATE_CURSOR
+                LD A, (CURBACK)                 ; Restore the character the cursor covered
                 PUSH BC
                 LD BC, VDP_DATA
                 OUT (C), A
@@ -572,7 +762,7 @@ DROPCURSOR:     LD A, 0
                 NOP
 
 ENDCURSOR:      CALL VDP_LOCATE_CURSOR
-                RET 
+                RET
 
 
 ; ************************************************************************************
@@ -587,9 +777,8 @@ VDP_LOCATE_CURSOR:
                 POP AF
                 RET
                 
-VDP_CURSOR::          
-                LD (CURSORSTATE), A
-                JR Z, DROPCURSOR
+VDP_CURSOR::
+                CALL VDP_PUT_CURSOR             ; 0 = drop/restore, else show now
                 RET
 
 ; ************************************************************************************
@@ -680,7 +869,7 @@ VDP_LOCATE::
         JR Z, LOC_POP           ; Already off: SCR_CUR_* cell is not
                                 ; cursor-owned, leave its contents alone
         XOR A
-        CALL VDP_PUT_CURSOR     ; Hide: write blank at old cursor cell
+        CALL VDP_PUT_CURSOR     ; Hide: restore the char under the cursor block
         XOR A
         LD (ENABLEDCURSOR), A   ; Stop the PIT blink painting at the
         LD (CURSORSTATE), A     ; new target position
@@ -688,12 +877,27 @@ LOC_POP:
         POP DE
         POP AF
 VDP_SETPOS:
+        ; Internal entry (PUTCHAR/scroll/home): restore the character
+        ; under the old cursor before SCR_CUR_* move (a no-op for the
+        ; callers that already dropped it, and after the LOCATE prelude
+        ; above). Without this, PUTCHAR overwrites the glyph cell while
+        ; CURSORSTATE stays 1 with SCR_CUR_* already moved, so the next
+        ; show would not re-save and a later drop would restore the
+        ; wrong character (and the wrap-to-NEW_LINE drop would write it
+        ; at SCR_CUR_X = screen width, i.e. the next line's first cell).
+        PUSH    AF
+        PUSH    DE
+        XOR     A
+        CALL    VDP_PUT_CURSOR
+        POP     DE
+        POP     AF
+
         LD      (SCR_X), A
 
         ; Control if need increment cursor character after printed character or not
-        LD      A, (SCR_LAST_CHAR)                      
-        CP      0             
-        JR      Z,NOINCR 
+        LD      A, (SCR_LAST_CHAR)
+        CP      0
+        JR      Z,NOINCR
         CP      CR
         JR      Z,NOINCR
         CP      LF
@@ -701,6 +905,14 @@ VDP_SETPOS:
         CP      CS
         JR      Z,NOINCR
         CP      BKSP
+        JR      Z,NOINCR
+        CP      CUR_UP
+        JR      Z,NOINCR
+        CP      CUR_DN
+        JR      Z,NOINCR
+        CP      CUR_LF
+        JR      Z,NOINCR
+        CP      CUR_RT
         JR      Z,NOINCR
         
         LD      A, (SCR_X)

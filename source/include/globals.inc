@@ -13,6 +13,17 @@ BKSP    .EQU    08H             ; Back space
 LF      .EQU    0AH             ; Line feed
 CS      .EQU    0CH             ; Clear screen
 CR      .EQU    0DH             ; Carriage return
+; Cursor keys (C64 CRSR keys, PA0/PB7 and PA0/PB2; see keymap.inc).
+; Unshifted CUR_RT/CUR_DN, SHIFT+key gives CUR_LF/CUR_UP, as on the C64.
+; These codes are interpreted by VDP_PUTCHAR (move the text cursor) and
+; returned by GETKEY. They deliberately do not use the PETSCII cursor
+; codes ($11/$1D/$91/$9D): in this charset 16-31 are the C= graphic
+; glyphs, so PRINTing them must keep printing those glyphs. $03 is
+; CTRLC (RUN/STOP), hence the gap in the sequence.
+CUR_UP  .EQU    01H             ; Cursor up (SHIFT+CRSR up/down)
+CUR_DN  .EQU    02H             ; Cursor down
+CUR_LF  .EQU    04H             ; Cursor left (SHIFT+CRSR left/right)
+CUR_RT  .EQU    05H             ; Cursor right
 CTRLO   .EQU    0FH             ; Control "O"
 CTRLQ	.EQU	11H		        ; Control "Q"
 CTRLR   .EQU    12H             ; Control "R"
@@ -72,9 +83,11 @@ VIDTMP1         .EQU     VIDEOBUFF+$28            ; $8075      (2) temporary vid
 VIDTMP2         .EQU     VIDTMP1+$02              ; $8078      (2) temporary video word
 CURSORSTATE     .EQU     VIDTMP2+1                ; $8079
 TMRCNT          .EQU     CURSORSTATE+$01          ; $801A
-PIT_TICKS       .EQU     TMRCNT+$01               ; (2) Free-running PIT tick counter, 16-bit little-endian. Bytes TMRCNT+1..+3 were unused padding before ENABLEDCURSOR.
+PIT_TICKS       .EQU     TMRCNT+$01               ; (2) Free-running PIT tick counter, 16-bit little-endian. Byte TMRCNT+3 was unused padding before ENABLEDCURSOR.
+CURBACK         .EQU     TMRCNT+$03               ; (1) Character saved under the visible cursor, restored when it is dropped/moved
 ENABLEDCURSOR   .EQU     TMRCNT+$04               ; $808A
-ENABLECTC       .EQU     ENABLEDCURSOR+$01        ; $808B
+ENABLECTC       .EQU     ENABLEDCURSOR+$01        ; $808B (2 bytes, unused: only referenced from commented-out code)
+CASMOT          .EQU     ENABLECTC                ; (1) Cassette motor relay mask while motor is on (PC1). Moved here from just below BASIC_WRKSPC: that slot is overwritten by every BASIC stack push (SP starts at BASIC_WRKSPC), which made the PIT LED gate see a stale non-zero "motor on" and skip the LED mirror in BASIC.
 CHASNDDTN       .EQU     ENABLECTC+$02            ; $808D
 CHBSNDDTN       .EQU     CHASNDDTN+$02            ; $808F
 CHCSNDDTN       .EQU     CHBSNDDTN+$02            ; $8091
@@ -168,9 +181,9 @@ CRRSYNC         .EQU     CRRTHR+1     ; Period detector has acquired an edge
 CRRWIN          .EQU     CRRSYNC+1    ; Sliding sync-byte window
 CRRBITS         .EQU     CRRWIN+1     ; Bits seen while searching sync
 CRRVAL          .EQU     CRRBITS+1    ; Temporary received bit/period
-CASMOT          .EQU     CRRVAL+1     ; PC1 relay mask while cassette motor is on
+CASPAD          .EQU     CRRVAL+1     ; (1) Unused padding (was CASMOT; see CASMOT at ENABLECTC above)
 
-BASIC_WRKSPC    .EQU     CASMOT+1
+BASIC_WRKSPC    .EQU     CASPAD+1
 
 TEMPSTACK       .EQU     BASIC_WRKSPC+$61                  ;  Top of BASIC line input buffer so is "free ram" when BASIC resets 
 
