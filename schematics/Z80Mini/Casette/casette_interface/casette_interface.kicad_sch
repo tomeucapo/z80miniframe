@@ -2893,12 +2893,6 @@
 		(uuid "a5e86a5e-c456-4720-a819-a3cead9bf470")
 	)
 	(junction
-		(at 229.87 144.78)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "a6d541da-ff70-4ab7-925a-591b51610eb2")
-	)
-	(junction
 		(at 85.09 133.35)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2933,6 +2927,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "e8a71358-c297-4de5-89ce-847e931ad6fe")
+	)
+	(junction
+		(at 229.87 144.78)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "fbf4946e-3863-473d-a068-9fc823c3ce91")
 	)
 	(junction
 		(at 134.62 95.25)
@@ -3088,16 +3088,6 @@
 	)
 	(wire
 		(pts
-			(xy 229.87 144.78) (xy 242.57 144.78)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "11def701-b2e6-4525-9315-0b41d992be75")
-	)
-	(wire
-		(pts
 			(xy 165.1 45.72) (xy 165.1 43.18)
 		)
 		(stroke
@@ -3225,6 +3215,16 @@
 			(type default)
 		)
 		(uuid "2fd5e3cc-8e7d-4bdf-b59a-13dc5293ddea")
+	)
+	(wire
+		(pts
+			(xy 229.87 144.78) (xy 242.57 144.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "328fe1ca-082f-422d-8b29-ec64afaa3dad")
 	)
 	(wire
 		(pts
@@ -5038,7 +5038,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "100K"
 			(at 136.398 30.353 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5117,7 +5117,7 @@
 				)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "10K"
 			(at 124.46 33.8836 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5195,7 +5195,7 @@
 				)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "20K"
 			(at 124.46 45.3136 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5273,7 +5273,7 @@
 				)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "40K"
 			(at 124.46 56.7436 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5351,7 +5351,7 @@
 				)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "80K"
 			(at 124.46 68.1736 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5429,7 +5429,7 @@
 				)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "160K"
 			(at 124.46 80.8736 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5507,7 +5507,7 @@
 				)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "330K"
 			(at 124.46 92.3036 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5585,7 +5585,7 @@
 				)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "68K"
 			(at 143.51 92.3036 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5664,7 +5664,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "38K"
 			(at 164.338 101.473 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5744,7 +5744,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "22p"
 			(at 138.811 101.473 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5824,7 +5824,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "2.2nF"
 			(at 152.781 101.473 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6863,7 +6863,7 @@
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-000062d751fe")
 		(property "Reference" "U19"
-			(at 177.8 132.9182 0)
+			(at 178.054 136.398 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6872,8 +6872,8 @@
 				)
 			)
 		)
-		(property "Value" ""
-			(at 177.8 135.2296 0)
+		(property "Value" "LM393"
+			(at 179.324 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7240,7 +7240,7 @@
 				)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "1M3"
 			(at 179.07 126.5936 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7319,7 +7319,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "1K"
 			(at 169.418 124.333 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7399,7 +7399,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "47K"
 			(at 191.008 124.333 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7479,7 +7479,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "56K"
 			(at 201.168 124.333 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7558,7 +7558,7 @@
 				)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "6K8"
 			(at 208.28 141.8336 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7636,7 +7636,7 @@
 				)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "8K2"
 			(at 220.98 141.8336 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7715,7 +7715,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "47K"
 			(at 191.008 156.083 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7795,7 +7795,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "${SIM.PARAMS}"
+		(property "Value" "1N914"
 			(at 215.392 152.273 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7909,7 +7909,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "220"
 			(at 231.648 152.273 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7989,7 +7989,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "0.02"
 			(at 245.491 152.273 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8069,7 +8069,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" ""
+		(property "Value" "LM393"
 			(at 153.3652 167.513 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -391,9 +391,10 @@ POSCODE:        .DB     $FE,$FD,$FB,$F7,$EF,$DF,$BF,$7F  ; ~(1<<PA): driven
                 ; low bit k selects firmware PA index k (KB_MASK_INDEX:
                 ; first zero bit from bit 0; mask $FE -> PA0 ... $7F -> PA7)
 SHADOWS:        .DS     16              ; AY register latch shadows R0-R13
-                ; (RDPSG returns these; hardware read-back of the volume
-                ; registers does not reliably return the written latch
-                ; on this board and the game's $97FC wait loop needs it)
+                ; (RDPSG returns these; the game's $97FC wait loop needs
+                ; latch read-back, which the hardware read does not give
+                ; for the volume registers on this board)
+
 
 ;----------------------------------------------------------------------
 ; Loader: run with monitor G<LOADER>. Sets up stack/interrupts,

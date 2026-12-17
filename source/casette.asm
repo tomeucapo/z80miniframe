@@ -388,11 +388,12 @@ RFILE_CHECK_END:
             RET
 
 ; Error stage codes (stored in CCHUNK, unused by the reader):
-; 1=RCAL (no signal/timeout) B=RCAL (contrast<3) 2=namefile block
+; C=RCAL wait cancelled with RUN/STOP (PPI_RCAL now waits
+; indefinitely for signal, so 1/B no longer occur) 2=namefile block
 ; 3=namefile type 4=namefile len 5=metadata 6=name mismatch
 ; 7=data/EOF block 8=data type 9=EOF size 10=A=end check
-RERR1:      LD  A, (CCHUNK)     ; PPI_RCAL may have set 11 ('B')
-            CP  11
+RERR1:      LD  A, (CCHUNK)     ; PPI_RCAL sets 12 ('C') on cancel
+            CP  12
             JP  Z, RFILE_ERROR
             LD  A, 1
             JR  RERR_SET
@@ -678,7 +679,7 @@ RDFIND_TEST:
             RET
 
 CASWRMSG:       .BYTE "Saving file: ", 0
-CASRDSEARCHMSG: .BYTE "Searching ...", 0
+CASRDSEARCHMSG: .BYTE "Press PLAY on tape (RUN/STOP stops)", 0
 CASRDFOUNDMSG:  .BYTE "Found: ", 0
 CASERRMSG:      .BYTE "CASERR ", 0
 CASERRMINMSG:   .BYTE " MIN=", 0
