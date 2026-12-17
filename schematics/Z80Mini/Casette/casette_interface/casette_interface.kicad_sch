@@ -2833,6 +2833,12 @@
 		(uuid "16e38324-6a35-4045-a66a-9e55693421c3")
 	)
 	(junction
+		(at 149.86 162.56)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1e51895f-d758-4248-8e4b-c872f85a3a7c")
+	)
+	(junction
 		(at 134.62 83.82)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2849,6 +2855,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "3273a0f2-0e76-44cf-ae13-c80576a6056e")
+	)
+	(junction
+		(at 149.86 179.07)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "4ef460e0-90ee-458d-a53d-d6ca49611f5f")
 	)
 	(junction
 		(at 85.09 149.86)
@@ -3038,6 +3050,16 @@
 	)
 	(wire
 		(pts
+			(xy 138.43 179.07) (xy 149.86 179.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "061fc5b9-f02c-4d5a-9bc4-61325ac87767")
+	)
+	(wire
+		(pts
 			(xy 63.5 149.86) (xy 85.09 149.86)
 		)
 		(stroke
@@ -3125,6 +3147,16 @@
 			(type default)
 		)
 		(uuid "13989ede-0832-46c1-b086-8480c03417a8")
+	)
+	(wire
+		(pts
+			(xy 138.43 175.26) (xy 138.43 179.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "18bde2be-cc7e-4cf2-9b21-9b23bb6531a7")
 	)
 	(wire
 		(pts
@@ -3478,7 +3510,7 @@
 	)
 	(wire
 		(pts
-			(xy 130.81 151.13) (xy 130.81 148.59)
+			(xy 149.86 180.34) (xy 149.86 179.07)
 		)
 		(stroke
 			(width 0)
@@ -3528,6 +3560,16 @@
 	)
 	(wire
 		(pts
+			(xy 138.43 162.56) (xy 149.86 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8fef2aa1-16ae-425b-a14c-8f7655d89756")
+	)
+	(wire
+		(pts
 			(xy 224.79 139.7) (xy 229.87 139.7)
 		)
 		(stroke
@@ -3568,7 +3610,7 @@
 	)
 	(wire
 		(pts
-			(xy 130.81 133.35) (xy 130.81 132.08)
+			(xy 149.86 162.56) (xy 149.86 161.29)
 		)
 		(stroke
 			(width 0)
@@ -3765,6 +3807,16 @@
 			(type default)
 		)
 		(uuid "b85b54ff-b2c5-41b0-a9a6-1fa715a2874e")
+	)
+	(wire
+		(pts
+			(xy 138.43 167.64) (xy 138.43 162.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bbaccc59-ba9d-49d8-b259-f3ec69c20ba1")
 	)
 	(wire
 		(pts
@@ -4125,6 +4177,16 @@
 			(type default)
 		)
 		(uuid "f6e3fd83-c3fe-4f70-a5c4-02ba270fbe2b")
+	)
+	(wire
+		(pts
+			(xy 149.86 179.07) (xy 149.86 177.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f7b5293c-3828-4240-8bfa-fab4488cbef2")
 	)
 	(bus
 		(pts
@@ -8049,7 +8111,7 @@
 	)
 	(symbol
 		(lib_id "Comparator:LM393")
-		(at 128.27 140.97 180)
+		(at 147.32 170.18 180)
 		(unit 3)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8059,7 +8121,7 @@
 		(dnp no)
 		(uuid "00000000-0000-0000-0000-000062ddf65d")
 		(property "Reference" "U19"
-			(at 133.0452 139.8016 0)
+			(at 152.0952 169.0116 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8070,7 +8132,7 @@
 			)
 		)
 		(property "Value" "LM393"
-			(at 133.0452 142.113 0)
+			(at 152.0952 171.323 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8081,7 +8143,7 @@
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-8_W7.62mm_LongPads"
-			(at 128.27 140.97 0)
+			(at 147.32 170.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8092,7 +8154,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm393-n.pdf"
-			(at 128.27 140.97 0)
+			(at 147.32 170.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8103,7 +8165,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 128.27 140.97 0)
+			(at 147.32 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8525,6 +8587,86 @@
 			(project "Z80AllInOne"
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/d88cf752-7e64-436f-b56b-01b193f47bcd/084ad222-708c-4197-ad51-5ee47dc7cc9b"
 					(reference "#PWR084")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 138.43 171.45 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4ad826e0-c325-4dd5-b769-9bbcbeeb25e0")
+		(property "Reference" "C53"
+			(at 141.351 170.2816 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF"
+			(at 141.351 172.593 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:C_Disc_D7.0mm_W2.5mm_P5.00mm"
+			(at 139.3952 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 138.43 171.45 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 138.43 171.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5f3ae511-20a8-4b87-957b-f181ae595e11")
+		)
+		(pin "2"
+			(uuid "a94c8f5e-9552-4cd7-b871-89bcc8d34ac6")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/d88cf752-7e64-436f-b56b-01b193f47bcd/084ad222-708c-4197-ad51-5ee47dc7cc9b"
+					(reference "C53")
 					(unit 1)
 				)
 			)
@@ -9335,85 +9477,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 130.81 151.13 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "dba47391-1822-4208-a371-4c0664c9f2e3")
-		(property "Reference" "#PWR088"
-			(at 130.81 157.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 130.81 156.21 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 130.81 151.13 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 130.81 151.13 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 130.81 151.13 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "1cbc62b8-3daf-41f3-ab7c-1b5d7da58e77")
-		)
-		(instances
-			(project "Z80AllInOne"
-				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/d88cf752-7e64-436f-b56b-01b193f47bcd/084ad222-708c-4197-ad51-5ee47dc7cc9b"
-					(reference "#PWR088")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:VCC")
-		(at 130.81 132.08 0)
+		(at 149.86 180.34 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9421,9 +9486,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ea1e875d-a022-4dc0-89dc-851dc9fffb96")
+		(uuid "e77ffd21-f2a4-4526-802e-027319312f71")
 		(property "Reference" "#PWR0106"
-			(at 130.81 135.89 0)
+			(at 149.86 176.53 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9434,7 +9499,7 @@
 			)
 		)
 		(property "Value" "VCC"
-			(at 131.2418 127.6858 0)
+			(at 149.4282 184.7342 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9444,7 +9509,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 130.81 132.08 0)
+			(at 149.86 180.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9455,7 +9520,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 130.81 132.08 0)
+			(at 149.86 180.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9466,7 +9531,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 130.81 132.08 0)
+			(at 149.86 180.34 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9476,12 +9541,89 @@
 			)
 		)
 		(pin "1"
-			(uuid "a7619afd-2df5-4c18-9415-ba11b4759054")
+			(uuid "09192c14-425f-4b62-a47b-3b9049d1064a")
 		)
 		(instances
 			(project "Z80AllInOne"
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/d88cf752-7e64-436f-b56b-01b193f47bcd/084ad222-708c-4197-ad51-5ee47dc7cc9b"
 					(reference "#PWR0106")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 149.86 161.29 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "f4008d33-6dd9-449c-b8c1-c830e166f436")
+		(property "Reference" "#PWR088"
+			(at 149.86 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 149.86 156.21 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 149.86 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 149.86 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 149.86 161.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "355e8ac5-8971-42d6-8096-89caa5be05ba")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/d88cf752-7e64-436f-b56b-01b193f47bcd/084ad222-708c-4197-ad51-5ee47dc7cc9b"
+					(reference "#PWR088")
 					(unit 1)
 				)
 			)

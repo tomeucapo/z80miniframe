@@ -271,6 +271,9 @@ CASRDFILE::
             LD  (CASREM), BC
             LD  HL, 0
             LD  (CLDSIZ), HL
+            XOR A
+            LD  (CBTYPE), A         ; stage-2 dump: 00 until a header arrives
+            LD  (CBLEN), A
 
             LD  HL, CASRDSEARCHMSG
             CALL CON_PRINT
@@ -493,11 +496,16 @@ CASERR_HEX_PUT:
             POP  HL
             POP  BC
             DJNZ CASERR_HEX
-            ; Stage 1/B (calibration): also dump measured period range.
+            ; Stages 1/B (calibration) and 2 (namefile block): also
+            ; dump the calibration range and, for stage 2, whatever
+            ; block header was received (TYP/LEN stay 00 if the sync
+            ; byte was never found).
             ; MIN=FF MAX=00 SYNC=0: never locked (PA4 static/no edges).
             ; MIN=FF MAX=00 SYNC=1: locked but every period overflowed.
             LD  A, (CCHUNK)
             CP  1
+            JR  Z, CASERR_STAGE1
+            CP  2
             JR  Z, CASERR_STAGE1
             CP  11
             JR  NZ, CASERR_RET
@@ -511,9 +519,22 @@ CASERR_STAGE1:
             CALL CON_PRINT
             LD  A, (CRRMAX)
             CALL PR_HEX8
+            LD  HL, CASERRTHRMSG
+            CALL CON_PRINT
+            LD  A, (CRRTHR)
+            CALL PR_HEX8
+            CALL CON_NL         ; third line
             LD  HL, CASERRVALMSG
             CALL CON_PRINT
             LD  A, (CRRVAL)
+            CALL PR_HEX8
+            LD  HL, CASERRTYPMSG
+            CALL CON_PRINT
+            LD  A, (CBTYPE)
+            CALL PR_HEX8
+            LD  HL, CASERRLENMSG
+            CALL CON_PRINT
+            LD  A, (CBLEN)
             CALL PR_HEX8
             LD  HL, CASERRSYNCMSG
             CALL CON_PRINT
@@ -711,5 +732,8 @@ CASRDFOUNDMSG:  .BYTE "Found: ", 0
 CASERRMSG:      .BYTE "CASERR ", 0
 CASERRMINMSG:   .BYTE " MIN=", 0
 CASERRMAXMSG:   .BYTE " MAX=", 0
+CASERRTHRMSG:   .BYTE " THR=", 0
 CASERRVALMSG:   .BYTE " VAL=", 0
+CASERRTYPMSG:   .BYTE " TYP=", 0
+CASERRLENMSG:   .BYTE " LEN=", 0
 CASERRSYNCMSG:  .BYTE " SYNC=", 0

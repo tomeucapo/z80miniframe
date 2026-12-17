@@ -442,7 +442,12 @@ RCAL_RETRY_OVF:
 RCAL_WAIT_ROUND:
         CALL    PPI_CANCEL
         JR      C,RCAL_CANCEL
-        LD      BC,10000        ; ~1 s between attempts
+        LD      A,(CRRSYNC)
+        OR      A
+        JP      NZ,RCAL_WAIT    ; signal present (tape moving): retry
+                                ; at once - the 128-byte leader lasts
+                                ; only ~0.35 s and a pause loses it
+        LD      BC,10000        ; no signal yet: ~1 s between attempts
         CALL    PAUSE
         JP      RCAL_WAIT
 RCAL_CANCEL:
