@@ -78,6 +78,8 @@ DC               .equ     YI+2
 
 VDP_READY       .EQU     DC+1
 
+SCROLL_LAST     .EQU     VDP_READY+1                     ; $804D (1) last column while scrolling (VIDEOBUFF is only 40 bytes)
+
 VIDEOBUFF       .EQU     VDP_READY+2                     ; $804E (40) buffer used for video scrolling and other purposes
 VIDTMP1         .EQU     VIDEOBUFF+$28            ; $8075      (2) temporary video word
 VIDTMP2         .EQU     VIDTMP1+$02              ; $8078      (2) temporary video word

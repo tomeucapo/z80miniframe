@@ -269,6 +269,34 @@ RPER_DONE:
         OR      A                       ; Clear carry
         RET
 
+; PPI_CANCEL - Poll the keyboard once for RUN/STOP (CTRLC) or ESC.
+; Returns carry set if pressed (the key is consumed either way).
+; Preserves BC/DE/HL. Pure matrix scanning: needs no interrupts, so
+; it works under the loader's DI; the DI is restored afterwards
+; because KB_POLL's colour-key path ends with EI. On targets
+; without the keyboard it never cancels.
+PPI_CANCEL::
+ifdef Z80AIO
+ifndef PSG_DISABLE
+        CALL    KB_CKINCHAR     ; NZ if a key press is queued
+        JR      Z,PPI_CANCEL_NO
+        CALL    KB_GETCHAR      ; A = key, consumed
+        DI
+        CP      CTRLC           ; RUN/STOP
+        JR      Z,PPI_CANCEL_YES
+        CP      ESCAPE
+        JR      NZ,PPI_CANCEL_NO
+PPI_CANCEL_YES:
+        SCF
+        RET
+PPI_CANCEL_NO:
+        OR      A               ; Carry clear: no cancel
+        RET
+endif
+endif
+        OR      A               ; No keyboard to poll: never cancels
+        RET
+
 ; PPI_RCAL - Calibrate from the alternating 0/1 cassette leader.
 ; Returns carry set if there is no usable two-tone signal.
 ;
@@ -412,26 +440,15 @@ RCAL_RETRY_OVF:
 ; scanner does not latch it, and the DI is restored afterwards
 ; because KB_POLL's colour-key path ends with EI.
 RCAL_WAIT_ROUND:
-ifdef Z80AIO
-ifndef PSG_DISABLE
-        CALL    KB_CKINCHAR     ; NZ if a key press is queued
-        JR      Z,RCAL_WAIT_PAUSE
-        CALL    KB_GETCHAR      ; A = key, consumed
-        DI
-        CP      CTRLC           ; RUN/STOP cancels the search
-        JR      Z,RCAL_CANCEL
-        CP      ESCAPE
-        JR      NZ,RCAL_WAIT_PAUSE
+        CALL    PPI_CANCEL
+        JR      C,RCAL_CANCEL
+        LD      BC,10000        ; ~1 s between attempts
+        CALL    PAUSE
+        JP      RCAL_WAIT
 RCAL_CANCEL:
         LD      A,12            ; 'C': cancelled by RUN/STOP/ESC
         LD      (CCHUNK),A      ; reader error-stage variable
         JP      RCAL_ABORT
-endif
-endif
-RCAL_WAIT_PAUSE:
-        LD      BC,10000        ; ~1 s between attempts
-        CALL    PAUSE
-        JP      RCAL_WAIT
 RCAL_ABORT:
         SCF
         RET

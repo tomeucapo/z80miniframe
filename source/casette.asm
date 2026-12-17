@@ -10,7 +10,7 @@
 include "casette.inc"
 include "globals.inc"
 
-            extern  PPI_SND_BYTE, PPI_RCV_BYTE, PPI_RBIT, PPI_RCAL
+            extern  PPI_SND_BYTE, PPI_RCV_BYTE, PPI_RBIT, PPI_RCAL, PPI_CANCEL
             extern  CASMON, CASMOF
             extern  PAUSE, CON_PRINT
             extern  CON_NL, CON_PUTC
@@ -286,7 +286,11 @@ RFILE_NAME_LEN_OK:
             CALL PPI_RCAL
             JP  C, RERR1
 
-            ; First block must be a 15-byte BASIC namefile.
+            ; Each file starts with a 15-byte BASIC namefile block.
+            ; Show its name as soon as it is read; if a name was
+            ; requested and this is not it, skip this file (below)
+            ; and search the next one.
+RFILE_NAMEBLOCK:
             LD  HL, NameFileLen
             LD  (CBMAX), HL
             LD  DE, CNMBUF
@@ -297,6 +301,8 @@ RFILE_NAME_LEN_OK:
             LD  A, B
             CP  NameFileLen
             JP  NZ, RERR4
+            CALL PR_RFILE_FOUND     ; "Found: <name>" (also prints
+                                    ; names that turn out unsupported)
             LD  A, (CNMBUF+8)       ; Only tokenised BASIC files supported
             OR  A
             JP  NZ, RERR5
@@ -331,13 +337,12 @@ RFILE_NAME_SPACE:
             LD  A, ' '
 RFILE_NAME_COMPARE:
             CP  (HL)
-            JP  NZ, RERR6
+            JR  NZ, RFILE_SKIPFILE  ; not the requested file: skip it
             INC HL
             DJNZ RFILE_NAME_LOOP
 
 RFILE_FOUND:
-            CALL PR_RFILE_FOUND
-
+            ; Requested name (or any name): fall through and load it.
 RFILE_DATA:
             ; Each data block is checked before advancing to the next one.
             LD  HL, (CASREM)
@@ -362,6 +367,29 @@ RFILE_DATA:
             ADD HL, DE
             LD  (CLDSIZ), HL
             JR  RFILE_DATA
+
+; Discard one whole file (blocks until its EOF block) and search
+; the next namefile block. Blocks are thrown at the destination
+; start as scratch (overwritten on every iteration): CDPTR and
+; CASREM stay untouched because nothing is loaded yet. RUN/STOP
+; or ESC cancels between blocks, like the calibration wait.
+RFILE_SKIPFILE:
+            LD  HL, (CASREM)
+            LD  (CBMAX), HL
+            LD  DE, (CDPTR)
+            CALL CASRDBLOCK
+            JP  C, RERR7            ; receive failure while skipping
+            CP  BlkEOFType
+            JP  Z, RFILE_NAMEBLOCK  ; EOF: next file (or tape end)
+            CP  BlkDataType
+            JP  NZ, RERR8
+            CALL PPI_CANCEL
+            JR  C, RFILE_SKIP_CANCEL
+            JR  RFILE_SKIPFILE
+RFILE_SKIP_CANCEL:
+            LD  A, 12               ; 'C': cancelled by RUN/STOP/ESC
+            LD  (CCHUNK), A
+            JP  RFILE_ERROR
 
 RFILE_EOF:
             LD  HL, (CLDSIZ)
@@ -388,9 +416,10 @@ RFILE_CHECK_END:
             RET
 
 ; Error stage codes (stored in CCHUNK, unused by the reader):
-; C=RCAL wait cancelled with RUN/STOP (PPI_RCAL now waits
-; indefinitely for signal, so 1/B no longer occur) 2=namefile block
-; 3=namefile type 4=namefile len 5=metadata 6=name mismatch
+; C=search cancelled with RUN/STOP (PPI_RCAL now waits indefinitely
+; for signal, so 1/B no longer occur; a name mismatch no longer
+; aborts either - the file is skipped and the search continues)
+; 2=namefile block 3=namefile type 4=namefile len 5=metadata
 ; 7=data/EOF block 8=data type 9=EOF size 10=A=end check
 RERR1:      LD  A, (CCHUNK)     ; PPI_RCAL sets 12 ('C') on cancel
             CP  12
@@ -404,8 +433,6 @@ RERR3:      LD  A, 3
 RERR4:      LD  A, 4
             JR  RERR_SET
 RERR5:      LD  A, 5
-            JR  RERR_SET
-RERR6:      LD  A, 6
             JR  RERR_SET
 RERR7:      LD  A, 7
             JR  RERR_SET
@@ -679,7 +706,7 @@ RDFIND_TEST:
             RET
 
 CASWRMSG:       .BYTE "Saving file: ", 0
-CASRDSEARCHMSG: .BYTE "Press PLAY on tape (RUN/STOP stops)", 0
+CASRDSEARCHMSG: .BYTE "Searching ... (Press RUN/STOP to cancel)", 0
 CASRDFOUNDMSG:  .BYTE "Found: ", 0
 CASERRMSG:      .BYTE "CASERR ", 0
 CASERRMINMSG:   .BYTE " MIN=", 0
