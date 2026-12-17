@@ -638,17 +638,29 @@ RFILE_FOUND_NL:
 CASRDBLOCK:
             XOR  A
             LD   (CASPAD), A        ; diagnostic subcode (see RDBLOCK_FAIL)
+RDBLOCK_SEARCH:
             CALL CASRDFIND
             JR   C, RDBLOCK_FAIL1   ; 1 = sync search timeout
             CALL PPI_RCV_BYTE
             JR   C, RDBLOCK_FAIL2   ; 2 = type byte timeout
             LD   (CBTYPE), A
-            LD   A, (CBTYPE)
             LD   (CASCHKSUM), A
 
             CALL PPI_RCV_BYTE
             JR   C, RDBLOCK_FAIL3   ; 3 = length byte timeout
             LD   (CBLEN), A
+
+            ; Reject false syncs (found inside the alternating leader
+            ; when boundary cycles decode by chance): a real header
+            ; has type 00/01/$FF. Keep scanning instead of aborting.
+            LD   A, (CBTYPE)
+            CP   BlkEOFType
+            JR   Z, RDBLOCK_HDR_OK
+            CP   BlkDataType
+            JR   Z, RDBLOCK_HDR_OK
+            CP   BlkNameFileType
+            JR   NZ, RDBLOCK_SEARCH
+RDBLOCK_HDR_OK:
 
             ; Check the payload fits its destination before writing any bytes.
             LD   A, (CBMAX+1)
@@ -661,7 +673,7 @@ CASRDBLOCK:
             CP   B
             JR   C, RDBLOCK_SIZE_OK
             JR   Z, RDBLOCK_SIZE_OK
-            JR   RDBLOCK_FAIL4      ; 4 = payload longer than CBMAX
+            JR   RDBLOCK_SEARCH     ; oversize: false sync, keep scanning
 RDBLOCK_SIZE_OK:
             LD   A, (CASCHKSUM)
             LD   B, A
@@ -706,9 +718,11 @@ RDBLOCK_CHECKSUM:
             OR   A                       ; Clear carry on success
             RET
 ; Diagnostic subcodes in CASPAD (printed as E= in the stage dump):
-; 1 sync timeout, 2 type timeout, 3 length timeout, 4 oversize,
+; 1 sync timeout, 2 type timeout, 3 length timeout,
 ; 5 data timeout, 6 checksum timeout, 7 checksum mismatch,
 ; 8 trailer timeout, 9 trailer mismatch.
+; (Invalid type / oversize payload at RDBLOCK_SEARCH are now treated
+; as false syncs and rescanned, not aborts; there is no subcode 4.)
 RDBLOCK_FAIL1:
             LD   A, 1
             JR   RDBLOCK_FAIL
@@ -717,9 +731,6 @@ RDBLOCK_FAIL2:
             JR   RDBLOCK_FAIL
 RDBLOCK_FAIL3:
             LD   A, 3
-            JR   RDBLOCK_FAIL
-RDBLOCK_FAIL4:
-            LD   A, 4
             JR   RDBLOCK_FAIL
 RDBLOCK_FAIL5:
             LD   A, 5
