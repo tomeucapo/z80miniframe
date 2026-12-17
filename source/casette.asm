@@ -288,6 +288,7 @@ CASRDFILE::
             XOR A
             LD  (CBTYPE), A         ; stage-2 dump: 00 until a header arrives
             LD  (CBLEN), A
+            LD  (CASPAD), A         ; block-receive subcode E= (see CASRDBLOCK)
 
             LD  HL, CASRDSEARCHMSG
             CALL CON_PRINT
@@ -550,6 +551,10 @@ CASERR_STAGE1:
             CALL CON_PRINT
             LD  A, (CBLEN)
             CALL PR_HEX8
+            LD  HL, CASERREMSG
+            CALL CON_PRINT
+            LD  A, (CASPAD)
+            CALL PR_HEX8
             LD  HL, CASERRSYNCMSG
             CALL CON_PRINT
             LD  A, (CRRSYNC)
@@ -631,16 +636,18 @@ RFILE_FOUND_NL:
 ;;
 
 CASRDBLOCK:
+            XOR  A
+            LD   (CASPAD), A        ; diagnostic subcode (see RDBLOCK_FAIL)
             CALL CASRDFIND
-            RET  C
+            JR   C, RDBLOCK_FAIL1   ; 1 = sync search timeout
             CALL PPI_RCV_BYTE
-            RET  C
+            JR   C, RDBLOCK_FAIL2   ; 2 = type byte timeout
             LD   (CBTYPE), A
             LD   A, (CBTYPE)
             LD   (CASCHKSUM), A
 
             CALL PPI_RCV_BYTE
-            RET  C
+            JR   C, RDBLOCK_FAIL3   ; 3 = length byte timeout
             LD   (CBLEN), A
 
             ; Check the payload fits its destination before writing any bytes.
@@ -654,8 +661,7 @@ CASRDBLOCK:
             CP   B
             JR   C, RDBLOCK_SIZE_OK
             JR   Z, RDBLOCK_SIZE_OK
-            SCF
-            RET
+            JR   RDBLOCK_FAIL4      ; 4 = payload longer than CBMAX
 RDBLOCK_SIZE_OK:
             LD   A, (CASCHKSUM)
             LD   B, A
@@ -672,7 +678,7 @@ RDBLOCK_DATA:
             PUSH BC
             CALL PPI_RCV_BYTE
             POP  BC
-            RET  C
+            JR   C, RDBLOCK_FAIL5   ; 5 = data byte timeout
             LD   C, A
             LD   A, (CASCHKSUM)
             ADD  C
@@ -685,21 +691,52 @@ RDBLOCK_DATA:
 
 RDBLOCK_CHECKSUM:
             CALL PPI_RCV_BYTE
-            RET  C
+            JR   C, RDBLOCK_FAIL6   ; 6 = checksum byte timeout
             LD   B, A
             LD   A, (CASCHKSUM)
             CP   B
-            JR   NZ, RDBLOCK_ERROR
+            JR   NZ, RDBLOCK_FAIL7  ; 7 = checksum mismatch
             CALL PPI_RCV_BYTE
-            RET  C
+            JR   C, RDBLOCK_FAIL8   ; 8 = trailer byte timeout
             CP   LeadByte
-            JR   NZ, RDBLOCK_ERROR
+            JR   NZ, RDBLOCK_FAIL9  ; 9 = trailer byte mismatch
             LD   A, (CBLEN)
             LD   B, A
             LD   A, (CBTYPE)
             OR   A                       ; Clear carry on success
             RET
-RDBLOCK_ERROR:
+; Diagnostic subcodes in CASPAD (printed as E= in the stage dump):
+; 1 sync timeout, 2 type timeout, 3 length timeout, 4 oversize,
+; 5 data timeout, 6 checksum timeout, 7 checksum mismatch,
+; 8 trailer timeout, 9 trailer mismatch.
+RDBLOCK_FAIL1:
+            LD   A, 1
+            JR   RDBLOCK_FAIL
+RDBLOCK_FAIL2:
+            LD   A, 2
+            JR   RDBLOCK_FAIL
+RDBLOCK_FAIL3:
+            LD   A, 3
+            JR   RDBLOCK_FAIL
+RDBLOCK_FAIL4:
+            LD   A, 4
+            JR   RDBLOCK_FAIL
+RDBLOCK_FAIL5:
+            LD   A, 5
+            JR   RDBLOCK_FAIL
+RDBLOCK_FAIL6:
+            LD   A, 6
+            JR   RDBLOCK_FAIL
+RDBLOCK_FAIL7:
+            LD   A, 7
+            JR   RDBLOCK_FAIL
+RDBLOCK_FAIL8:
+            LD   A, 8
+            JR   RDBLOCK_FAIL
+RDBLOCK_FAIL9:
+            LD   A, 9
+RDBLOCK_FAIL:
+            LD   (CASPAD), A
             SCF
             RET
 
@@ -750,4 +787,5 @@ CASERRTHRMSG:   .BYTE " THR=", 0
 CASERRVALMSG:   .BYTE " VAL=", 0
 CASERRTYPMSG:   .BYTE " TYP=", 0
 CASERRLENMSG:   .BYTE " LEN=", 0
+CASERREMSG:     .BYTE " E=", 0
 CASERRSYNCMSG:  .BYTE " SYNC=", 0
