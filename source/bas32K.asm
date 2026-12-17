@@ -201,7 +201,7 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'S'+80H,"CREEN"
         .BYTE   'C'+80H,"OLOR"
         .BYTE   'L'+80H,"OCATE"
-        ;.BYTE   'C'+80H,"ALL"
+        .BYTE   'C'+80H,"ALL"
         .BYTE   'L'+80H,"INE"
         .BYTE   'C'+80H,"IRCLE"
         .BYTE   'L'+80H,"INES"
@@ -304,7 +304,7 @@ WORDTB: .WORD   PEND
         .WORD   SCREEN             
         .WORD   COLOR
         .WORD   LOCATE
-        ;.WORD   CCALL
+        .WORD   CCALL
         .WORD   LINE
         .WORD   CIRCLE
         .WORD   LINES
@@ -324,39 +324,40 @@ WORDTB: .WORD   PEND
 
 
 ; RESERVED WORD TOKEN VALUES
-; Update values is need if new tokens are added. For example if you add new keyword, increase all values after ZREM.
+; Update values if new tokens are added. For example if you add a new keyword, increase all values after it.
 ZEND    .EQU    080H            ; END
 ZFOR    .EQU    081H            ; FOR
 ZDATA   .EQU    083H            ; DATA
 ZGOTO   .EQU    088H            ; GOTO
 ZGOSUB  .EQU    08CH            ; GOSUB
 ZREM    .EQU    08EH            ; REM           
-ZPRINT  .EQU    0A3H            ; PRINT        
-ZNEW    .EQU    0A9H            ; NEW                         
-ZFILES  .EQU    0AAH            ; FILES
+ZCALL   .EQU    09BH            ; CALL
+ZPRINT  .EQU    0A4H            ; PRINT        
+ZNEW    .EQU    0AAH            ; NEW                         
+ZFILES  .EQU    0ABH            ; FILES
 
-ZTAB    .EQU    0ABH            ; TAB
-ZTO     .EQU    0ACH            ; TO
-ZFN     .EQU    0ADH            ; FN
-ZSPC    .EQU    0AEH            ; SPC
-ZTHEN   .EQU    0AFH            ; THEN
-ZNOT    .EQU    0B0H            ; NOT
-ZSTEP   .EQU    0B1H            ; STEP
+ZTAB    .EQU    0ACH            ; TAB
+ZTO     .EQU    0ADH            ; TO
+ZFN     .EQU    0AEH            ; FN
+ZSPC    .EQU    0AFH            ; SPC
+ZTHEN   .EQU    0B0H            ; THEN
+ZNOT    .EQU    0B1H            ; NOT
+ZSTEP   .EQU    0B2H            ; STEP
 
-ZPLUS   .EQU    0B2H            ; +
-ZMINUS  .EQU    0B3H            ; -
-ZTIMES  .EQU    0B4H            ; *
-ZDIV    .EQU    0B5H            ; /
-ZOR     .EQU    0B8H            ; OR
-ZGTR    .EQU    0B9H            ; >
-ZEQUAL  .EQU    0BAH            ; =
-ZLTH    .EQU    0BBH            ; <
+ZPLUS   .EQU    0B3H            ; +
+ZMINUS  .EQU    0B4H            ; -
+ZTIMES  .EQU    0B5H            ; *
+ZDIV    .EQU    0B6H            ; /
+ZOR     .EQU    0B9H            ; OR
+ZGTR    .EQU    0BAH            ; >
+ZEQUAL  .EQU    0BBH            ; =
+ZLTH    .EQU    0BCH            ; <
 
-ZSGN    .EQU    0BCH            ; SGN
-ZPOINT  .EQU    0CFH            ; POINT
-ZLEFT   .EQU    0D7H            ; LEFT$
-ZMID    .EQU    0D9H            ; MID$
-ZTICKS  .EQU    0DAH            ; TICKS (highest token value)
+ZSGN    .EQU    0BDH            ; SGN
+ZPOINT  .EQU    0D0H            ; POINT
+ZLEFT   .EQU    0D8H            ; LEFT$
+ZMID    .EQU    0DAH            ; MID$
+ZTICKS  .EQU    0DBH            ; TICKS (highest token value)
 
 ; ARITHMETIC PRECEDENCE TABLE
 

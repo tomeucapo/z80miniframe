@@ -77,7 +77,21 @@ CLEAR_NAME_METADATA:
             CALL CASMON             ; Start cassette motor via PC1
             LD   BC, 5000           ; Allow the motor to get up to speed
             CALL PAUSE
-            LD  B, LeadLen          ; Initial 128-byte leader
+            ; Initial leader: 8 x LeadLen (~2.7 s of tape at 4 MHz).
+            ; A single 128-byte leader lasts only ~0.35 s on tape -
+            ; the deck is still accelerating and the reader's
+            ; calibration eats into it (at the Dragon's ~1 MHz the
+            ; same 128 bytes occupied ~4x more tape time). Per-block
+            ; leaders below stay at LeadLen: the reader is already
+            ; calibrated by then and only re-acquires sync.
+            LD  B, LeadLen
+            CALL CASWRLEADER
+            CALL CASWRLEADER
+            CALL CASWRLEADER
+            CALL CASWRLEADER
+            CALL CASWRLEADER
+            CALL CASWRLEADER
+            CALL CASWRLEADER
             CALL CASWRLEADER
 
             LD  DE, CNMBUF
