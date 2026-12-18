@@ -993,7 +993,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Connector:USB_B_Micro"
+		(symbol "Connector:USB_B"
 			(pin_names
 				(offset 1.016)
 			)
@@ -1013,7 +1013,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "USB_B_Micro"
+			(property "Value" "USB_B"
 				(at -5.08 8.89 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1046,7 +1046,7 @@
 					)
 				)
 			)
-			(property "Description" "USB Micro Type B connector"
+			(property "Description" "USB Type B connector"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1057,7 +1057,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "connector USB micro"
+			(property "ki_keywords" "connector USB"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1079,7 +1079,7 @@
 					)
 				)
 			)
-			(symbol "USB_B_Micro_0_1"
+			(symbol "USB_B_0_1"
 				(rectangle
 					(start -5.08 -7.62)
 					(end 5.08 7.62)
@@ -1093,8 +1093,8 @@
 				)
 				(polyline
 					(pts
-						(xy -4.699 5.842) (xy -4.699 5.588) (xy -4.445 4.826) (xy -4.445 4.572) (xy -1.651 4.572) (xy -1.651 4.826)
-						(xy -1.397 5.588) (xy -1.397 5.842) (xy -4.699 5.842)
+						(xy -4.064 4.318) (xy -2.286 4.318) (xy -2.286 5.715) (xy -2.667 6.096) (xy -3.683 6.096) (xy -4.064 5.715)
+						(xy -4.064 4.318)
 					)
 					(stroke
 						(width 0)
@@ -1104,10 +1104,9 @@
 						(type none)
 					)
 				)
-				(polyline
-					(pts
-						(xy -4.318 5.588) (xy -1.778 5.588) (xy -2.032 4.826) (xy -4.064 4.826) (xy -4.318 5.588)
-					)
+				(rectangle
+					(start -3.81 5.588)
+					(end -2.54 4.572)
 					(stroke
 						(width 0)
 						(type default)
@@ -1241,19 +1240,8 @@
 						(type none)
 					)
 				)
-				(rectangle
-					(start 5.08 -5.207)
-					(end 4.318 -4.953)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
 			)
-			(symbol "USB_B_Micro_1_1"
+			(symbol "USB_B_1_1"
 				(pin power_out line
 					(at 7.62 5.08 180)
 					(length 2.54)
@@ -1308,24 +1296,6 @@
 						)
 					)
 				)
-				(pin passive line
-					(at 7.62 -5.08 180)
-					(length 2.54)
-					(name "ID"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
 				(pin power_out line
 					(at 0 -10.16 90)
 					(length 2.54)
@@ -1336,7 +1306,7 @@
 							)
 						)
 					)
-					(number "5"
+					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1354,7 +1324,7 @@
 							)
 						)
 					)
-					(number "6"
+					(number "SH"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -5379,10 +5349,6 @@
 		(uuid "5ebb8b6e-7c49-466e-857f-804d57075613")
 	)
 	(no_connect
-		(at 196.85 138.43)
-		(uuid "6815cb6b-29aa-44c2-96da-0dcb66800040")
-	)
-	(no_connect
 		(at 250.19 110.49)
 		(uuid "6cd56fec-64c6-4f4d-8e71-67116491c1f6")
 	)
@@ -5683,16 +5649,6 @@
 	)
 	(wire
 		(pts
-			(xy 204.47 148.59) (xy 204.47 149.86)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0649f386-019f-43b4-bab0-841e1c259f20")
-	)
-	(wire
-		(pts
 			(xy 86.36 41.91) (xy 86.36 39.37)
 		)
 		(stroke
@@ -5793,16 +5749,6 @@
 	)
 	(wire
 		(pts
-			(xy 194.31 87.63) (xy 194.31 138.43)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "177a3fe9-da6c-4650-8947-ab63aef3b011")
-	)
-	(wire
-		(pts
 			(xy 110.49 72.39) (xy 123.19 72.39)
 		)
 		(stroke
@@ -5820,16 +5766,6 @@
 			(type default)
 		)
 		(uuid "19bf2da9-118a-4bf8-9f9c-bdf5668b6f30")
-	)
-	(wire
-		(pts
-			(xy 204.47 157.48) (xy 204.47 160.02)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1a2ae1ee-02f0-4981-b88a-40d5ec98d37b")
 	)
 	(wire
 		(pts
@@ -6353,6 +6289,16 @@
 	)
 	(wire
 		(pts
+			(xy 212.09 157.48) (xy 212.09 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "52aff26b-5da2-46f1-8235-b8553cf23f8d")
+	)
+	(wire
+		(pts
 			(xy 74.93 49.53) (xy 74.93 58.42)
 		)
 		(stroke
@@ -6473,7 +6419,7 @@
 	)
 	(wire
 		(pts
-			(xy 191.77 85.09) (xy 191.77 138.43)
+			(xy 193.04 85.09) (xy 193.04 137.16)
 		)
 		(stroke
 			(width 0)
@@ -6490,6 +6436,16 @@
 			(type default)
 		)
 		(uuid "60cb3660-62ce-4a89-9212-5a9e68eda9f3")
+	)
+	(wire
+		(pts
+			(xy 187.96 132.08) (xy 187.96 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "60f24134-7d14-47f0-9037-c2adcf8e7d96")
 	)
 	(wire
 		(pts
@@ -6593,7 +6549,7 @@
 	)
 	(wire
 		(pts
-			(xy 191.77 85.09) (xy 209.55 85.09)
+			(xy 193.04 85.09) (xy 209.55 85.09)
 		)
 		(stroke
 			(width 0)
@@ -6871,6 +6827,16 @@
 		)
 		(uuid "8a26f936-dc23-41eb-86ae-a7c03c928491")
 	)
+	(wire
+		(pts
+			(xy 226.06 144.78) (xy 203.2 144.78)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8b6676ba-ba06-4820-a306-0eb22698266a")
+	)
 	(bus
 		(pts
 			(xy 82.55 119.38) (xy 82.55 121.92)
@@ -6940,16 +6906,6 @@
 			(type default)
 		)
 		(uuid "9402fdad-7c60-4238-848c-333d53fb7c74")
-	)
-	(wire
-		(pts
-			(xy 209.55 87.63) (xy 194.31 87.63)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "95d844b7-c959-47a6-a1ce-3640b4dae363")
 	)
 	(wire
 		(pts
@@ -7030,16 +6986,6 @@
 			(type default)
 		)
 		(uuid "9d5fa466-f5c7-4e6b-8e0e-4562530131f7")
-	)
-	(wire
-		(pts
-			(xy 201.93 146.05) (xy 213.36 146.05)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9e5a951e-08ad-4f75-9d01-c7ebd1cfdcd9")
 	)
 	(bus
 		(pts
@@ -7190,6 +7136,16 @@
 			(type default)
 		)
 		(uuid "ace4301d-a30a-4316-8e51-96d2edb1efe5")
+	)
+	(wire
+		(pts
+			(xy 195.58 87.63) (xy 195.58 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ad33d207-0051-48dc-b79f-26214e4d7c60")
 	)
 	(wire
 		(pts
@@ -7513,6 +7469,16 @@
 	)
 	(wire
 		(pts
+			(xy 195.58 87.63) (xy 209.55 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c91c08a2-d7d5-4306-a355-dd545df3f0fe")
+	)
+	(wire
+		(pts
 			(xy 254 90.17) (xy 250.19 90.17)
 		)
 		(stroke
@@ -7571,16 +7537,6 @@
 		)
 		(uuid "d177e04a-5029-4a52-a032-ddebdaf0709a")
 	)
-	(wire
-		(pts
-			(xy 201.93 148.59) (xy 204.47 148.59)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d1ddde77-39be-4e1a-ae04-6fe4ec7ea67b")
-	)
 	(bus
 		(pts
 			(xy 31.75 104.14) (xy 31.75 106.68)
@@ -7590,16 +7546,6 @@
 			(type default)
 		)
 		(uuid "d7014bbd-88c8-4493-98ca-9b993f3cb9e2")
-	)
-	(wire
-		(pts
-			(xy 186.69 135.89) (xy 186.69 138.43)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d772fb78-0349-4efa-99e4-398d37dd2445")
 	)
 	(wire
 		(pts
@@ -7700,16 +7646,6 @@
 			(type default)
 		)
 		(uuid "df3626dd-a7f2-4183-bdaf-adef87105173")
-	)
-	(wire
-		(pts
-			(xy 213.36 146.05) (xy 213.36 160.02)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "df9d383c-3172-4865-97b0-b8cd770c4a28")
 	)
 	(wire
 		(pts
@@ -7950,6 +7886,16 @@
 			(type default)
 		)
 		(uuid "f9af4b92-f321-4a14-bd71-88657e56db37")
+	)
+	(wire
+		(pts
+			(xy 212.09 147.32) (xy 203.2 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f9daeccb-23fe-4938-8a2b-09903f1ba638")
 	)
 	(wire
 		(pts
@@ -8230,16 +8176,6 @@
 			(justify left bottom)
 		)
 		(uuid "4ff798c4-d06d-4d48-b8ee-1b58146d034f")
-	)
-	(label "VBUS"
-		(at 186.69 135.89 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "56d86359-4b81-4eb1-a9eb-bb9750c1a0dc")
 	)
 	(label "A0"
 		(at 113.03 80.01 0)
@@ -8550,6 +8486,16 @@
 			(justify left bottom)
 		)
 		(uuid "dd5424f7-8d68-4de2-b480-2e20d1fb79d8")
+	)
+	(label "VBUS"
+		(at 187.96 132.08 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "ddc20d33-78cd-4372-8e28-cf8aebbe8e8b")
 	)
 	(label "D4"
 		(at 111.76 67.31 0)
@@ -9147,86 +9093,6 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 204.47 153.67 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "0f5596e0-e205-4e3c-ad65-5b96e4251ab6")
-		(property "Reference" "C13"
-			(at 207.391 152.5016 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "0.47uF"
-			(at 207.391 154.813 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm"
-			(at 205.4352 157.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 204.47 153.67 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 204.47 153.67 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "2babb9bc-47b7-407b-9576-2a15f66cb4e6")
-		)
-		(pin "2"
-			(uuid "1be0f6f2-b6d7-48d3-8222-4621fdf341eb")
-		)
-		(instances
-			(project "Z80AllInOne"
-				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/d88cf752-7e64-436f-b56b-01b193f47bcd"
-					(reference "C13")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
 		(at 49.53 45.72 90)
 		(unit 1)
 		(body_style 1)
@@ -9614,6 +9480,82 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 226.06 144.78 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "49761a99-6e47-4888-ada1-1af593359b42")
+		(property "Reference" "#PWR0157"
+			(at 226.06 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 226.187 149.1742 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 226.06 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 226.06 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 226.06 144.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7242a7fd-7748-4c9d-ae7d-4a68c40eea79")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/d88cf752-7e64-436f-b56b-01b193f47bcd"
+					(reference "#PWR0157")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:LED")
 		(at 93.98 127 90)
 		(unit 1)
@@ -9635,7 +9577,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "LED_PC1"
+		(property "Value" "PC1"
 			(at 96.9518 128.3208 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9859,7 +9801,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 213.36 160.02 0)
+		(at 212.09 157.48 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9867,9 +9809,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "5911cead-6f69-4e30-a493-738360361da7")
-		(property "Reference" "#PWR0155"
-			(at 213.36 166.37 0)
+		(uuid "56d9e719-8510-44e2-99f7-0f2d932f1e97")
+		(property "Reference" "#PWR0184"
+			(at 212.09 163.83 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9880,7 +9822,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 213.487 164.4142 0)
+			(at 212.217 161.8742 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9890,7 +9832,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 213.36 160.02 0)
+			(at 212.09 157.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9901,7 +9843,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 213.36 160.02 0)
+			(at 212.09 157.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9912,7 +9854,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 213.36 160.02 0)
+			(at 212.09 157.48 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9922,12 +9864,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7e6a2c4e-21d7-47ca-81f4-7199318f3f18")
+			(uuid "5b3df5c5-b3c1-412f-8bca-228049cb3610")
 		)
 		(instances
 			(project "Z80AllInOne"
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/d88cf752-7e64-436f-b56b-01b193f47bcd"
-					(reference "#PWR0155")
+					(reference "#PWR0184")
 					(unit 1)
 				)
 			)
@@ -10641,7 +10583,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "LED_PC0"
+		(property "Value" "PC1"
 			(at 104.5718 128.3208 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11783,6 +11725,97 @@
 		)
 	)
 	(symbol
+		(lib_id "Connector:USB_B")
+		(at 193.04 144.78 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "bb84f039-31e2-4c28-b1ca-f5d8d0e0be1e")
+		(property "Reference" "J12"
+			(at 184.15 143.5099 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "USB_B"
+			(at 184.15 146.0499 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_USB:USB_B_OST_USB-B1HSxx_Horizontal"
+			(at 194.31 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 194.31 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "USB Type B connector"
+			(at 193.04 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7efaee25-eaf8-43f9-8ab5-8edefe614fd8")
+		)
+		(pin "4"
+			(uuid "ddcaf6f0-6dbe-40cf-ab49-25e9c4a0c624")
+		)
+		(pin "2"
+			(uuid "91f8c387-9f26-4e94-9cbc-7dcb53c33ee1")
+		)
+		(pin "3"
+			(uuid "baeb96f8-9089-405a-a529-51612bc75ff6")
+		)
+		(pin "SH"
+			(uuid "0d1f1d9f-c2fd-4b0c-867d-264e69e1166a")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/d88cf752-7e64-436f-b56b-01b193f47bcd"
+					(reference "J12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Switch:SW_DIP_x04")
 		(at 92.71 63.5 0)
 		(unit 1)
@@ -12259,6 +12292,86 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 212.09 151.13 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d40d8475-d8a2-407d-9ef2-2e81eb9290a6")
+		(property "Reference" "C54"
+			(at 215.011 149.9616 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "0.47uF"
+			(at 215.011 152.273 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm"
+			(at 213.0552 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 212.09 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 212.09 151.13 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d7ac9bbc-00de-40e9-975e-44ee84e38fde")
+		)
+		(pin "2"
+			(uuid "2ccbac5f-8c43-4917-9f8b-e564ce965931")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/d88cf752-7e64-436f-b56b-01b193f47bcd"
+					(reference "C54")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 250.19 140.97 0)
 		(unit 1)
@@ -12413,99 +12526,6 @@
 			(project "Z80AllInOne"
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/d88cf752-7e64-436f-b56b-01b193f47bcd"
 					(reference "R5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:USB_B_Micro")
-		(at 191.77 146.05 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "ee61a511-5437-44b9-a8eb-3aeb50511230")
-		(property "Reference" "J1"
-			(at 182.88 144.7799 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "USB_B_Micro"
-			(at 182.88 147.3199 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Connector_USB:USB_Mini-B_Lumberg_2486_01_Horizontal"
-			(at 193.04 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 193.04 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 191.77 146.05 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "4580b7d6-2368-4a24-89cb-ac3870bd2c85")
-		)
-		(pin "2"
-			(uuid "6fbac8e1-5409-4c65-b240-c004973b8b46")
-		)
-		(pin "3"
-			(uuid "fbe2e610-99ca-4c40-9524-ddf1204be0cc")
-		)
-		(pin "4"
-			(uuid "f14a42ab-f833-4894-b845-1551b9587a33")
-		)
-		(pin "5"
-			(uuid "d6964b9c-d91a-4044-8851-43c4bb3cf0cb")
-		)
-		(pin "6"
-			(uuid "79f8b094-2154-4167-a3ef-6f29c43f2e9e")
-		)
-		(instances
-			(project "Z80AllInOne"
-				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/d88cf752-7e64-436f-b56b-01b193f47bcd"
-					(reference "J1")
 					(unit 1)
 				)
 			)
@@ -12742,82 +12762,6 @@
 			(project "Z80AllInOne"
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/d88cf752-7e64-436f-b56b-01b193f47bcd"
 					(reference "R10")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 204.47 160.02 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "febf5716-c64c-49bc-979e-69b38fd66089")
-		(property "Reference" "#PWR0156"
-			(at 204.47 166.37 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 204.597 164.4142 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 204.47 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 204.47 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 204.47 160.02 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ce2aee09-4149-4815-9166-0b82cf92fa48")
-		)
-		(instances
-			(project "Z80AllInOne"
-				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/d88cf752-7e64-436f-b56b-01b193f47bcd"
-					(reference "#PWR0156")
 					(unit 1)
 				)
 			)

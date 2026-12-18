@@ -28,7 +28,11 @@ AYCTRL      .EQU    $0060
 AYDATA      .EQU    $0061
 VDPDATA     .EQU    $004E
 
+                IFDEF   SI_ORG
+                .ORG    $EA00
+                ELSE
                 .ORG    $8300
+                ENDIF
 ;----------------------------------------------------------------------
 ; WRTPSG: A = register, E = data. Preserves BC/DE/HL.
 ;----------------------------------------------------------------------

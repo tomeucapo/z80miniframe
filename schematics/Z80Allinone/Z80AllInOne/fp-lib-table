@@ -1,0 +1,9 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "Library") (type "KiCad") (uri "${KIPRJMOD}/Library.pretty") (options "") (descr ""))
+	(lib (name "schematics") (type "KiCad") (uri "//wsl.localhost/Ubuntu-20.04/home/tomeu/devel/z80miniframe/schematics.pretty") (options "") (descr ""))
+	(lib (name "schematics") (type "KiCad") (uri "//wsl.localhost/Ubuntu-20.04/home/tomeu/devel/z80miniframe/schematics.pretty") (options "") (descr ""))
+	(lib (name "Library") (type "KiCad") (uri "${KIPRJMOD}/Library.pretty/Library.pretty") (options "") (descr ""))
+	(lib (name "Library") (type "KiCad") (uri "${KIPRJMOD}/Library.pretty/Library.pretty") (options "") (descr ""))
+	(lib (name "Library") (type "KiCad") (uri "${KIPRJMOD}/Library.pretty") (options "") (descr ""))
+)

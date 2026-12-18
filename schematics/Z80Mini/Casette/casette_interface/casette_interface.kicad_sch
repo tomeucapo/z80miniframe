@@ -6193,7 +6193,7 @@
 				)
 			)
 		)
-		(property "Value" "CASETTE/AUDIO"
+		(property "Value" "CASETTE"
 			(at 191.77 85.6996 0)
 			(show_name no)
 			(do_not_autoplace no)
