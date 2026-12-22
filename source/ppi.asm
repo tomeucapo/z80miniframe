@@ -15,6 +15,11 @@ include "ppi.inc"
 include "tape.inc"
 
         extern PAUSE
+ifdef Z80AIO
+ifndef PSG_DISABLE
+        extern KB_CKINCHAR, KB_GETCHAR
+endif
+endif
                 
 ;; PPI_INIT
 ;;      Init PIO 82C55
@@ -264,6 +269,34 @@ RPER_DONE:
         OR      A                       ; Clear carry
         RET
 
+; PPI_CANCEL - Poll the keyboard once for RUN/STOP (CTRLC) or ESC.
+; Returns carry set if pressed (the key is consumed either way).
+; Preserves BC/DE/HL. Pure matrix scanning: needs no interrupts, so
+; it works under the loader's DI; the DI is restored afterwards
+; because KB_POLL's colour-key path ends with EI. On targets
+; without the keyboard it never cancels.
+PPI_CANCEL::
+ifdef Z80AIO
+ifndef PSG_DISABLE
+        CALL    KB_CKINCHAR     ; NZ if a key press is queued
+        JR      Z,PPI_CANCEL_NO
+        CALL    KB_GETCHAR      ; A = key, consumed
+        DI
+        CP      CTRLC           ; RUN/STOP
+        JR      Z,PPI_CANCEL_YES
+        CP      ESCAPE
+        JR      NZ,PPI_CANCEL_NO
+PPI_CANCEL_YES:
+        SCF
+        RET
+PPI_CANCEL_NO:
+        OR      A               ; Carry clear: no cancel
+        RET
+endif
+endif
+        OR      A               ; No keyboard to poll: never cancels
+        RET
+
 ; PPI_RCAL - Calibrate from the alternating 0/1 cassette leader.
 ; Returns carry set if there is no usable two-tone signal.
 ;
@@ -273,11 +306,25 @@ RPER_DONE:
 ; failures: first discard periods until the speed stabilises (period
 ; <= 48 counts, 16 in a row; at 4 MHz full-speed periods are ~21/39
 ; counts), then collect the samples, retrying on overflow with
-; CRRSYNC locked. A carry with CRRSYNC still clear means no edges
-; were seen at all and is a genuine no-signal abort.
+; CRRSYNC locked.
+;
+; CLOAD is normally issued BEFORE PLAY is pressed on the deck, so a
+; failed attempt must not abort: with the tape stopped PA4 is static
+; and PPI_RPER's acquisition timeout expires (~3.3 s: 4 x $FFFF
+; polling passes), and a spurious edge/noise lock samples a single
+; tone and fails the contrast check. Either way, retry whole
+; calibration rounds (1 s PAUSE between them, motor left on) and
+; wait indefinitely for PLAY - there is no overall timeout. The
+; user cancels by pressing RUN/STOP (CTRLC) or ESC, polled between
+; attempts (never inside the period-measurement loops, whose timing
+; it would disturb); the poll uses the matrix scan, which needs no
+; interrupts, so it works with the DI the loader runs under. Worst
+; cancel latency is one attempt (~3.3 s with PA4 static). A cancel
+; is the only abort: it returns carry with CCHUNK=12/'C'.
 ; Scratch counters use CASLASTSINE/CASLASTBYTE/CASBITMASK (TX-only).
 ; Budgets are 16-bit: settle 1024 measures, sample retries 512.
 PPI_RCAL::
+RCAL_WAIT:                  ; (re)start one calibration attempt
         XOR     A
         LD      (CRRSYNC),A
         LD      (CRRMAX),A
@@ -307,9 +354,13 @@ RCAL_SETTLE_SLOW:
 RCAL_SETTLE_CARRY:
         LD      A,(CRRSYNC)
         OR      A
-        JP      Z,RCAL_ABORT    ; no edges seen: genuine no-signal
-        XOR     A               ; period overflow: tape still slow
-        LD      (CASLASTSINE),A
+        JR      NZ,RCAL_SETTLE_OVF
+        JP      RCAL_WAIT_ROUND ; no edges seen: tape still stopped
+RCAL_SETTLE_OVF:
+        XOR     A               ; period overflow: tape still slow;
+        LD      (CASLASTSINE),A ; drop the lock so the next measure
+        LD      (CRRSYNC),A     ; re-acquires (and paces) instead of
+                                ; burning the settle budget on overflows
 RCAL_SETTLE_NEXT:
         LD      A,(CASLASTBYTE)
         DEC     A
@@ -364,14 +415,14 @@ RCAL_NOT_MAX:
         OR      A                       ; Clear carry
         RET
 RCAL_ERROR:
-        LD      A,11            ; 'B': samples OK but contrast < 3
-        LD      (CCHUNK),A      ; reader error-stage variable
-        SCF
-        RET
+        JP      RCAL_WAIT_ROUND ; contrast < 3: spurious/single-tone
+                                ; lock, the real leader has not arrived
 RCAL_RETRY:
         LD      A,(CRRSYNC)
         OR      A
-        JP      Z,RCAL_ABORT    ; lost lock entirely: no-signal
+        JR      NZ,RCAL_RETRY_OVF
+        JP      RCAL_WAIT_ROUND ; lost lock entirely: no signal now
+RCAL_RETRY_OVF:
         LD      A,(CASLASTBYTE)
         DEC     A
         LD      (CASLASTBYTE),A
@@ -380,6 +431,29 @@ RCAL_RETRY:
         DEC     A
         LD      (CASLASTSINE),A
         JR      NZ,RCAL_SAMPLE
+        JP      RCAL_WAIT_ROUND ; 512 overflows in a row: no usable signal
+; One calibration attempt failed. There is no overall timeout: poll
+; for RUN/STOP (CTRLC, the C64 RUN/STOP key) or ESC to cancel -
+; waited on indefinitely otherwise - then PAUSE ~1 s and retry.
+; The keyboard poll is pure matrix scanning (no interrupts needed,
+; the loader runs with DI); KB_GETCHAR consumes the key so the
+; scanner does not latch it, and the DI is restored afterwards
+; because KB_POLL's colour-key path ends with EI.
+RCAL_WAIT_ROUND:
+        CALL    PPI_CANCEL
+        JR      C,RCAL_CANCEL
+        LD      A,(CRRSYNC)
+        OR      A
+        JP      NZ,RCAL_WAIT    ; signal present (tape moving): retry
+                                ; at once - the 128-byte leader lasts
+                                ; only ~0.35 s and a pause loses it
+        LD      BC,10000        ; no signal yet: ~1 s between attempts
+        CALL    PAUSE
+        JP      RCAL_WAIT
+RCAL_CANCEL:
+        LD      A,12            ; 'C': cancelled by RUN/STOP/ESC
+        LD      (CCHUNK),A      ; reader error-stage variable
+        JP      RCAL_ABORT
 RCAL_ABORT:
         SCF
         RET
