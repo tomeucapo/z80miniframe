@@ -218,7 +218,6 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'C'+80H,"SAVE"
         .BYTE   'N'+80H,"EW"
         .BYTE   'F'+80H,"ILES"
-        .BYTE   'S'+80H,"OUND"
 
         .BYTE   'T'+80H,"AB("
         .BYTE   'T'+80H,"O"
@@ -274,6 +273,7 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'R'+80H,"IGHT$"
         .BYTE   'M'+80H,"ID$"
         .BYTE   'T'+80H,"ICKS"
+        .BYTE   'S'+80H,"OUND"  ; Appended last: keeps all earlier token values
         .BYTE   80H             ; End of list marker
 
 ; KEYWORD ADDRESS TABLE
@@ -322,7 +322,6 @@ WORDTB: .WORD   PEND
         .WORD   CSAVE           ; CSAVE
         .WORD   NEW
         .WORD   FILES
-        .WORD   SOUND
 
 
 ; RESERVED WORD TOKEN VALUES
@@ -337,30 +336,32 @@ ZCALL   .EQU    09BH            ; CALL
 ZPRINT  .EQU    0A4H            ; PRINT        
 ZNEW    .EQU    0AAH            ; NEW                         
 ZFILES  .EQU    0ABH            ; FILES
-ZSOUND  .EQU    0ACH            ; SOUND
 
-ZTAB    .EQU    0ADH            ; TAB
-ZTO     .EQU    0AEH            ; TO
-ZFN     .EQU    0AFH            ; FN
-ZSPC    .EQU    0B0H            ; SPC
-ZTHEN   .EQU    0B1H            ; THEN
-ZNOT    .EQU    0B2H            ; NOT
-ZSTEP   .EQU    0B3H            ; STEP
+ZTAB    .EQU    0ACH            ; TAB
+ZTO     .EQU    0ADH            ; TO
+ZFN     .EQU    0AEH            ; FN
+ZSPC    .EQU    0AFH            ; SPC
+ZTHEN   .EQU    0B0H            ; THEN
+ZNOT    .EQU    0B1H            ; NOT
+ZSTEP   .EQU    0B2H            ; STEP
 
-ZPLUS   .EQU    0B4H            ; +
-ZMINUS  .EQU    0B5H            ; -
-ZTIMES  .EQU    0B6H            ; *
-ZDIV    .EQU    0B7H            ; /
-ZOR     .EQU    0BAH            ; OR
-ZGTR    .EQU    0BBH            ; >
-ZEQUAL  .EQU    0BCH            ; =
-ZLTH    .EQU    0BDH            ; <
+ZPLUS   .EQU    0B3H            ; +
+ZMINUS  .EQU    0B4H            ; -
+ZTIMES  .EQU    0B5H            ; *
+ZDIV    .EQU    0B6H            ; /
+ZOR     .EQU    0B9H            ; OR
+ZGTR    .EQU    0BAH            ; >
+ZEQUAL  .EQU    0BBH            ; =
+ZLTH    .EQU    0BCH            ; <
 
-ZSGN    .EQU    0BEH            ; SGN
-ZPOINT  .EQU    0D1H            ; POINT
-ZLEFT   .EQU    0D9H            ; LEFT$
-ZMID    .EQU    0DBH            ; MID$
-ZTICKS  .EQU    0DCH            ; TICKS (highest token value)
+ZSGN    .EQU    0BDH            ; SGN
+ZPOINT  .EQU    0D0H            ; POINT
+ZLEFT   .EQU    0D8H            ; LEFT$
+ZMID    .EQU    0DAH            ; MID$
+ZTICKS  .EQU    0DBH            ; TICKS
+ZSOUND  .EQU    0DCH            ; SOUND (highest token value; appended after
+                                ; TICKS so earlier tokens keep their values
+                                ; and saved programs stay compatible)
 
 ; ARITHMETIC PRECEDENCE TABLE
 
@@ -1062,7 +1063,7 @@ LSTLP3: LD      A,(HL)          ; Get next byte in line
 LSTLP3_NOTQ: DEC HL             ; Restore the byte
         LD      A,(HL)
         INC     HL
-        CP      ZTICKS+1        ; Above the last token (TICKS) a byte can
+        CP      ZSOUND+1        ; Above the last token (SOUND) a byte can
         JR      NC,LSTLP2       ; only be a literal graphic - output it
         SUB     ZEND-1          ; Find and output word
         LD      C,A             ; Token offset+1 to C
@@ -1204,7 +1205,9 @@ EXCUTE: CALL    GETCHR          ; Get key word
 IFJMP:  RET     Z               ; Go to RUNCNT if end of STMT
 ONJMP:  SUB     ZEND            ; Is it a token?
         JP      C,LET           ; No - try to assign it
-        CP      ZSOUND+1-ZEND   ; END to SOUND ?
+        CP      ZSOUND-ZEND     ; SOUND token (appended after TICKS) ?
+        JP      Z,SNDJMP        ; Yes - dispatch it (not in WORDTB)
+        CP      ZFILES+1-ZEND   ; END to FILES ?
         JP      NC,SNERR        ; Not a key word - ?SN Error
         RLCA                    ; Double it
         LD      C,A             ; BC = Offset into table
@@ -1229,6 +1232,10 @@ GETCHR: INC     HL              ; Point to next character
         INC     A               ; Test for zero - Leave carry
         DEC     A               ; Z if Null
         RET
+
+SNDJMP: LD      BC,SOUND        ; SOUND statement dispatch (its token was
+        PUSH    BC              ; appended after TICKS, so it has no WORDTB
+        JP      GETCHR          ; entry; same jump as the WORDTB path above)
 
 RESTOR: EX      DE,HL           ; Save code string address
         LD      HL,(BASTXT)     ; Point to start of program
@@ -1976,6 +1983,8 @@ FNOFST: LD      B,0             ; Get address of function
         JP      C,FNVAL         ; No - Do function
         CP      2*(ZTICKS-ZSGN) ; Adj' TICKS ?
         JP      Z,FNVAL         ; Yes - numeric function appended after MID$
+        CP      2*(ZSOUND-ZSGN) ; Adj' SOUND ?
+        JP      Z,SNERR         ; SOUND is a statement, not a function
         CALL    OPNPAR          ; Evaluate expression  (X,...
         CALL    CHKSYN          ; Make sure ',' follows
         .BYTE      ','
