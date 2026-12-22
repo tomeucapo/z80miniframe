@@ -105,7 +105,8 @@ JT_RELEASED:
         XOR     A
         RET
 
-;; JOY_MONITOR - Interactive test called from the monitor 'J' command.
+;; JOY_MONITOR - Interactive test called from the hardware test menu
+;;               (monitor 'T') 'J' option in hwtest.asm.
 ;; Move the stick and press any key to sample it; ESC or Q exits.
 
 JOY_MONITOR::
