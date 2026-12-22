@@ -16,6 +16,7 @@ include "svcroutine.inc"
 				extern F32MNT
 				extern UART_GETCHAR
 				extern MON_TEST
+				extern JOY_MONITOR
 
 MON_MAIN::				
 MON_LOOP:		EI
@@ -45,6 +46,8 @@ MON_LOOP:		EI
 				JP		  Z, FAT32_MOUNT_COMMAND
 				CP		  'L'
 				JP		  Z, FAT32_LIST_COMMAND
+				CP		  'J'
+				JP		  Z, JOY_MONITOR
 				CP		  '?'
 				JP		  Z, MON_HELP
 				CP		  CR
@@ -480,6 +483,7 @@ MON_MENU:		.BYTE	CR,LF,"Monitor v2.0",CR,LF,CR,LF
 				.BYTE   "C - Initialize CompactFlash", CR, LF
 				.BYTE   "F - Mount FAT32 volume", CR, LF
 				.BYTE   "L - List FAT32 root directory", CR, LF
+				.BYTE   "J - Joystick test", CR, LF
 				.BYTE	"? - This help", CR, LF, 0
 
 CF_INIT_START_MSG: .BYTE "Initializing CompactFlash...", CR, LF, 0
