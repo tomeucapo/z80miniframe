@@ -182,8 +182,9 @@ CRRWIN          .EQU     CRRSYNC+1    ; Sliding sync-byte window
 CRRBITS         .EQU     CRRWIN+1     ; Bits seen while searching sync
 CRRVAL          .EQU     CRRBITS+1    ; Temporary received bit/period
 CASPAD          .EQU     CRRVAL+1     ; (1) Unused padding (was CASMOT; see CASMOT at ENABLECTC above)
+SND_LEFT        .EQU     CASPAD+1     ; (2) PIT ticks left for a timed PSG tone (BASIC SOUND); 0 = no tone running
 
-BASIC_WRKSPC    .EQU     CASPAD+1
+BASIC_WRKSPC    .EQU     SND_LEFT+2
 
 TEMPSTACK       .EQU     BASIC_WRKSPC+$61                  ;  Top of BASIC line input buffer so is "free ram" when BASIC resets 
 

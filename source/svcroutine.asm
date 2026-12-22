@@ -18,7 +18,7 @@ include "svcroutine.inc"
                 extern MON_MAIN
                 extern VDP_INIT, VDP_LOCATE, VDP_SETCOLOR, VDP_WRITE_VIDEO_LOC, VDP_READ_VIDEO_LOC, VDP_PLOT
                 extern VDP_CURSOR, VDP_LINE, VDP_CIRCLE, KB_READKEY, KB_WAITKEY_TMO
-                extern F32DIR
+                extern F32DIR, JOY_GETDIR, JOY_TRIGGER, PSG_TONE
 
 ;;
 ;; Main RST 20 firmware service routine dispacher
@@ -59,6 +59,14 @@ SVC_ROUTINE::
                 JR      Z, _KB_WAITFORKEY
                 CP      F32DIRSVC
                 JR      Z, _F32_DIR
+
+                ;; Joystick control
+                CP      JOYREAD
+                JR      Z, _JOY_READ
+
+                ;; PSG tone (BASIC SOUND)
+                CP      PSGSND
+                JR      Z, _PSG_TONE
 
                 EX      AF, AF'
                 JP      END20
@@ -112,6 +120,18 @@ _KB_WAITFORKEY:
 _F32_DIR:
                 EX      AF, AF'
                 CALL    F32DIR
+                JP      END20
+
+_JOY_READ:
+                EX      AF, AF'
+                CALL    JOY_GETDIR      ; A = direction code
+                LD      B,A
+                CALL    JOY_TRIGGER     ; A = 1 if fire pressed
+                JP      END20
+
+_PSG_TONE:
+                EX      AF, AF'
+                CALL    PSG_TONE        ; DE = period, HL = ticks (0 = off)
                 JP      END20
 
 END20:          RET

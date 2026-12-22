@@ -5324,6 +5324,12 @@
 		)
 	)
 	(junction
+		(at 205.74 62.23)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "05f1bd9d-25fd-4189-ba56-90c4bf11547c")
+	)
+	(junction
 		(at 193.04 134.62)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -5388,6 +5394,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "5e61d097-a635-4202-89f0-7ac9a6b0e189")
+	)
+	(junction
+		(at 232.41 96.52)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "68fa2d2a-e7a2-47ba-a5ca-c973d72ab047")
 	)
 	(junction
 		(at 245.11 134.62)
@@ -5729,6 +5741,16 @@
 	)
 	(wire
 		(pts
+			(xy 232.41 109.22) (xy 232.41 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1f17d683-0c3a-4c1b-a22f-77aa8f3b5932")
+	)
+	(wire
+		(pts
 			(xy 207.01 134.62) (xy 210.82 134.62)
 		)
 		(stroke
@@ -5896,6 +5918,16 @@
 			(type default)
 		)
 		(uuid "3d715b73-52d9-4fbd-a09d-6e5080909f8c")
+	)
+	(wire
+		(pts
+			(xy 232.41 96.52) (xy 224.79 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "43465280-b29f-4c62-b575-75a80a28fba3")
 	)
 	(wire
 		(pts
@@ -6099,6 +6131,16 @@
 	)
 	(wire
 		(pts
+			(xy 232.41 100.33) (xy 232.41 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6cc11dc4-3636-4c00-a170-4e4f9206e14a")
+	)
+	(wire
+		(pts
 			(xy 182.88 134.62) (xy 193.04 134.62)
 		)
 		(stroke
@@ -6169,16 +6211,6 @@
 	)
 	(wire
 		(pts
-			(xy 205.74 62.23) (xy 194.31 62.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "727f8a63-8722-4041-8213-58d10f64e29d")
-	)
-	(wire
-		(pts
 			(xy 165.1 62.23) (xy 165.1 68.58)
 		)
 		(stroke
@@ -6186,6 +6218,16 @@
 			(type default)
 		)
 		(uuid "73decd2c-ef77-4540-a0e7-d194859f820c")
+	)
+	(wire
+		(pts
+			(xy 232.41 96.52) (xy 265.43 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "73e52939-c7e6-4fc9-ab88-c6a2c1b1907a")
 	)
 	(wire
 		(pts
@@ -6379,6 +6421,16 @@
 	)
 	(wire
 		(pts
+			(xy 205.74 62.23) (xy 205.74 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9861349c-1f8c-49f0-8693-335250bd3507")
+	)
+	(wire
+		(pts
 			(xy 64.77 100.33) (xy 97.79 100.33)
 		)
 		(stroke
@@ -6529,6 +6581,16 @@
 	)
 	(wire
 		(pts
+			(xy 205.74 62.23) (xy 194.31 62.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bfe49e55-629c-41e3-9661-c90420e0fd1f")
+	)
+	(wire
+		(pts
 			(xy 245.11 134.62) (xy 245.11 137.16)
 		)
 		(stroke
@@ -6536,6 +6598,16 @@
 			(type default)
 		)
 		(uuid "c04b8473-c55a-4e83-8f56-8ce6c86ffccc")
+	)
+	(wire
+		(pts
+			(xy 217.17 96.52) (xy 205.74 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c0ccbc8f-2572-47eb-92b8-22a95b27ed78")
 	)
 	(wire
 		(pts
@@ -6936,6 +7008,16 @@
 			(type default)
 		)
 		(uuid "f72f02f4-21b2-4604-84b2-e94dba6eaec8")
+	)
+	(wire
+		(pts
+			(xy 205.74 96.52) (xy 205.74 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f9bde805-fc9b-41f0-8ed9-64a79aef3cf1")
 	)
 	(wire
 		(pts
@@ -7440,6 +7522,17 @@
 			(justify right)
 		)
 		(uuid "7bfbd475-5eec-4244-b3ce-1b834feae26f")
+	)
+	(hierarchical_label "AUDIO_MONO"
+		(shape output)
+		(at 265.43 96.52 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "80fd0558-a934-4160-9afa-1df1896199ed")
 	)
 	(hierarchical_label "A0"
 		(shape input)
@@ -8963,6 +9056,82 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 232.41 109.22 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "56b6436d-37ce-4c1f-bc22-4946bcce0229")
+		(property "Reference" "#PWR049"
+			(at 232.41 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 232.537 113.6142 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 232.41 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 232.41 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 232.41 109.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0f0aa3ea-1b31-4eb1-8677-f72475aec391")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/c0ae054b-bc80-49e7-9c22-c978a18aa8f9"
+					(reference "#PWR049")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 193.04 129.54 180)
 		(unit 1)
@@ -9857,6 +10026,86 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 232.41 104.14 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9caac429-99b9-48ce-af84-5abe808fc237")
+		(property "Reference" "R23"
+			(at 234.188 102.9716 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "10K"
+			(at 234.188 105.283 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+			(at 234.188 104.14 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 232.41 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 232.41 104.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bfb49daa-5baf-424f-a7da-37dc90541ef7")
+		)
+		(pin "2"
+			(uuid "eb6fe619-a361-4b68-a517-309a7a7ee84c")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/c0ae054b-bc80-49e7-9c22-c978a18aa8f9"
+					(reference "R23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C_Polarized")
 		(at 246.38 64.77 90)
 		(unit 1)
@@ -10279,6 +10528,86 @@
 			(project "Z80AllInOne"
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/c0ae054b-bc80-49e7-9c22-c978a18aa8f9"
 					(reference "#PWR037")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 220.98 96.52 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ac6e9f6f-a6e4-42f4-88f9-da840a4408a8")
+		(property "Reference" "R21"
+			(at 219.8116 94.742 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "1K"
+			(at 222.123 94.742 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+			(at 220.98 94.742 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 220.98 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 220.98 96.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ee195b81-6439-46a7-93f7-e2115b9043b8")
+		)
+		(pin "2"
+			(uuid "2b6f9208-5efc-4506-bf45-26eed913c3fa")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/c0ae054b-bc80-49e7-9c22-c978a18aa8f9"
+					(reference "R21")
 					(unit 1)
 				)
 			)
@@ -10741,6 +11070,86 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 205.74 91.44 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "dd8d84a3-d063-4869-b7e2-e44bb550bc02")
+		(property "Reference" "C41"
+			(at 208.661 90.2716 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2.2uF"
+			(at 208.661 92.583 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
+			(at 206.7052 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 205.74 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 205.74 91.44 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c4523fa9-f966-4c2d-94c6-9a36e518d718")
+		)
+		(pin "2"
+			(uuid "4b1fe89a-71a4-47a1-9fad-de550dd3adcd")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626/c0ae054b-bc80-49e7-9c22-c978a18aa8f9"
+					(reference "C41")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "74xx:7400")
 		(at 252.73 134.62 0)
 		(unit 3)
@@ -11022,7 +11431,7 @@
 		(dnp no)
 		(uuid "f9ff2a32-2d5b-4c45-8beb-786e69afbc56")
 		(property "Reference" "SPEAKER1"
-			(at 262.3312 64.3128 0)
+			(at 264.16 70.866 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11034,6 +11443,7 @@
 		)
 		(property "Value" "Conn_01x02_Male"
 			(at 262.3312 66.6242 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

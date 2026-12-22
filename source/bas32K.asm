@@ -218,6 +218,7 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'C'+80H,"SAVE"
         .BYTE   'N'+80H,"EW"
         .BYTE   'F'+80H,"ILES"
+        .BYTE   'S'+80H,"OUND"
 
         .BYTE   'T'+80H,"AB("
         .BYTE   'T'+80H,"O"
@@ -321,6 +322,7 @@ WORDTB: .WORD   PEND
         .WORD   CSAVE           ; CSAVE
         .WORD   NEW
         .WORD   FILES
+        .WORD   SOUND
 
 
 ; RESERVED WORD TOKEN VALUES
@@ -331,32 +333,34 @@ ZDATA   .EQU    083H            ; DATA
 ZGOTO   .EQU    088H            ; GOTO
 ZGOSUB  .EQU    08CH            ; GOSUB
 ZREM    .EQU    08EH            ; REM           
-ZPRINT  .EQU    0A3H            ; PRINT        
-ZNEW    .EQU    0A9H            ; NEW                         
-ZFILES  .EQU    0AAH            ; FILES
+ZCALL   .EQU    09BH            ; CALL
+ZPRINT  .EQU    0A4H            ; PRINT        
+ZNEW    .EQU    0AAH            ; NEW                         
+ZFILES  .EQU    0ABH            ; FILES
+ZSOUND  .EQU    0ACH            ; SOUND
 
-ZTAB    .EQU    0ABH            ; TAB
-ZTO     .EQU    0ACH            ; TO
-ZFN     .EQU    0ADH            ; FN
-ZSPC    .EQU    0AEH            ; SPC
-ZTHEN   .EQU    0AFH            ; THEN
-ZNOT    .EQU    0B0H            ; NOT
-ZSTEP   .EQU    0B1H            ; STEP
+ZTAB    .EQU    0ADH            ; TAB
+ZTO     .EQU    0AEH            ; TO
+ZFN     .EQU    0AFH            ; FN
+ZSPC    .EQU    0B0H            ; SPC
+ZTHEN   .EQU    0B1H            ; THEN
+ZNOT    .EQU    0B2H            ; NOT
+ZSTEP   .EQU    0B3H            ; STEP
 
-ZPLUS   .EQU    0B2H            ; +
-ZMINUS  .EQU    0B3H            ; -
-ZTIMES  .EQU    0B4H            ; *
-ZDIV    .EQU    0B5H            ; /
-ZOR     .EQU    0B8H            ; OR
-ZGTR    .EQU    0B9H            ; >
-ZEQUAL  .EQU    0BAH            ; =
-ZLTH    .EQU    0BBH            ; <
+ZPLUS   .EQU    0B4H            ; +
+ZMINUS  .EQU    0B5H            ; -
+ZTIMES  .EQU    0B6H            ; *
+ZDIV    .EQU    0B7H            ; /
+ZOR     .EQU    0BAH            ; OR
+ZGTR    .EQU    0BBH            ; >
+ZEQUAL  .EQU    0BCH            ; =
+ZLTH    .EQU    0BDH            ; <
 
-ZSGN    .EQU    0BCH            ; SGN
-ZPOINT  .EQU    0CFH            ; POINT
-ZLEFT   .EQU    0D7H            ; LEFT$
-ZMID    .EQU    0D9H            ; MID$
-ZTICKS  .EQU    0DAH            ; TICKS (highest token value)
+ZSGN    .EQU    0BEH            ; SGN
+ZPOINT  .EQU    0D1H            ; POINT
+ZLEFT   .EQU    0D9H            ; LEFT$
+ZMID    .EQU    0DBH            ; MID$
+ZTICKS  .EQU    0DCH            ; TICKS (highest token value)
 
 ; ARITHMETIC PRECEDENCE TABLE
 
@@ -1200,7 +1204,7 @@ EXCUTE: CALL    GETCHR          ; Get key word
 IFJMP:  RET     Z               ; Go to RUNCNT if end of STMT
 ONJMP:  SUB     ZEND            ; Is it a token?
         JP      C,LET           ; No - try to assign it
-        CP      ZFILES+1-ZEND   ; END to FILES ?
+        CP      ZSOUND+1-ZEND   ; END to SOUND ?
         JP      NC,SNERR        ; Not a key word - ?SN Error
         RLCA                    ; Double it
         LD      C,A             ; BC = Offset into table
@@ -4712,6 +4716,99 @@ CLOAD_IOERR:
 FILES:
         LD      B,F32DIRSVC
         RST     $20
+        RET
+
+; SOUND freq,duration -- start a PSG tone on channel A, without blocking.
+;   freq     : frequency in Hz (AY period = 125000/freq for the 2 MHz PSG
+;              clock, truncated to 1..4095, i.e. ~31 Hz minimum and a
+;              period of 1 for very high frequencies)
+;   duration : seconds, fractions allowed (0.5 = half a second). The tone
+;              is timed in 20 ms PIT ticks by the PIT IRQ (PSG_TONE), so
+;              BASIC keeps running while it sounds.
+;   duration = 0 -> all PSG sound off immediately (freq is ignored).
+; Negative values, freq = 0 with duration > 0, and durations over
+; ~655 seconds (32767 ticks) raise ?FC.
+SOUND:  CALL    GETNUM          ; freq -> FPREG
+        PUSH    HL              ; Save code pointer (LDIR clobbers HL)
+        LD      HL,FPREG
+        LD      DE,TMPBFR1      ; Keep freq FP in TMPBFR1..TMPBFR4
+        LD      BC,4
+        LDIR
+        POP     HL
+        CALL    CHKSYN          ; Make sure ',' follows
+        .BYTE   ','
+        CALL    GETNUM          ; duration -> FPREG
+        CALL    TSTSGN
+        JP      M,FCERR         ; Negative duration -> ?FC
+        LD      A,(FPEXP)       ; Duration zero? (exponent byte)
+        OR      A
+        JP      Z,SNDOFF        ; Yes -> silence all sound
+        ; Ticks = duration*50 + 0.5, rounded to the nearest 20 ms tick.
+        ; MULT/DIV pop their operand from the stack and RETurn to the
+        ; address pushed under it (same trick as DIV10 and TICKS).
+        PUSH    HL              ; Code pointer, restored at SND_MULDONE
+        LD      HL,SND_MULDONE
+        PUSH    HL
+        CALL    STAKFP          ; Push duration FP
+        LD      BC,8648H        ; BCDE = 50.0
+        LD      DE,0000H
+        CALL    FPBCDE          ; FPREG = 50.0
+        JP      MULT            ; FPREG = duration * 50
+SND_MULDONE:
+        POP     HL              ; Restore code pointer
+        PUSH    HL
+        CALL    ROUND           ; Add 0.5 (round to nearest tick)
+        POP     HL
+        CALL    DEINT           ; DE = ticks (?FC if over 32767)
+        LD      A,D
+        OR      E
+        JR      NZ,SND_TICKSOK
+        LD      DE,1            ; A non-zero duration lasts >= 1 tick
+SND_TICKSOK:
+        LD      (TMPBFR5),DE    ; Ticks live in the TMPBFR5 word
+        PUSH    HL
+        LD      HL,TMPBFR1
+        CALL    PHLTFP          ; FPREG = freq
+        POP     HL
+        CALL    TSTSGN
+        JP      M,FCERR         ; Negative freq -> ?FC
+        JP      Z,FCERR         ; Zero freq (duration > 0) -> ?FC
+        LD      BC,9174H        ; BCDE = 125000.0
+        LD      DE,2400H
+        CALL    FPBCDE          ; FPREG = 125000.0 (HL = code pointer kept)
+        PUSH    HL              ; Code pointer, restored at SND_DIVDONE
+        LD      HL,SND_DIVDONE
+        PUSH    HL
+        CALL    STAKFP          ; Push 125000.0 FP
+        LD      HL,TMPBFR1
+        CALL    PHLTFP          ; FPREG = freq (divisor)
+        JP      DIV             ; FPREG = 125000 / freq
+SND_DIVDONE:
+        POP     HL              ; Restore code pointer
+        CALL    DEINT           ; DE = AY period (truncated)
+        LD      A,D
+        OR      E
+        JR      NZ,SND_PERCHK
+        LD      DE,1            ; Period 0 (very high freq) -> 1
+        JR      SND_PEROK
+SND_PERCHK:
+        LD      A,D
+        CP      10H             ; Period over 4095?
+        JR      C,SND_PEROK
+        LD      DE,4095         ; Clamp to the longest AY period
+SND_PEROK:
+        PUSH    HL              ; Save code pointer across RST $20
+        LD      HL,(TMPBFR5)    ; HL = ticks, DE = period
+        LD      B,PSGSND
+        RST     $20
+        POP     HL
+        RET
+SNDOFF: PUSH    HL
+        LD      HL,0            ; Ticks = 0 -> PSG_TONE silences all
+        LD      DE,0
+        LD      B,PSGSND
+        RST     $20
+        POP     HL
         RET
 
 ; check that a disk/file name follows
