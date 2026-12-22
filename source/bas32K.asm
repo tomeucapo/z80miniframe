@@ -201,7 +201,7 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'S'+80H,"CREEN"
         .BYTE   'C'+80H,"OLOR"
         .BYTE   'L'+80H,"OCATE"
-        ;.BYTE   'C'+80H,"ALL"
+        .BYTE   'C'+80H,"ALL"
         .BYTE   'L'+80H,"INE"
         .BYTE   'C'+80H,"IRCLE"
         .BYTE   'L'+80H,"INES"
@@ -305,7 +305,7 @@ WORDTB: .WORD   PEND
         .WORD   SCREEN             
         .WORD   COLOR
         .WORD   LOCATE
-        ;.WORD   CCALL
+        .WORD   CCALL
         .WORD   LINE
         .WORD   CIRCLE
         .WORD   LINES
@@ -326,15 +326,20 @@ WORDTB: .WORD   PEND
 
 ; RESERVED WORD TOKEN VALUES
 ; Update values is need if new tokens are added. For example if you add new keyword, increase all values after ZREM.
+; NOTE: CALL was commented out of WORDS/WORDTB from 2022 (c141225) without
+; adjusting these values, leaving every equate from ZCALL onwards one more
+; than the assembled tokens (breaking LET '=', TAB(/SPC(, STEP, functions).
+; CALL is now re-enabled above and the values below are sequential again:
+; if CALL is ever commented out again, decrement from ZPRINT onwards.
 ZEND    .EQU    080H            ; END
 ZFOR    .EQU    081H            ; FOR
 ZDATA   .EQU    083H            ; DATA
 ZGOTO   .EQU    088H            ; GOTO
 ZGOSUB  .EQU    08CH            ; GOSUB
-ZREM    .EQU    08EH            ; REM           
+ZREM    .EQU    08EH            ; REM
 ZCALL   .EQU    09BH            ; CALL
-ZPRINT  .EQU    0A4H            ; PRINT        
-ZNEW    .EQU    0AAH            ; NEW                         
+ZPRINT  .EQU    0A4H            ; PRINT
+ZNEW    .EQU    0AAH            ; NEW
 ZFILES  .EQU    0ABH            ; FILES
 
 ZTAB    .EQU    0ACH            ; TAB
@@ -4491,16 +4496,15 @@ CHKCLR: and     A               ; is it 0?
         RET    
 
 CCALL:  CALL    GETNUM          ; Get memory address
-        CALL    DEINT           ; Get integer -32768 to 3276
-        
-        LD      HL, RETCALL
-        LD      B, L
-        LD      C, H       
-        EX      DE, HL
+        CALL    DEINT           ; Get integer -32768 to 32767
 
-        PUSH    BC
+        PUSH    HL              ; Save code pointer (RUNCNT needs it on return)
+        LD      HL, RETCALL
+        PUSH    HL              ; Return address for the called routine
+        EX      DE, HL
         JP      (HL)
-RETCALL:        
+RETCALL:
+        POP     HL              ; Restore code pointer
         RET
 
 PPSET:  call    CHKG2M          ; check if in G2 mode
