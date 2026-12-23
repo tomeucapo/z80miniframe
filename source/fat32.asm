@@ -1260,10 +1260,10 @@ F32FF512:
                 LD      BC,512
 F32FFCOPY:
                 PUSH    BC
-                LD      HL,FAT32_SECTOR_BUFFER
-                LD      DE,(FPTR)
+                LD      HL,(FPTR)
+                LD      DE,FAT32_SECTOR_BUFFER
                 LDIR
-                LD      (FPTR),DE
+                LD      (FPTR),HL
                 POP     BC
                 LD      HL,(FREM)
                 OR      A
