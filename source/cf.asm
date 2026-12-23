@@ -22,8 +22,10 @@
 CF_INIT::
                 CALL    CF_WAIT_NOT_BUSY
                 RET     C
-                CALL    CF_CHECK_STATUS
-                RET     C
+                ; No status check here: a previous command may have
+                ; left ERR set (e.g. an aborted FLUSH CACHE on cards
+                ; without one).  That stale error is cleared by the
+                ; SET FEATURES below, which is checked.
 
                 ; Select master in LBA mode.
                 LD      A,$E0

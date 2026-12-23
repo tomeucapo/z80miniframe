@@ -1074,7 +1074,7 @@ LSTLP3: LD      A,(HL)          ; Get next byte in line
 LSTLP3_NOTQ: DEC HL             ; Restore the byte
         LD      A,(HL)
         INC     HL
-        CP      ZSOUND+1        ; Above the last token (SOUND) a byte can
+        CP      ZBLOAD+1        ; Above the last token (BLOAD) a byte can
         JR      NC,LSTLP2       ; only be a literal graphic - output it
         SUB     ZEND-1          ; Find and output word
         LD      C,A             ; Token offset+1 to C
