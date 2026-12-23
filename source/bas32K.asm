@@ -273,7 +273,9 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'R'+80H,"IGHT$"
         .BYTE   'M'+80H,"ID$"
         .BYTE   'T'+80H,"ICKS"
-        .BYTE   'S'+80H,"OUND"  ; Appended last: keeps all earlier token values
+        .BYTE   'S'+80H,"OUND"  ; Appended after TICKS: keeps all earlier token values
+        .BYTE   'L'+80H,"OAD"   ; FAT32 LOAD (appended after SOUND, same reason)
+        .BYTE   'S'+80H,"AVE"   ; FAT32 SAVE (highest token value)
         .BYTE   80H             ; End of list marker
 
 ; KEYWORD ADDRESS TABLE
@@ -364,9 +366,11 @@ ZPOINT  .EQU    0D0H            ; POINT
 ZLEFT   .EQU    0D8H            ; LEFT$
 ZMID    .EQU    0DAH            ; MID$
 ZTICKS  .EQU    0DBH            ; TICKS
-ZSOUND  .EQU    0DCH            ; SOUND (highest token value; appended after
-                                ; TICKS so earlier tokens keep their values
-                                ; and saved programs stay compatible)
+ZSOUND  .EQU    0DCH            ; SOUND (appended after TICKS so earlier
+                                ; tokens keep their values and saved
+                                ; programs stay compatible)
+ZLOAD   .EQU    0DDH            ; LOAD (appended after SOUND, same reason;
+ZSAVE   .EQU    0DEH            ; SAVE is the highest token value)
 
 ; ARITHMETIC PRECEDENCE TABLE
 
@@ -1210,6 +1214,10 @@ EXCUTE: CALL    GETCHR          ; Get key word
 IFJMP:  RET     Z               ; Go to RUNCNT if end of STMT
 ONJMP:  SUB     ZEND            ; Is it a token?
         JP      C,LET           ; No - try to assign it
+        CP      ZLOAD-ZEND      ; LOAD token (appended after SOUND) ?
+        JP      Z,LDJMP         ; Yes - dispatch it (not in WORDTB)
+        CP      ZSAVE-ZEND      ; SAVE token (appended after LOAD) ?
+        JP      Z,SVJMP         ; Yes - dispatch it (not in WORDTB)
         CP      ZSOUND-ZEND     ; SOUND token (appended after TICKS) ?
         JP      Z,SNDJMP        ; Yes - dispatch it (not in WORDTB)
         CP      ZFILES+1-ZEND   ; END to FILES ?
@@ -1241,6 +1249,14 @@ GETCHR: INC     HL              ; Point to next character
 SNDJMP: LD      BC,SOUND        ; SOUND statement dispatch (its token was
         PUSH    BC              ; appended after TICKS, so it has no WORDTB
         JP      GETCHR          ; entry; same jump as the WORDTB path above)
+
+LDJMP:  LD      BC,DLOAD        ; LOAD statement dispatch (token appended
+        PUSH    BC              ; after SOUND, so it has no WORDTB entry)
+        JP      GETCHR
+
+SVJMP:  LD      BC,DSAVE        ; SAVE statement dispatch (token appended
+        PUSH    BC              ; after LOAD, so it has no WORDTB entry)
+        JP      GETCHR
 
 RESTOR: EX      DE,HL           ; Save code string address
         LD      HL,(BASTXT)     ; Point to start of program
@@ -4729,6 +4745,233 @@ CLOAD_IOERR:
 FILES:
         LD      B,F32DIRSVC
         RST     $20
+        RET
+
+; LOAD "name" -- load a BASIC program (raw tokenised image, as stored
+; by SAVE below) from the FAT32 root directory.  A name without an
+; extension defaults to .BAS.  This is a disk LOAD, unlike CLOAD (tape).
+DLOAD:  DEC     HL
+        CALL    GETCHR
+        JP      Z,SNERR         ; a filename is required
+        CALL    EVAL
+        CALL    CHKFN1
+        DEC     HL
+        CALL    GETCHR
+        JP      NZ,SNERR        ; reject trailing text
+        LD      HL,(DKNMPT)
+        LD      A,(DKLNPT)
+        CALL    CVT83
+        JP      C,FCERR         ; bad 8.3 name
+        LD      HL,(BASTXT)
+        LD      (FPTR),HL
+        LD      HL,(LSTRAM)
+        LD      DE,(BASTXT)
+        OR      A
+        SBC     HL,DE
+        LD      (FLEN),HL       ; capacity above the program area
+        LD      B,F32LOADSVC
+        RST     $20
+        JP      C,DLOADERR
+        LD      DE,(FLEN)
+        LD      A,D
+        OR      E
+        JR      NZ,DLOADSET
+        LD      HL,(BASTXT)     ; zero-length file: empty program image
+        LD      (HL),0
+        INC     HL
+        LD      (HL),0
+        INC     HL
+        LD      (PROGND),HL
+        CALL    RUNFST
+        RET
+DLOADSET:
+        LD      HL,(BASTXT)
+        LD      DE,(FLEN)
+        ADD     HL,DE
+        LD      (PROGND),HL
+        CALL    RUNFST
+        RET
+
+; SAVE "name" -- save the BASIC program in memory (raw tokenised
+; image) as a file in the FAT32 root directory, overwriting any
+; existing file of the same name.  This is a disk SAVE, unlike CSAVE.
+DSAVE:  DEC     HL
+        CALL    GETCHR
+        JP      Z,SNERR         ; a filename is required
+        CALL    EVAL
+        CALL    CHKFN1
+        DEC     HL
+        CALL    GETCHR
+        JP      NZ,SNERR        ; reject trailing text
+        PUSH    HL              ; save code pointer across the service call
+        LD      HL,(DKNMPT)
+        LD      A,(DKLNPT)
+        CALL    CVT83
+        JR      NC,DSAVESET
+        POP     HL
+        JP      FCERR           ; bad 8.3 name
+DSAVESET:
+        LD      HL,(BASTXT)
+        LD      (FPTR),HL
+        LD      HL,(PROGND)
+        LD      DE,(BASTXT)
+        OR      A
+        SBC     HL,DE
+        LD      (FLEN),HL       ; program length in bytes
+        LD      B,F32SAVESVC
+        RST     $20
+        POP     HL
+        JP      C,DIOERR
+        RET
+
+DIOERR: LD      E,IO
+        JP      ERROR
+
+DLOADERR:
+        CALL    CLRPTR          ; do not leave a partially loaded program
+        LD      E,IO
+        JP      ERROR
+
+; Convert HL(ptr)/A(len) to FNAME (11-byte 8.3, space padded and
+; upper-cased; extension defaults to BAS when no dot is present).
+; Carry set if the name is invalid.  TMPBFR1 holds the base/ext
+; character counts, TMPBFR4 the "dot seen" flag.
+CVT83:  LD      C,A
+        LD      DE,FNAME
+        LD      B,11
+        LD      A,' '
+        PUSH    HL
+CVT83FL:LD      (DE),A
+        INC     DE
+        DJNZ    CVT83FL
+        POP     HL
+        XOR     A
+        LD      (TMPBFR1),A
+        LD      (TMPBFR1+1),A
+        LD      (TMPBFR4),A
+        LD      A,C
+        LD      B,A             ; B = characters remaining
+        LD      DE,FNAME
+CVT83LP:
+        LD      A,B
+        OR      A
+        JR      Z,CVT83DONE
+        LD      A,(HL)
+        INC     HL
+        LD      C,A
+        CP      'a'
+        JR      C,CVT83UPD
+        CP      'z'+1
+        JR      NC,CVT83UPD
+        SUB     'a'-'A'
+        LD      C,A
+CVT83UPD:
+        LD      A,C
+        CP      '.'
+        JR      Z,CVT83DOT
+        CALL    F32CHOK
+        JR      NC,CVT83BAD
+        LD      A,(TMPBFR4)
+        OR      A
+        JR      NZ,CVT83EXT
+        LD      A,(TMPBFR1)
+        CP      8
+        JR      NC,CVT83BAD
+        INC     A
+        LD      (TMPBFR1),A
+        LD      A,C
+        LD      (DE),A
+        INC     DE
+        JR      CVT83NEXT
+CVT83EXT:
+        LD      A,(TMPBFR1+1)
+        CP      3
+        JR      NC,CVT83BAD
+        INC     A
+        LD      (TMPBFR1+1),A
+        LD      A,C
+        LD      (DE),A
+        INC     DE
+        JR      CVT83NEXT
+CVT83DOT:
+        LD      A,(TMPBFR4)
+        OR      A
+        JR      NZ,CVT83BAD
+        LD      A,(TMPBFR1)
+        OR      A
+        JR      Z,CVT83BAD
+        LD      A,1
+        LD      (TMPBFR4),A
+        LD      DE,FNAME+8
+CVT83NEXT:
+        DEC     B
+        JR      CVT83LP
+CVT83DONE:
+        LD      A,(TMPBFR1)
+        OR      A
+        JR      Z,CVT83BAD
+        LD      A,(TMPBFR4)
+        OR      A
+        JR      NZ,CVT83OK
+        LD      HL,FNAME+8
+        LD      (HL),'B'
+        INC     HL
+        LD      (HL),'A'
+        INC     HL
+        LD      (HL),'S'
+CVT83OK:
+        XOR     A
+        RET
+CVT83BAD:
+        SCF
+        RET
+
+; A = character; carry set if valid in an 8.3 name.  Clobbers A only.
+F32CHOK:
+        CP      '0'
+        JR      C,F32CHNO
+        CP      '9'+1
+        JR      C,F32CHYES
+        CP      'A'
+        JR      C,F32CHPUN
+        CP      'Z'+1
+        JR      C,F32CHYES
+F32CHPUN:
+        CP      '-'
+        JR      Z,F32CHYES
+        CP      '_'
+        JR      Z,F32CHYES
+        CP      '$'
+        JR      Z,F32CHYES
+        CP      '#'
+        JR      Z,F32CHYES
+        CP      '%'
+        JR      Z,F32CHYES
+        CP      '&'
+        JR      Z,F32CHYES
+        CP      '('
+        JR      Z,F32CHYES
+        CP      ')'
+        JR      Z,F32CHYES
+        CP      '!'
+        JR      Z,F32CHYES
+        CP      '@'
+        JR      Z,F32CHYES
+        CP      '^'
+        JR      Z,F32CHYES
+        CP      '~'
+        JR      Z,F32CHYES
+        CP      '`'
+        JR      Z,F32CHYES
+        CP      '{'
+        JR      Z,F32CHYES
+        CP      '}'
+        JR      Z,F32CHYES
+F32CHNO:
+        XOR     A
+        RET
+F32CHYES:
+        SCF
         RET
 
 ; SOUND freq,duration -- start a PSG tone on channel A, without blocking.

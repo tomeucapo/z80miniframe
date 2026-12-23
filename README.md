@@ -89,8 +89,9 @@ is exposed through the firmware service dispatcher at `RST $20` with
 `B = JOYREAD` (32): on return `B` is the direction code and `A` is the fire
 state. In BASIC, `OUT` is not available, so use a short assembly routine or
 `CALL` a loaded binary that reads the port directly. In the hardware
-test menu (monitor `T`), option `J` prints the raw byte, direction and
-fire state on each key press.
+test menu (monitor `T`), option `J` polls the joystick continuously and
+prints the raw byte, direction and fire state whenever they change
+(ESC/Q returns to the menu).
 
 At startup, the monitor offers these commands:
 
@@ -129,7 +130,7 @@ entered through the `MON_TEST` entry point:
   and FAT32 mount attempt
 - `M` cassette motor on with the PA4 comparator level shown live (ESC stops)
 - `R` RAM pattern test (`00 FF 55 AA`) over the reserved sector buffer at `$FE00`
-- `J` joystick test: raw port byte, direction and fire state on each key press (ESC/Q returns to the menu)
+- `J` joystick test: continuously polls the port and shows the raw byte, direction and fire state whenever they change (ESC/Q returns to the menu)
 - `A` automatic run of the non-interactive tests (`R`, `V`, `P`, `U` info, `C`, `S`)
 
 ## Repository layout

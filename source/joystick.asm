@@ -13,7 +13,7 @@
         include "globals.inc"
         include "joystick.inc"
 
-        extern CON_PRINT, CON_NL, CON_GETCHAR, CON_PUTC, TO_UPPER, PRHEXBYTE
+        extern CON_PRINT, CON_NL, CON_GETCHAR, CON_CKINCHAR, CON_PUTC, TO_UPPER, PRHEXBYTE, PAUSE
 
 ;; JOY_READ - Read the raw joystick byte.
 ;;   Out: A = $E0 port byte (bit 0 = up, 1 = down, 2 = left, 3 = right,
@@ -107,25 +107,25 @@ JT_RELEASED:
 
 ;; JOY_MONITOR - Interactive test called from the hardware test menu
 ;;               (monitor 'T') 'J' option in hwtest.asm.
-;; Move the stick and press any key to sample it; ESC or Q exits.
+;; Polls the joystick continuously and redraws whenever the raw byte
+;; changes; ESC or Q exits back to the hardware test menu.
 
 JOY_MONITOR::
         CALL    CON_NL
         LD      HL,JM_TITLE
         CALL    CON_PRINT
-JM_LOOP:
         LD      HL,JM_HINT
         CALL    CON_PRINT
-        CALL    CON_GETCHAR
-        CALL    TO_UPPER
-        CP      ESCAPE
-        RET     Z
-        CP      'Q'
-        RET     Z
-
-        PUSH    AF
-        CALL    CON_PUTC
+        LD      A,$FF
+        LD      (JM_LAST),A             ; Force a first draw
+JM_LOOP:
         CALL    JOY_READ
+        LD      C,A
+        LD      A,(JM_LAST)
+        CP      C
+        JR      Z,JM_NOCHANGE
+        LD      A,C
+        LD      (JM_LAST),A
         CALL    PRHEXBYTE               ; Raw port byte
 
         LD      HL,JM_DIRMSG
@@ -154,13 +154,26 @@ JM_PRDIR:
 JM_PRFIRE:
         CALL    CON_PRINT
         CALL    CON_NL
-        POP     AF
-        JP      JM_LOOP
+JM_NOCHANGE:
+        LD      BC,200                  ; ~20 ms between polls
+        CALL    PAUSE
+        CALL    CON_CKINCHAR
+        OR      A
+        JR      Z,JM_LOOP
+        CALL    CON_GETCHAR
+        CALL    TO_UPPER
+        CP      ESCAPE
+        RET     Z
+        CP      'Q'
+        RET     Z
+        JR      JM_LOOP                 ; Other keys are ignored
 
 JM_TITLE:
         .BYTE   CR,LF,"Joystick test (port $E0)",CR,LF,0
 JM_HINT:
-        .BYTE   "Press a key to sample (ESC/Q to exit): ",0
+        .BYTE   "Move stick/fire (ESC/Q exits)",CR,LF,0
+JM_LAST:
+        .BYTE   $FF                     ; Last raw byte shown
 JM_DIRMSG:
         .BYTE   "  dir=",0
 JM_FIREMSG:
