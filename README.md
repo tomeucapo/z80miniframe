@@ -68,10 +68,14 @@ implement a filesystem.
 The FAT32 support validates a FAT32 superfloppy or a primary MBR partition
 (`0x0B`/`0x0C`/`0x1B`/`0x1C`) and lists its root directory in BASIC with `FILES`. The BASIC
 statement invokes the directory routine through the firmware `RST $20`
-service dispatcher. Names are displayed in 8.3 format; file read/write
-operations are not implemented yet. Monitor command `F` initializes the CF
-and mounts the volume. In BASIC, enter `FILES` to initialize, mount and list
-the root directory.
+service dispatcher. Names are displayed in 8.3 format. BASIC `LOAD "name"`
+loads a tokenised BASIC program from the root directory without executing
+it (run it with `RUN`), `SAVE "name"` writes the current program
+(overwriting any existing file of the same 8.3 name), and
+`BLOAD "name",address` loads an arbitrary binary file into RAM at
+`address` so it can be started with `CALL address`. Monitor command `F`
+initializes the CF and mounts the volume, `L` lists the root directory,
+and `W` writes a RAM range to a CF file (for binaries loaded with `R`).
 
 The Atari-style joystick is read from I/O port `$E0` (the 74LS244 is selected
 for `$E0-$FF`, so `$E1-$FF` are aliases). Inputs are active low: bit 0 is up,

@@ -275,7 +275,8 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'T'+80H,"ICKS"
         .BYTE   'S'+80H,"OUND"  ; Appended after TICKS: keeps all earlier token values
         .BYTE   'L'+80H,"OAD"   ; FAT32 LOAD (appended after SOUND, same reason)
-        .BYTE   'S'+80H,"AVE"   ; FAT32 SAVE (highest token value)
+        .BYTE   'S'+80H,"AVE"   ; FAT32 SAVE (appended after LOAD)
+        .BYTE   'B'+80H,"LOAD"  ; FAT32 BLOAD binary (highest token value)
         .BYTE   80H             ; End of list marker
 
 ; KEYWORD ADDRESS TABLE
@@ -370,7 +371,8 @@ ZSOUND  .EQU    0DCH            ; SOUND (appended after TICKS so earlier
                                 ; tokens keep their values and saved
                                 ; programs stay compatible)
 ZLOAD   .EQU    0DDH            ; LOAD (appended after SOUND, same reason;
-ZSAVE   .EQU    0DEH            ; SAVE is the highest token value)
+ZSAVE   .EQU    0DEH            ; SAVE appended after LOAD;
+ZBLOAD  .EQU    0DFH            ; BLOAD is the highest token value)
 
 ; ARITHMETIC PRECEDENCE TABLE
 
@@ -1218,6 +1220,8 @@ ONJMP:  SUB     ZEND            ; Is it a token?
         JP      Z,LDJMP         ; Yes - dispatch it (not in WORDTB)
         CP      ZSAVE-ZEND      ; SAVE token (appended after LOAD) ?
         JP      Z,SVJMP         ; Yes - dispatch it (not in WORDTB)
+        CP      ZBLOAD-ZEND     ; BLOAD token (appended after SAVE) ?
+        JP      Z,BLDJMP        ; Yes - dispatch it (not in WORDTB)
         CP      ZSOUND-ZEND     ; SOUND token (appended after TICKS) ?
         JP      Z,SNDJMP        ; Yes - dispatch it (not in WORDTB)
         CP      ZFILES+1-ZEND   ; END to FILES ?
@@ -1256,6 +1260,10 @@ LDJMP:  LD      BC,DLOAD        ; LOAD statement dispatch (token appended
 
 SVJMP:  LD      BC,DSAVE        ; SAVE statement dispatch (token appended
         PUSH    BC              ; after LOAD, so it has no WORDTB entry)
+        JP      GETCHR
+
+BLDJMP: LD      BC,BINLOAD      ; BLOAD statement dispatch (token appended
+        PUSH    BC              ; after SAVE, so it has no WORDTB entry)
         JP      GETCHR
 
 RESTOR: EX      DE,HL           ; Save code string address
@@ -4825,6 +4833,62 @@ DSAVESET:
         POP     HL
         JP      C,DIOERR
         RET
+
+; BLOAD "name",address -- load a binary file from the FAT32 root
+; directory into RAM at address (e.g. a binary saved from the monitor
+; with W, then started with CALL address).  The destination must be
+; at or above the program area and below the $FE00 sector buffer.
+BINLOAD:
+        DEC     HL
+        CALL    GETCHR
+        JP      Z,SNERR         ; a filename is required
+        CALL    EVAL
+        CALL    CHKFN1
+        DEC     HL
+        CALL    GETCHR          ; A = ',' for CHKSYN
+        CALL    CHKSYN
+        defb    ','
+        PUSH    HL              ; save code pointer across CVT83 below
+        LD      HL,(DKNMPT)
+        LD      A,(DKLNPT)
+        CALL    CVT83           ; convert now: the address expression
+                                ; evaluation may reuse the string pool
+        JR      NC,BINLOADADDR
+        POP     HL
+        JP      FCERR           ; bad 8.3 name
+BINLOADADDR:
+        POP     HL
+        CALL    GETNUM          ; destination address expression
+        CALL    DEINT           ; DE = address
+        DEC     HL
+        CALL    GETCHR
+        JP      NZ,SNERR        ; reject trailing text
+        PUSH    HL              ; save code pointer across the service call
+        LD      HL,(BASTXT)
+        CALL    CPDEHL          ; HL = program base, DE = address
+        JR      C,BINLDOK       ; address > base
+        JR      Z,BINLDOK       ; address == base
+        JR      BINLDERR        ; address below the program area
+BINLDOK:
+        LD      A,D
+        CP      $FE
+        JR      NC,BINLDERR     ; destination in the sector buffer
+        LD      (FPTR),DE
+        LD      HL,$FE00
+        OR      A
+        SBC     HL,DE
+        LD      (FLEN),HL       ; capacity up to the sector buffer
+        LD      B,F32LOADSVC
+        RST     $20
+        POP     HL
+        JP      C,BINLOADERR    ; do not CLRPTR: a failed BLOAD (e.g.
+        RET                     ; not found) must keep the BASIC program
+BINLOADERR:
+        LD      E,IO
+        JP      ERROR
+BINLDERR:
+        POP     HL
+        JP      FCERR
 
 DIOERR: LD      E,IO
         JP      ERROR
