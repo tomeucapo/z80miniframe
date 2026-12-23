@@ -15,6 +15,7 @@ CF_COMMAND      .EQU    $A7             ; Write
 CF_CMD_READ     .EQU    $20
 CF_CMD_WRITE    .EQU    $30
 CF_CMD_SET_FEAT .EQU    $EF
+CF_CMD_FLUSH    .EQU    $E7
 CF_FEATURE_8BIT .EQU    $01
 
 CF_STATUS_ERR   .EQU    $01

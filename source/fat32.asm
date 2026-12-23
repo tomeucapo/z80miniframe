@@ -20,7 +20,7 @@
                 include "cf.inc"
                 include "fat32.inc"
 
-                extern CF_READ_SECTOR, CF_WRITE_SECTOR
+                extern CF_READ_SECTOR, CF_WRITE_SECTOR, CF_FLUSH
                 extern CF_INIT, CON_PRINT, CON_PUTC, CON_NL
                 public F32MNT
                 public F32DIR
@@ -1379,6 +1379,7 @@ F32SCLEANUP:
                 LD      DE,FCUR
                 CALL    F32CP4
                 CALL    F32FREECHAIN
+                CALL    CF_FLUSH
                 RET
 
 ;; On entry A holds the error to return; frees the new chain first.
@@ -1652,7 +1653,8 @@ F32SCOMMIT:
                 JP      C,F32SFAIL
                 CALL    F32DIRENTRY
                 JP      C,F32SFAIL
-                XOR     A
+                CALL    CF_FLUSH    ; best effort: ignore result (cards
+                XOR     A           ; without a write cache may abort it)
                 RET
 F32SFAILAC:
                 SCF

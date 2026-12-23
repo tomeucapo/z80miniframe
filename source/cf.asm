@@ -17,7 +17,7 @@
                 include "globals.inc"
                 include "cf.inc"
 
-                public CF_INIT, CF_READ_SECTOR, CF_WRITE_SECTOR
+                public CF_INIT, CF_READ_SECTOR, CF_WRITE_SECTOR, CF_FLUSH
 
 CF_INIT::
                 CALL    CF_WAIT_NOT_BUSY
@@ -104,6 +104,21 @@ CF_WRITE_BLOCK_2:
                 DEC     D
                 JR      NZ,CF_WRITE_BLOCK_2
 
+                CALL    CF_WAIT_NOT_BUSY
+                RET     C
+                JP      CF_CHECK_STATUS
+
+; Flush the device write cache to media (ATA FLUSH CACHE $E7).  Call
+; after a series of sector writes before removing power/the card, so
+; FAT/directory updates cannot be lost or reordered by the cache.
+CF_FLUSH::
+                CALL    CF_WAIT_NOT_BUSY
+                RET     C
+                CALL    CF_CHECK_STATUS
+                RET     C
+                LD      A,CF_CMD_FLUSH
+                LD      BC,CF_COMMAND
+                OUT     (C),A
                 CALL    CF_WAIT_NOT_BUSY
                 RET     C
                 JP      CF_CHECK_STATUS
