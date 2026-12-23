@@ -119,8 +119,17 @@ CF_FLUSH::
                 LD      A,CF_CMD_FLUSH
                 LD      BC,CF_COMMAND
                 OUT     (C),A
-                CALL    CF_WAIT_NOT_BUSY
-                RET     C
+                LD      HL,20             ; flush can keep BSY asserted
+CF_FLUSHWAIT:                           ; for seconds on some cards:
+                CALL    CF_WAIT_NOT_BUSY  ; retry the bounded poll
+                JR      NC,CF_FLUSHCHK    ; (HL is preserved by the poll)
+                DEC     HL
+                LD      A,H
+                OR      L
+                JR      NZ,CF_FLUSHWAIT
+                SCF
+                RET
+CF_FLUSHCHK:
                 JP      CF_CHECK_STATUS
 
 ; Validate LBA28, wait for the device, select the addressed sector and
