@@ -4838,7 +4838,7 @@ DLOADERR:
 ; upper-cased; extension defaults to BAS when no dot is present).
 ; Carry set if the name is invalid.  TMPBFR1 holds the base/ext
 ; character counts, TMPBFR4 the "dot seen" flag.
-CVT83:  LD      C,A
+CVT83:: LD      C,A
         LD      DE,FNAME
         LD      B,11
         LD      A,' '

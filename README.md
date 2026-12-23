@@ -105,6 +105,7 @@ At startup, the monitor offers these commands:
 | `C` | Initialize the CompactFlash card |
 | `F` | Initialize the CF and mount a FAT32 volume |
 | `L` | Initialize the CF and list the FAT32 root directory |
+| `W` | Write a RAM range to a FAT32 CF file (prompts for address, length and filename) |
 | `?` | Show help |
 
 Monitor command `R` receives Intel HEX over the UART. It validates each
