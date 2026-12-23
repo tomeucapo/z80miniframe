@@ -455,5 +455,28 @@ LOADER:         DI
 SHCL:           LD      (HL),A
                 INC     HL
                 DJNZ    SHCL
+                ; Silence the AY hardware channels (the shadows above
+                ; are only the RDPSG latch; entering from BASIC on
+                ; basic_sound firmware, a SOUND tone may still be
+                ; playing in hardware because the PIT countdown that
+                ; would stop it no longer runs with interrupts off)
+                LD      BC,AYCTRL
+                LD      A,8
+                OUT     (C),A
+                LD      BC,AYDATA
+                XOR     A
+                OUT     (C),A
+                LD      BC,AYCTRL
+                LD      A,9
+                OUT     (C),A
+                LD      BC,AYDATA
+                XOR     A
+                OUT     (C),A
+                LD      BC,AYCTRL
+                LD      A,10
+                OUT     (C),A
+                LD      BC,AYDATA
+                XOR     A
+                OUT     (C),A
                 JP      $98FB           ; game entry (CLEAR 100,&H8500 image)
                 .END
