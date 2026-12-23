@@ -126,7 +126,13 @@ SETTOP: DEC     HL              ; Back one byte
         LD      HL,BFREE        ; " Bytes free" message
         CALL    PRS             ; Output string
 
-WARMST: LD      SP,STACK        ; Temporary stack
+WARMST: LD      HL,(LSTRAM)     ; Rebuild string-space top and program
+        LD      BC,0-100        ; start: the firmware boot stack at
+        ADD     HL,BC           ; TEMPSTACK pushes down over STRSPC /
+        LD      (STRSPC),HL     ; BASTXT, corrupting them for a warm
+        LD      HL,PROGST+1     ; resume (SP then ended below ARREND
+        LD      (BASTXT),HL     ; and EVAL raised ?OM)
+        LD      SP,STACK        ; Temporary stack
 BRKRET: CALL    CLREG           ; Clear registers and stack
         JP      PRNTOK          ; Go to get command line
 
