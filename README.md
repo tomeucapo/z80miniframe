@@ -75,7 +75,8 @@ loads a tokenised BASIC program from the root directory without executing
 it (run it with `RUN`), `SAVE "name"` writes the current program
 (overwriting any existing file of the same 8.3 name), and
 `BLOAD "name",address` loads an arbitrary binary file into RAM at
-`address` so it can be started with `CALL address`. Monitor command `F`
+`address` so it can be started with `CALL address`, and `KILL "name"`
+deletes a root-directory file (freeing its cluster chain). Monitor command `F`
 initializes the CF and mounts the volume, `L` lists the root directory,
 and `W` writes a RAM range to a CF file (for binaries loaded with `R`).
 

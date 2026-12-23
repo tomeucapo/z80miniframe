@@ -16,3 +16,4 @@ JOYREAD          .EQU        32                ; Out: B = direction code (0-8), 
 PSGSND           .EQU        33                ; In: DE = AY period (1-4095), HL = duration in PIT ticks (0 = sound off)
 F32LOADSVC       .EQU        34                ; FAT32 load file (globals FNAME/FPTR/FLEN); carry + A=error on failure
 F32SAVESVC       .EQU        35                ; FAT32 save file (globals FNAME/FPTR/FLEN); carry + A=error on failure
+F32DELSVC        .EQU        36                ; FAT32 delete file (globals FNAME); FDIRFOUND=2 on success (RST $20 restores AF, so BASIC checks FDIRFOUND)

@@ -24,7 +24,7 @@
                 extern CF_INIT, CON_PRINT, CON_PUTC, CON_NL, DIV_16_16
                 public F32MNT
                 public F32DIR
-                public F32LOAD, F32SAVE
+                public F32LOAD, F32SAVE, F32DEL
 
 F32MNT::
                 XOR     A
@@ -1665,6 +1665,51 @@ F32SFULLERR:
                 RET
 F32SIOERR:
                 LD      A,FAT32_ERR_IO
+                SCF
+                RET
+
+;; Delete the root file FNAME: mark its entry $E5 and rewrite the
+;; directory sector first (as SAVE does when overwriting), then free
+;; its cluster chain in every FAT.  A power loss in between can leak
+;; clusters, but never leaves a visible entry pointing at freed
+;; clusters.  On exit FDIRFOUND=2 on success, 0 on any error (the
+;; RST $20 trampoline restores AF, so BASIC cannot rely on carry/A).
+F32DEL::
+                CALL    CF_INIT
+                JR      C,F32DELFAIL
+                CALL    F32MNT
+                JR      C,F32DELFAIL
+                CALL    F32FIND
+                JR      C,F32DELFAIL
+                LD      HL,FDIRLBA
+                LD      DE,DLBA
+                CALL    F32CP4
+                CALL    F32DRD
+                JR      C,F32DELFAILIO
+                LD      HL,(FDIRIDX)
+                LD      DE,FAT32_SECTOR_BUFFER
+                ADD     HL,DE
+                LD      (HL),$E5        ; Mark the entry deleted
+                CALL    F32DRW
+                JR      C,F32DELFAILIO
+                CALL    CF_FLUSH        ; Best effort, as at the end of SAVE
+                LD      HL,FCLST
+                LD      DE,FCUR
+                CALL    F32CP4
+                CALL    F32FREECHAIN
+                JR      C,F32DELFAILIO
+                CALL    CF_FLUSH        ; Best effort, as at the end of SAVE
+                LD      A,2
+                LD      (FDIRFOUND),A
+                XOR     A
+                RET
+F32DELFAILIO:
+                LD      A,FAT32_ERR_IO
+F32DELFAIL:
+                PUSH    AF
+                XOR     A
+                LD      (FDIRFOUND),A
+                POP     AF
                 SCF
                 RET
 

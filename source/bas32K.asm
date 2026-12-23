@@ -282,7 +282,8 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'S'+80H,"OUND"  ; Appended after TICKS: keeps all earlier token values
         .BYTE   'L'+80H,"OAD"   ; FAT32 LOAD (appended after SOUND, same reason)
         .BYTE   'S'+80H,"AVE"   ; FAT32 SAVE (appended after LOAD)
-        .BYTE   'B'+80H,"LOAD"  ; FAT32 BLOAD binary (highest token value)
+        .BYTE   'B'+80H,"LOAD"  ; FAT32 BLOAD binary
+        .BYTE   'K'+80H,"ILL"   ; KILL "name" (appended after BLOAD, same reason)
         .BYTE   80H             ; End of list marker
 
 ; KEYWORD ADDRESS TABLE
@@ -378,7 +379,9 @@ ZSOUND  .EQU    0DCH            ; SOUND (appended after TICKS so earlier
                                 ; programs stay compatible)
 ZLOAD   .EQU    0DDH            ; LOAD (appended after SOUND, same reason;
 ZSAVE   .EQU    0DEH            ; SAVE appended after LOAD;
-ZBLOAD  .EQU    0DFH            ; BLOAD is the highest token value)
+ZBLOAD  .EQU    0DFH            ; BLOAD (appended after SAVE, same reason)
+ZKILL   .EQU    0E0H            ; KILL (appended after BLOAD, same reason;
+                                ; BLOAD stays the highest token of saved programs)
 
 ; ARITHMETIC PRECEDENCE TABLE
 
@@ -1142,7 +1145,7 @@ LSTLP3: LD      A,(HL)          ; Get next byte in line
 LSTLP3_NOTQ: DEC HL             ; Restore the byte
         LD      A,(HL)
         INC     HL
-        CP      ZBLOAD+1        ; Above the last token (BLOAD) a byte can
+        CP      ZKILL+1         ; Above the last token (KILL) a byte can
         JR      NC,LSTLP2       ; only be a literal graphic - output it
         SUB     ZEND-1          ; Find and output word
         LD      C,A             ; Token offset+1 to C
@@ -1290,6 +1293,8 @@ ONJMP:  SUB     ZEND            ; Is it a token?
         JP      Z,SVJMP         ; Yes - dispatch it (not in WORDTB)
         CP      ZBLOAD-ZEND     ; BLOAD token (appended after SAVE) ?
         JP      Z,BLDJMP        ; Yes - dispatch it (not in WORDTB)
+        CP      ZKILL-ZEND      ; KILL token (appended after BLOAD) ?
+        JP      Z,KILLJMP       ; Yes - dispatch it (not in WORDTB)
         CP      ZSOUND-ZEND     ; SOUND token (appended after TICKS) ?
         JP      Z,SNDJMP        ; Yes - dispatch it (not in WORDTB)
         CP      ZFILES+1-ZEND   ; END to FILES ?
@@ -1332,6 +1337,10 @@ SVJMP:  LD      BC,DSAVE        ; SAVE statement dispatch (token appended
 
 BLDJMP: LD      BC,BINLOAD      ; BLOAD statement dispatch (token appended
         PUSH    BC              ; after SAVE, so it has no WORDTB entry)
+        JP      GETCHR
+
+KILLJMP: LD     BC,DKILL       ; KILL statement dispatch (token appended
+        PUSH    BC              ; after BLOAD, so it has no WORDTB entry)
         JP      GETCHR
 
 RESTOR: EX      DE,HL           ; Save code string address
@@ -4905,6 +4914,36 @@ DSAVESET:
         POP     HL
         JP      C,DIOERR
         RET
+
+; KILL "name" -- delete a file from the FAT32 root directory (mark its
+; entry deleted and free its cluster chain), like MSX KILL. A name
+; without an extension defaults to .BAS (CVT83, as in LOAD/SAVE).
+; Not found or I/O error -> ?IO. Success comes back as FDIRFOUND=2
+; because the RST $20 trampoline restores AF, so carry/A from the
+; service routine do not reach this handler.
+DKILL:  DEC     HL
+        CALL    GETCHR
+        JP      Z,SNERR         ; a filename is required
+        CALL    EVAL
+        CALL    CHKFN1
+        DEC     HL
+        CALL    GETCHR
+        JP      NZ,SNERR        ; reject trailing text
+        PUSH    HL              ; save code pointer across the service call
+        LD      HL,(DKNMPT)
+        LD      A,(DKLNPT)
+        CALL    CVT83
+        JR      NC,DKILLSET
+        POP     HL
+        JP      FCERR           ; bad 8.3 name
+DKILLSET:
+        LD      B,F32DELSVC
+        RST     $20
+        POP     HL
+        LD      A,(FDIRFOUND)
+        CP      2
+        RET     Z               ; Deleted
+        JP      DIOERR          ; ?IO: not found / read / write error
 
 ; BLOAD "name",address -- load a binary file from the FAT32 root
 ; directory into RAM at address (e.g. a binary saved from the monitor
