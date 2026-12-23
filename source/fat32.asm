@@ -1758,10 +1758,10 @@ F32DSZ_BYTE:
                 PUSH    HL              ; DIV_16_16 destroys HL
                 LD      DE,10
                 CALL    DIV_16_16       ; AC = quotient (<256), HL = remainder
+                LD      A,L             ; Remainder digit: save it BEFORE
+                LD      (DSZREM),A      ; POP HL restores the byte pointer
                 POP     HL
                 LD      (HL),C          ; Quotient byte back in place
-                LD      A,L
-                LD      (DSZREM),A
                 DEC     HL
                 LD      A,(DSZIDX)
                 DEC     A
