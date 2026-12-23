@@ -4733,8 +4733,8 @@ CLOAD_START:
         call    CASRDFILE
         jp      C,CLOAD_IOERR
         ld      (PROGND),DE
-        call    RUNFST
-        ret
+        jp      RUNFST          ; tail jump like RUN (see DLOAD): CALL+RET
+                                ; would pop CLREG's 0 sentinel and reset
 
 CLOAD_IOERR:
         call    CLRPTR          ; Do not leave a partially loaded program
@@ -4748,8 +4748,9 @@ FILES:
         RET
 
 ; LOAD "name" -- load a BASIC program (raw tokenised image, as stored
-; by SAVE below) from the FAT32 root directory.  A name without an
-; extension defaults to .BAS.  This is a disk LOAD, unlike CLOAD (tape).
+; by SAVE below) from the FAT32 root directory, WITHOUT executing it
+; (like MSX LOAD without ,R; run it afterwards with RUN).  A name
+; without an extension defaults to .BAS.  Disk LOAD, unlike CLOAD.
 DLOAD:  DEC     HL
         CALL    GETCHR
         JP      Z,SNERR         ; a filename is required
@@ -4782,15 +4783,16 @@ DLOAD:  DEC     HL
         LD      (HL),0
         INC     HL
         LD      (PROGND),HL
-        CALL    RUNFST
-        RET
+        JP      SETPTR
 DLOADSET:
         LD      HL,(BASTXT)
         LD      DE,(FLEN)
         ADD     HL,DE
         LD      (PROGND),HL
-        CALL    RUNFST
-        RET
+        JP      SETPTR          ; relink line pointers and return to the
+                                ; prompt (GETCMD) WITHOUT executing, like
+                                ; MSX LOAD without ,R; JP not CALL because
+                                ; SETPTR/RUNFST resets the stack (CLREG)
 
 ; SAVE "name" -- save the BASIC program in memory (raw tokenised
 ; image) as a file in the FAT32 root directory, overwriting any
