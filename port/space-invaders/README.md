@@ -103,7 +103,7 @@ Desensamblado recursivo desde `$8010` más los handlers del hook `$FD9A`
   de comando (`$ABF4/$ABFC/$AC01/$AC43/$AC5D/$AC38`) quedaron sin
   parchear y llamaban al firmware en `$0093/$0096`. Localizados con una
   trampa de diagnóstico sobre el fetch de patrones (`$AB55`, instantánea
-  en `$F000`) y con un escaneo completo de operandos BIOS del binario:
+  en `$F080`) y con un escaneo completo de operandos BIOS del binario:
   ya no existe ninguna llamada a la BIOS MSX sin parchear.
 
 ## Controles

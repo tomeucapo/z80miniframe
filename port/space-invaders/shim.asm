@@ -46,19 +46,13 @@ WRTVDP:         PUSH    BC
                 LD      A,D
                 AND     $BF             ; R1 bit6: frame interrupt off (PIT polls)
                 LD      D,A
-WVDW:           LD      A,I             ; IFF1 lands in P/V (JP PO below);
-                ; data+register pair must be atomic:
-                PUSH    AF              ; a status read in PIT_ISR between
-                DI                    ; the two OUTs resets the toggle
-                LD      BC,VDPREG
-                LD      A,D
-                OUT     (C),A
-                LD      A,E
-                OR      $80
-                OUT     (C),A
-                POP     AF
-                JP      PO,WVD_DONE
-                EI
+WVDW:           DI                    ; data+register pair must be atomic:
+                LD      BC,VDPREG     ; a status read in the handler between
+                LD      A,D           ; the two OUTs resets the toggle. DI is
+                OUT     (C),A         ; left in place (no EI restore): the
+                LD      A,E           ; main thread re-enables interrupts at
+                OR      $80           ; its own EI sites, and a shim must
+                OUT     (C),A         ; never enable them inside the handler.
 WVD_DONE:       POP     DE
                 POP     BC
                 RET
@@ -73,10 +67,8 @@ RDVDP:          IN      A,(VDPREG)
 ; Internal: set VDP address pointer from HL. Preserves BC/HL.
 ;----------------------------------------------------------------------
 SETWRT_I:       PUSH    BC
-                LD      A,I             ; address pair must be atomic (see
-                PUSH    AF              ; WRTVDP)
-                DI
-                LD      BC,VDPREG
+                DI                    ; address pair must be atomic (see
+                LD      BC,VDPREG     ; WRTVDP)
                 LD      A,L
                 OUT     (C),A
                 LD      A,H
@@ -87,17 +79,12 @@ SETWRT_I:       PUSH    BC
                 NOP
                 NOP
                 NOP
-                POP     AF
-                JP      PO,SWRT_DONE
-                EI
-SWRT_DONE:      POP     BC
+                POP     BC
                 RET
 
 SETRD_I:        PUSH    BC
-                LD      A,I             ; address pair must be atomic (see
-                PUSH    AF              ; WRTVDP)
-                DI
-                LD      BC,VDPREG
+                DI                    ; address pair must be atomic (see
+                LD      BC,VDPREG     ; WRTVDP)
                 LD      A,L
                 OUT     (C),A
                 LD      A,H
@@ -107,10 +94,7 @@ SETRD_I:        PUSH    BC
                 NOP
                 NOP
                 NOP
-                POP     AF
-                JP      PO,SRD_DONE
-                EI
-SRD_DONE:       POP     BC
+                POP     BC
                 RET
 
 ;----------------------------------------------------------------------
@@ -527,18 +511,13 @@ PIT_CALLHL:     JP      (HL)
 ; the same channel structs in AA50; an interrupt landing between the
 ; template copy and the pointer stores lets AA50 follow a half-built
 ; pattern pointer and jump through the command table to $0000 (cold
-; BASIC).  Run it with interrupts masked, preserving the caller's IFF
+; BASIC).  Run it with interrupts masked, leaving interrupts masked (main thread re-enables at its own EI sites)
 ; (handler calls must stay masked so AA50 is never re-entered).
 ;----------------------------------------------------------------------
 WRAP_A9E2:      PUSH    AF
-                LD      A,I
-                PUSH    AF
-                DI
-                CALL    $A9E2
-                POP     AF
-                JP      PO,WA9_DONE
-                EI
-WA9_DONE:       POP     AF
+                DI                    ; never EI here (see WRTVDP): the
+                CALL    $A9E2         ; main thread re-enables at its own
+                POP     AF            ; EI sites; handler calls stay masked
                 RET
 
 ;----------------------------------------------------------------------
@@ -546,13 +525,13 @@ WA9_DONE:       POP     AF
 ; (CALL $AC63) is rerouted here: after the real fetch it snapshots
 ; A/E/D (pattern triple), the channel pattern base (IX+0/1), the
 ; offset after this fetch (IX+3/4) and channel state (IX+2,7,12,13,14)
-; at $F000 (layout: flag, A, E, D, off_lo, off_hi, base_lo, base_hi,
+; at $F080 (layout: flag, A, E, D, off_lo, off_hi, base_lo, base_hi,
 ; IX+2, IX+7, IX+12, IX+13, IX+14).  A command byte in $F0/$F1 would
 ; make the $AC9B table jump to $0101/$0000, and $80-$EF jumps into
-; pattern data; those freeze the snapshot (flag at $F000 = 1) so it
+; pattern data; those freeze the snapshot (flag at $F080 = 1) so it
 ; survives the jump to $0000 and can be dumped with MF000.
 ;----------------------------------------------------------------------
-DIAGFLAG        .EQU    $F000
+DIAGFLAG        .EQU    $F080
 DIAGSHIM:       CALL    $AC63
                 PUSH    HL
                 PUSH    DE
@@ -614,10 +593,13 @@ DUMMY_ISR:      EI
 ;----------------------------------------------------------------------
 ; Loader (run with monitor G<SI_LOADER>): copy the staged game image
 ; from $8200 down to $8000, initialise the PSG shim state, silence the
-; UART interrupt source, install the IM2 vector table at $E970, then
+; UART interrupt source, install the IM2 vector table at $E900, then
 ; jump to the game entry $8010 with interrupts still disabled (the game
 ; enables them itself after installing its $FD9A hook).
+; Fixed at $F000 so the G address never changes between builds
+; (run GF000); the diagnostic buffer sits at $F080, after this code.
 ;----------------------------------------------------------------------
+                .ORG    $F000
 SI_LOADER:      DI
                 LD      SP,$F200
                 LD      HL,$8200

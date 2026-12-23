@@ -35,7 +35,7 @@ STAGE = 0x8200           # monitor-safe staging address
 IMAGE_SIZE = 0x4000
 FONT_ADDR = 0xAE00       # inside the image's trailing $FF padding
 SHIM_ORG = 0xEA00
-SHIM_END = 0xF000
+SHIM_END = 0xF080
 
 BIOS = {
     "WRTVDP": 0x0047, "RDVRM": 0x004A, "WRTVRM": 0x004D,
@@ -43,7 +43,7 @@ BIOS = {
     "CHGCLR": 0x0062, "WRTPSG": 0x0093, "RDPSG": 0x0096,
     "GTSTCK": 0x00D5, "GTTRIG": 0x00D8, "RDVDP": 0x013E,
     # Sound-start routine inside the game image, rerouted through the
-    # IFF-preserving DI wrapper in shim.asm (see WRAP_A9E2 there).
+    # DI wrapper (no EI restore) in shim.asm (see WRAP_A9E2 there).
     "WRAP_A9E2": 0xA9E2,
     # Pattern-interpreter fetch at $AB55 -> diagnostic trap in shim.asm.
     "DIAGSHIM": 0xAC63,
@@ -276,9 +276,9 @@ def main():
 
     image = {STAGE + i: byte for i, byte in enumerate(game)}
     image.update(shim)
-    # Zeroed diagnostic snapshot buffer used by DIAGSHIM ($F000-$F00D).
+    # Zeroed diagnostic snapshot buffer used by DIAGSHIM ($F080-$F08D).
     for i in range(14):
-        image[0xF000 + i] = 0
+        image[0xF080 + i] = 0
     OUT.write_text(emit_hex(image))
     print(f"patched {patched} BIOS sites, {len(CGTABL_SITES)} CGTABL sites, "
           f"{len(RST_PATCHES)} RST $20 sites")
