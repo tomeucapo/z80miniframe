@@ -8,8 +8,9 @@ POS_CODE:
     .DB 11111101b
     .DB 11111110b 
     
-; ASCII console map for the C64 matrix. Function keys without a
-; single-byte ASCII equivalent are ignored (mapped to zero). The two
+; ASCII console map for the C64 matrix. The four function keys in the
+; first row (PA0/PB3-PB6) map to FN_F7/FN_F1/FN_F3/FN_F5 unshifted and
+; to FN_F8/FN_F2/FN_F4/FN_F6 with SHIFT (see globals.inc). The two
 ; CRSR keys (PA0/PB2 and PA0/PB7, the rest of the first row below) map
 ; to CUR_RT/CUR_DN unshifted and to CUR_LF/CUR_UP with SHIFT, as on the
 ; C64; VDP_PUTCHAR moves the text cursor on those codes (see globals.inc
@@ -19,7 +20,7 @@ POS_CODE:
 ; CTRL and C= are not characters: they are detected as modifiers in
 ; keyboard.asm and, combined with keys 1-8, select the text colour.
 KEYS_UPCASE:
-    .DB  BKSP, CR, CUR_LF, 0,   0,   0,   0, CUR_UP
+    .DB  BKSP, CR, CUR_LF, FN_F8, FN_F2, FN_F4, FN_F6, CUR_UP
     .DB '#', 'W', 'A', '$', 'Z', 'S', 'E', 0
     .DB '%', 'R', 'D', '&', 'C', 'F', 'T', 'X'
     .DB 39, 'Y', 'G', '(', 'B', 'H', 'U', 'V'
@@ -29,7 +30,7 @@ KEYS_UPCASE:
     .DB '!',   0,   0, '"', ' ',   0, 'Q',  CTRLC
 
 KEYS_LOWCASE:
-    .DB  BKSP, CR, CUR_RT, 0,   0,   0,   0, CUR_DN
+    .DB  BKSP, CR, CUR_RT, FN_F7, FN_F1, FN_F3, FN_F5, CUR_DN
     .DB '3', 'w', 'a', '4', 'z', 's', 'e', 0
     .DB '5', 'r', 'd', '6', 'c', 'f', 't', 'x'
     .DB '7', 'y', 'g', '8', 'b', 'h', 'u', 'v'
@@ -45,7 +46,7 @@ KEYS_LOWCASE:
 ; bars that have no exact width here use the nearest available width
 ; (192/195, 198/201, 220-223), see keyboard.asm KB_SCANKEYS.
 KEYS_CBMGRAPHICS:
-    .DB  BKSP, CR, CUR_RT, 0,   0,   0,   0, CUR_DN
+    .DB  BKSP, CR, CUR_RT, FN_F7, FN_F1, FN_F3, FN_F5, CUR_DN
     .DB '3',  19,  24,  '4', 26,  25,  18, 0
     .DB '5',  17, 212,  '6', 213, 214, 195, 27
     .DB '7', 195, 198,  '8', 193, 198, 223, 211

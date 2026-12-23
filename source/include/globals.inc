@@ -24,6 +24,18 @@ CUR_UP  .EQU    01H             ; Cursor up (SHIFT+CRSR up/down)
 CUR_DN  .EQU    02H             ; Cursor down
 CUR_LF  .EQU    04H             ; Cursor left (SHIFT+CRSR left/right)
 CUR_RT  .EQU    05H             ; Cursor right
+; Function keys of the C64 keyboard (PA0/PB4,PB5,PB6,PB3: unshifted
+; F1,F3,F5,F7; with SHIFT: F2,F4,F6,F8). Codes $80-$87: GETLIN expands
+; them to quick macros while typing a line, GETKEY returns them as
+; 128-135 so programs can poll them.
+FN_F1   .EQU    80H
+FN_F2   .EQU    81H
+FN_F3   .EQU    82H
+FN_F4   .EQU    83H
+FN_F5   .EQU    84H
+FN_F6   .EQU    85H
+FN_F7   .EQU    86H
+FN_F8   .EQU    87H
 CTRLO   .EQU    0FH             ; Control "O"
 CTRLQ	.EQU	11H		        ; Control "Q"
 CTRLR   .EQU    12H             ; Control "R"
@@ -199,8 +211,9 @@ CRRBITS         .EQU     CRRWIN+1     ; Bits seen while searching sync
 CRRVAL          .EQU     CRRBITS+1    ; Temporary received bit/period
 CASPAD          .EQU     CRRVAL+1     ; (1) Unused padding (was CASMOT; see CASMOT at ENABLECTC above)
 SND_LEFT        .EQU     CASPAD+1     ; (2) PIT ticks left for a timed PSG tone (BASIC SOUND); 0 = no tone running
+FKEYPTR         .EQU     SND_LEFT+2     ; (2) Pointer to the F-key macro string being fed into GETLIN, 0 = none
 
-BASIC_WRKSPC    .EQU     SND_LEFT+2
+BASIC_WRKSPC    .EQU     FKEYPTR+2
 
 TEMPSTACK       .EQU     BASIC_WRKSPC+$61                  ;  Top of BASIC line input buffer so is "free ram" when BASIC resets 
 

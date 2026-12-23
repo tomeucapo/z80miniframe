@@ -926,7 +926,25 @@ TTYLIN: LD      HL,BUFFER       ; Get a line by character
         LD      B,1             ; Set buffer as empty
         XOR     A
         LD      (NULFLG),A      ; Clear null flag
-MORINP: CALL    CLOTST          ; Get character and test ^O
+        LD      (FKEYPTR),A     ; No F-key macro in progress on a new line
+        LD      (FKEYPTR+1),A
+MORINP: LD      DE,(FKEYPTR)    ; F-key macro being fed? (HL = buffer ptr)
+        LD      A,D
+        OR      E
+        JR      Z,MORINP_KEY    ; No: read a real key below
+        LD      A,(DE)
+        INC     DE
+        LD      (FKEYPTR),DE
+        OR      A
+        JR      NZ,MORINP_MACRO ; Feed this char as if typed
+        LD      DE,0            ; Terminator: clear the macro pointer
+        LD      (FKEYPTR),DE
+        JR      MORINP_KEY
+MORINP_MACRO:
+        LD      C,A             ; Skip CLOTST/NULFLG, process char direct
+        JP      PROCES
+MORINP_KEY:
+        CALL    CLOTST          ; Get character and test ^O
         LD      C,A             ; Save character in C
         CP      DEL             ; Delete character?
         JP      Z,DODEL         ; Yes - Process it
@@ -964,6 +982,24 @@ PROCES: LD      A,C             ; Get character
         JP      Z,CURINP
         CP      CUR_RT
         JP      Z,CURINP
+        CP      FN_F1           ; F1..F8? Start feeding its quick macro
+        JP      C,PUTBUF        ; (see MORINP); the F-key itself is
+        CP      FN_F8+1         ; not stored in the buffer
+        JP      NC,PUTBUF
+        PUSH    HL              ; HL = buffer pointer
+        SUB     FN_F1           ; Index 0..7
+        ADD     A,A
+        LD      E,A
+        LD      D,0
+        LD      HL,FK_TBL
+        ADD     HL,DE
+        LD      A,(HL)
+        LD      (FKEYPTR),A
+        INC     HL
+        LD      A,(HL)
+        LD      (FKEYPTR+1),A
+        POP     HL
+        JP      MORINP
         JP      PUTBUF          ; Put in buffer. Byte 18 here is the C=
                                 ; graphic for E, so the old ^R line
                                 ; reprint is no longer recognised.
@@ -985,6 +1021,20 @@ OUTIT:  CALL    OUTC            ; Output the character entered
 OUTNBS: CALL    OUTC            ; Output bell and back over it
         LD      A,BKSP          ; Set back space
         JP      OUTIT           ; Output it and get more
+
+; Quick functions for F1..F8 while typing a line (see PROCES/MORINP):
+; each string is fed through the input loop as if typed, CR included
+; where it should execute at once. F3/F4 stop after the opening quote
+; so the file name can be typed next. F8 (NEW) discards the program.
+FK_TBL: .WORD   FK1,FK2,FK3,FK4,FK5,FK6,FK7,FK8
+FK1:    .BYTE   "RUN", CR, 0
+FK2:    .BYTE   "LIST", CR, 0
+FK3:    .BYTE   "LOAD ", '"', 0
+FK4:    .BYTE   "SAVE ", '"', 0
+FK5:    .BYTE   "FILES", CR, 0
+FK6:    .BYTE   "CONT", CR, 0
+FK7:    .BYTE   "CLS", CR, 0
+FK8:    .BYTE   "NEW", CR, 0
 
 CPDEHL: LD      A,H             ; Get H
         SUB     D               ; Compare with D
@@ -1026,6 +1076,11 @@ DINPOS: POP     AF              ; Restore character
         RET
 
 CLOTST: CALL    GETINP          ; Get input character
+        CP      FN_F1           ; F1..F8 ($80-$87) keep bit 7 so that
+        JR      C,CLOTST_STRIP  ; GETLIN can recognise them (see PROCES)
+        CP      FN_F8+1
+        RET     C
+CLOTST_STRIP:
         AND     01111111B       ; Strip bit 7
         CP      CTRLO           ; Is it control "O"?
         RET     NZ              ; No don't flip flag
