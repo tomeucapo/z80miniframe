@@ -13,7 +13,7 @@ include "svcroutine.inc"
 				extern CON_PUTC, PRHEXBYTE
 				extern CASWRLEADER
 				extern CF_INIT
-				extern F32MNT
+				extern F32MNT, F32SAVE, CVT83
 				extern UART_GETCHAR
 				extern MON_TEST
 
@@ -45,6 +45,8 @@ MON_LOOP:		EI
 				JP		  Z, FAT32_MOUNT_COMMAND
 				CP		  'L'
 				JP		  Z, FAT32_LIST_COMMAND
+				CP		  'W'
+				JP		  Z, CF_WRITE_COMMAND
 				CP		  '?'
 				JP		  Z, MON_HELP
 				CP		  CR
@@ -119,6 +121,143 @@ FAT32_LIST_COMMAND:
 				CALL	CON_NL
 				LD		B,F32DIRSVC
 				RST		$20
+				RET
+
+; Write a RAM range to a FAT32 root file (e.g. a binary loaded with R).
+; Prompts for start address, length (hex) and an 8.3 filename.  The
+; range must not wrap past $FFFF nor overlap the FAT32 sector buffer
+; at $FE00-$FFFF.  ESC aborts at any prompt.
+CF_WRITE_COMMAND:
+				CALL	CON_NL
+				LD		HL, CFW_ADDR_MSG
+				CALL	CON_PRINT
+				CALL	GETHEXWORD
+				RET		C			; ESC: abort
+				PUSH	HL			; start address
+				LD		HL, CFW_LEN_MSG
+				CALL	CON_PRINT
+				CALL	GETHEXWORD
+				JP		C, CFW_ABORT1
+				LD		(FLEN),HL		; length
+				POP		DE			; DE = start address
+				PUSH	DE
+				LD		A,(FLEN+1)
+				OR		A
+				JR		NZ, CFW_CHKRANGE
+				LD		A,(FLEN)
+				OR		A
+				JR		Z, CFW_NAME	; zero length: no range to check
+CFW_CHKRANGE:
+				ADD		HL,DE			; HL = start + length
+				JP		C, CFW_RANGEERR
+				DEC		HL			; HL = last byte address
+				LD		A,H
+				CP		$FE
+				JP		NC, CFW_RANGEERR
+CFW_NAME:
+				LD		HL, CFW_NAME_MSG
+				CALL	CON_PRINT
+				; Typed-name state lives in memory (FNEED = buffer
+				; pointer, FSECT = character count; both are FAT32
+				; file workspace, unused until F32SAVE is called)
+				; because CON_GETCHAR/CON_PUTC may clobber registers.
+				; The name buffer at HEXBUF is the future FAT32
+				; sector buffer, reused only after CVT83 has copied
+				; the converted name into FNAME.
+				LD		HL,HEXBUF
+				LD		(FNEED),HL
+				XOR		A
+				LD		(FSECT),A
+CFW_NAMELOOP:
+				CALL	CON_GETCHAR
+				CP		ESCAPE
+				JP		Z, CFW_ABORTNAME
+				CP		CTRLC
+				JP		Z, CFW_ABORTNAME
+				CP		CR
+				JR		Z, CFW_NAMECR
+				CP		LF
+				JR		Z, CFW_NAMECR
+				CP		BKSP
+				JR		Z, CFW_NAMEBS
+				CP		$7F
+				JR		Z, CFW_NAMEBS
+				PUSH	AF			; save char across count check
+				LD		A,(FSECT)
+				CP		12
+				JR		NC, CFW_NAMEFULL
+				POP		AF
+				PUSH	AF
+				CALL	CON_PUTC		; echo char
+				POP		AF
+				LD		HL,(FNEED)
+				LD		(HL),A
+				INC		HL
+				LD		(FNEED),HL
+				LD		A,(FSECT)
+				INC		A
+				LD		(FSECT),A
+				JR		CFW_NAMELOOP
+CFW_NAMEFULL:
+				POP		AF			; discard char, name full
+				JR		CFW_NAMELOOP
+CFW_NAMEBS:
+				LD		A,(FSECT)
+				OR		A
+				JR		Z, CFW_NAMELOOP
+				LD		HL,(FNEED)
+				DEC		HL
+				LD		(FNEED),HL
+				DEC		A
+				LD		(FSECT),A
+				LD		A,BKSP
+				CALL	CON_PUTC
+				LD		A,' '
+				CALL	CON_PUTC
+				LD		A,BKSP
+				CALL	CON_PUTC
+				JR		CFW_NAMELOOP
+CFW_NAMECR:
+				LD		A,(FSECT)
+				OR		A
+				JR		Z, CFW_NAMELOOP	; ignore a leading CR/LF (leftover
+				JR		CFW_NAMEDONE		; from the length entry)
+CFW_NAMEDONE:
+				CALL	CON_NL
+				LD		HL,HEXBUF
+				LD		A,(FSECT)
+				CALL	CVT83			; HL = name, A = length -> FNAME
+				JR      NC, CFW_SAVE
+				POP		HL			; discard start address
+				LD		HL, CFW_NAMEERR_MSG
+				CALL	CON_PRINT
+				RET
+CFW_SAVE:
+				POP		HL			; start address
+				LD		(FPTR),HL
+				CALL	F32SAVE
+				JR		C, CFW_FAIL
+				LD		HL, CFW_OK_MSG
+				CALL	CON_PRINT
+				RET
+CFW_FAIL:
+				PUSH	AF
+				LD		HL, CFW_FAIL_MSG
+				CALL	CON_PRINT
+				POP		AF
+				CALL	PRHEXBYTE
+				CALL	CON_NL
+				RET
+CFW_RANGEERR:
+				POP		HL			; discard start address
+				LD		HL, CFW_RANGE_MSG
+				CALL	CON_PRINT
+				RET
+CFW_ABORTNAME:
+				POP		HL			; discard start address
+				RET
+CFW_ABORT1:
+				POP		HL			; discard start address
 				RET
 
 MON_UNK_CMD:
@@ -480,12 +619,20 @@ MON_MENU:		.BYTE	CR,LF,"Monitor v2.0",CR,LF,CR,LF
 				.BYTE   "C - Initialize CompactFlash", CR, LF
 				.BYTE   "F - Mount FAT32 volume", CR, LF
 				.BYTE   "L - List FAT32 root directory", CR, LF
+				.BYTE   "W - Write RAM range to CF file", CR, LF
 				.BYTE	"? - This help", CR, LF, 0
 
 CF_INIT_START_MSG: .BYTE "Initializing CompactFlash...", CR, LF, 0
 CF_INIT_OK_MSG:    .BYTE "CompactFlash initialized (8-bit PIO)", CR, LF, 0
 CF_INIT_ERROR_MSG: .BYTE "CompactFlash init failed; status=$", 0
 CF_INIT_ERRREG_MSG: .BYTE " error=$", 0
+CFW_ADDR_MSG: .BYTE "RAM address (hex): ",0
+CFW_LEN_MSG: .BYTE "Length (hex): ",0
+CFW_NAME_MSG: .BYTE "Filename: ",0
+CFW_OK_MSG:    .BYTE "CF file written", CR, LF, 0
+CFW_FAIL_MSG:  .BYTE "CF write failed; error=$", 0
+CFW_RANGE_MSG: .BYTE "CF write failed; bad range", CR, LF, 0
+CFW_NAMEERR_MSG: .BYTE "CF write failed; bad filename", CR, LF, 0
 FAT32_MOUNT_OK_MSG: .BYTE "FAT32 volume mounted", CR, LF, 0
 FAT32_MOUNT_ERROR_MSG: .BYTE "FAT32 mount failed; code/status=$", 0
 

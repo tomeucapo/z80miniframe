@@ -5,7 +5,14 @@
 ;; four MBR partition entries for FAT32 types 0Bh/0Ch.  It validates the
 ;; BPB and records the volume geometry used by the file layer.
 ;;
-;; Input: CF_INIT must have completed.
+;; F32DIR lists the root directory.  F32LOAD/F32SAVE transfer a single
+;; root-directory file by its 11-byte space-padded 8.3 name (FNAME),
+;; from/to the RAM buffer (FPTR, FLEN bytes).  Subdirectories and LFN
+;; creation are not supported; overwritten files keep their directory
+;; entry and their old cluster chain is freed only after the new data
+;; has been written successfully.  Both FAT copies are updated.
+;;
+;; Input: CF_INIT/F32MNT must have completed (F32LOAD/F32SAVE do both).
 ;; Return: carry clear on success; carry set and A=FAT32_ERR_* on failure.
 ;;******************************************************************
 
@@ -13,10 +20,11 @@
                 include "cf.inc"
                 include "fat32.inc"
 
-                extern CF_READ_SECTOR
+                extern CF_READ_SECTOR, CF_WRITE_SECTOR, CF_FLUSH
                 extern CF_INIT, CON_PRINT, CON_PUTC, CON_NL
                 public F32MNT
                 public F32DIR
+                public F32LOAD, F32SAVE
 
 F32MNT::
                 XOR     A
@@ -613,6 +621,1050 @@ F32FERR:
                 SCF
                 RET
 F32FCE:
+                SCF
+                RET
+
+;;******************************************************************
+;; File transfer (F32LOAD/F32SAVE) and helpers.  Root directory only.
+;;******************************************************************
+
+;; Copy 4 bytes from HL to DE.  Clobbers A,HL,DE,B.
+F32CP4:
+                LD      B,4
+F32CP4L:
+                LD      A,(HL)
+                LD      (DE),A
+                INC     HL
+                INC     DE
+                DJNZ    F32CP4L
+                RET
+
+;; Write the sector at DLBA from the common buffer (mirror of F32DRD).
+F32DRW:
+                LD      HL,DLBA
+                LD      DE,CF_LBA
+                LD      C,4
+F32WRCP:
+                LD      A,(HL)
+                LD      (DE),A
+                INC     HL
+                INC     DE
+                DEC     C
+                JR      NZ,F32WRCP
+                LD      HL,FAT32_SECTOR_BUFFER
+                LD      (CF_BUFFER),HL
+                CALL    CF_WRITE_SECTOR
+                RET     C
+                XOR     A
+                RET
+
+;; Increment FCUR (32-bit).  Clobbers A only.
+F32INCFCUR:
+                LD      A,(FCUR)
+                INC     A
+                LD      (FCUR),A
+                RET     NZ
+                LD      A,(FCUR+1)
+                INC     A
+                LD      (FCUR+1),A
+                RET     NZ
+                LD      A,(FCUR+2)
+                INC     A
+                LD      (FCUR+2),A
+                RET     NZ
+                LD      A,(FCUR+3)
+                INC     A
+                LD      (FCUR+3),A
+                RET
+
+;; Decrement DWORK (32-bit); Z set if the result is zero.  Clobbers A,B.
+F32DECDW:
+                LD      A,(DWORK)
+                SUB     1
+                LD      (DWORK),A
+                JR      NC,F32DECDWZ
+                LD      A,(DWORK+1)
+                SUB     1
+                LD      (DWORK+1),A
+                JR      NC,F32DECDWZ
+                LD      A,(DWORK+2)
+                SUB     1
+                LD      (DWORK+2),A
+                JR      NC,F32DECDWZ
+                LD      A,(DWORK+3)
+                SUB     1
+                LD      (DWORK+3),A
+F32DECDWZ:
+                LD      A,(DWORK)
+                LD      B,A
+                LD      A,(DWORK+1)
+                OR      B
+                LD      B,A
+                LD      A,(DWORK+2)
+                OR      B
+                LD      B,A
+                LD      A,(DWORK+3)
+                OR      B
+                RET
+
+;; Z set if FPRev (previous allocated cluster) is zero.  Clobbers A,B.
+F32PREVZ:
+                LD      A,(FPREV)
+                LD      B,A
+                LD      A,(FPREV+1)
+                OR      B
+                LD      B,A
+                LD      A,(FPREV+2)
+                OR      B
+                LD      B,A
+                LD      A,(FPREV+3)
+                OR      B
+                RET
+
+;; Carry clear if FCUR is a usable data cluster (2 <= FCUR < $0FFFFFF8).
+F32CLUOK:
+                LD      A,(FCUR+3)
+                CP      $0F
+                JR      NZ,F32CLUOKLO
+                LD      A,(FCUR+2)
+                CP      $FF
+                JR      NZ,F32CLUOKLO
+                LD      A,(FCUR+1)
+                CP      $FF
+                JR      NZ,F32CLUOKLO
+                LD      A,(FCUR)
+                CP      $F8
+                JR      NC,F32CLUOKBAD
+F32CLUOKLO:
+                LD      A,(FCUR+1)
+                OR      A
+                JR      NZ,F32CLUOKGOOD
+                LD      A,(FCUR+2)
+                OR      A
+                JR      NZ,F32CLUOKGOOD
+                LD      A,(FCUR+3)
+                OR      A
+                JR      NZ,F32CLUOKGOOD
+                LD      A,(FCUR)
+                CP      2
+                JR      C,F32CLUOKBAD
+F32CLUOKGOOD:
+                XOR     A
+                RET
+F32CLUOKBAD:
+                SCF
+                RET
+
+;; Record the current directory slot (DLBA + DPTR offset) in
+;; FDIRLBA/FDIRIDX.  Clobbers A,HL,DE.
+F32RECSLOT:
+                LD      HL,DLBA
+                LD      DE,FDIRLBA
+                CALL    F32CP4
+                LD      HL,(DPTR)
+                LD      DE,FAT32_SECTOR_BUFFER
+                OR      A
+                SBC     HL,DE
+                LD      (FDIRIDX),HL
+                RET
+
+;; Search the root directory for FNAME.
+;; Found: FCLST/FSIZE from the entry, slot recorded, FDIRFOUND=2.
+;; Not found: FDIRFOUND=1 and slot = first deleted entry or terminator
+;; (0 if the chain ended before any of those).
+F32FIND:
+                XOR     A
+                LD      (FDIRFOUND),A
+                LD      HL,FROOT
+                LD      DE,DCLST
+                CALL    F32CP4
+F32FCLOOP:
+                CALL    F32CLB
+                LD      A,(FSPC)
+                LD      (DSEC),A
+F32FSLOOP:
+                CALL    F32DRD
+                JP      C,F32FIOERR
+                LD      HL,FAT32_SECTOR_BUFFER
+                LD      (DPTR),HL
+                LD      A,16
+                LD      (DIDX),A
+F32FELOOP:
+                LD      HL,(DPTR)
+                LD      A,(HL)
+                OR      A
+                JP      Z,F32FENDIR
+                CP      $E5
+                JR      NZ,F32FATTR
+                LD      A,(FDIRFOUND)
+                OR      A
+                JR      NZ,F32FNEXT
+                CALL    F32RECSLOT
+                LD      A,1
+                LD      (FDIRFOUND),A
+                JR      F32FNEXT
+F32FATTR:
+                LD      DE,11
+                ADD     HL,DE
+                LD      A,(HL)
+                CP      $0F
+                JR      Z,F32FNEXT
+                AND     8
+                JR      NZ,F32FNEXT
+                LD      HL,(DPTR)
+                LD      DE,FNAME
+                LD      B,11
+F32FCMPL:
+                LD      A,(HL)
+                LD      C,A
+                LD      A,(DE)
+                CP      C
+                JR      NZ,F32FNEXT
+                INC     HL
+                INC     DE
+                DJNZ    F32FCMPL
+                LD      A,(HL)
+                AND     $10
+                JR      NZ,F32FBADNAME
+                LD      HL,(DPTR)
+                LD      DE,28
+                ADD     HL,DE
+                LD      DE,FSIZE
+                CALL    F32CP4
+                LD      HL,(DPTR)
+                LD      DE,26
+                ADD     HL,DE
+                LD      A,(HL)
+                LD      (FCLST),A
+                INC     HL
+                LD      A,(HL)
+                LD      (FCLST+1),A
+                LD      HL,(DPTR)
+                LD      DE,20
+                ADD     HL,DE
+                LD      A,(HL)
+                LD      (FCLST+2),A
+                INC     HL
+                LD      A,(HL)
+                AND     $0F
+                LD      (FCLST+3),A
+                CALL    F32RECSLOT
+                LD      A,2
+                LD      (FDIRFOUND),A
+                XOR     A
+                RET
+F32FNEXT:
+                LD      HL,(DPTR)
+                LD      DE,32
+                ADD     HL,DE
+                LD      (DPTR),HL
+                LD      A,(DIDX)
+                DEC     A
+                LD      (DIDX),A
+                JP      NZ,F32FELOOP
+                LD      A,(DSEC)
+                DEC     A
+                LD      (DSEC),A
+                JR      Z,F32FNXCLU
+                CALL    F32INC
+                JP      F32FSLOOP
+F32FNXCLU:
+                CALL    F32FAT
+                JP      NC,F32FCLOOP
+                OR      A
+                JR      Z,F32FNOTFOUND
+                SCF
+                RET
+F32FENDIR:
+                LD      A,(FDIRFOUND)
+                OR      A
+                JR      NZ,F32FNOTFOUND
+                CALL    F32RECSLOT
+                LD      A,1
+                LD      (FDIRFOUND),A
+F32FNOTFOUND:
+                LD      A,FAT32_ERR_NOTFOUND
+                SCF
+                RET
+F32FBADNAME:
+                LD      A,FAT32_ERR_RANGE
+                SCF
+                RET
+F32FIOERR:
+                LD      A,FAT32_ERR_IO
+                SCF
+                RET
+
+;; Set the FAT entry of cluster DWORK to FFATV (masked to 28 bits) in
+;; every FAT copy.  Clobbers DWORK, DLBA, FFATOF, FFATCNT and the buffer.
+F32FATSET:
+                LD      A,(DWORK)
+                AND     $7F
+                LD      L,A
+                LD      H,0
+                ADD     HL,HL
+                ADD     HL,HL
+                LD      (FFATOF),HL
+                LD      HL,FFLBA
+                LD      DE,DLBA
+                CALL    F32CP4
+                LD      B,7
+F32FSHR:
+                LD      A,(DWORK+3)
+                SRL     A
+                LD      (DWORK+3),A
+                LD      A,(DWORK+2)
+                RR      A
+                LD      (DWORK+2),A
+                LD      A,(DWORK+1)
+                RR      A
+                LD      (DWORK+1),A
+                LD      A,(DWORK)
+                RR      A
+                LD      (DWORK),A
+                DJNZ    F32FSHR
+                LD      A,(DLBA)
+                LD      B,A
+                LD      A,(DWORK)
+                ADD     A,B
+                LD      (DLBA),A
+                LD      A,(DLBA+1)
+                LD      B,A
+                LD      A,(DWORK+1)
+                ADC     A,B
+                LD      (DLBA+1),A
+                LD      A,(DLBA+2)
+                LD      B,A
+                LD      A,(DWORK+2)
+                ADC     A,B
+                LD      (DLBA+2),A
+                LD      A,(DLBA+3)
+                LD      B,A
+                LD      A,(DWORK+3)
+                ADC     A,B
+                LD      (DLBA+3),A
+                LD      A,(FNFT)
+                LD      (FFATCNT),A
+F32FSCOPY:
+                CALL    F32DRD
+                RET     C
+                LD      HL,(FFATOF)
+                LD      DE,FAT32_SECTOR_BUFFER
+                ADD     HL,DE
+                LD      A,(FFATV)
+                LD      (HL),A
+                INC     HL
+                LD      A,(FFATV+1)
+                LD      (HL),A
+                INC     HL
+                LD      A,(FFATV+2)
+                LD      (HL),A
+                INC     HL
+                LD      A,(FFATV+3)
+                AND     $0F
+                LD      (HL),A
+                CALL    F32DRW
+                RET     C
+                LD      A,(FFATCNT)
+                DEC     A
+                LD      (FFATCNT),A
+                JR      Z,F32FSDONE
+                LD      A,(DLBA)
+                LD      B,A
+                LD      A,(FFSIZE)
+                ADD     A,B
+                LD      (DLBA),A
+                LD      A,(DLBA+1)
+                LD      B,A
+                LD      A,(FFSIZE+1)
+                ADC     A,B
+                LD      (DLBA+1),A
+                LD      A,(DLBA+2)
+                LD      B,A
+                LD      A,(FFSIZE+2)
+                ADC     A,B
+                LD      (DLBA+2),A
+                LD      A,(DLBA+3)
+                LD      B,A
+                LD      A,(FFSIZE+3)
+                ADC     A,B
+                LD      (DLBA+3),A
+                JR      F32FSCOPY
+F32FSDONE:
+                XOR     A
+                RET
+
+;; Free the cluster chain starting at FCUR (entries set to 0 in all
+;; FATs).  The next cluster is read before each entry is cleared.
+F32FREECHAIN:
+F32FREENEXT:
+                CALL    F32CLUOK
+                JR      C,F32FREEDONE
+                LD      HL,FCUR
+                LD      DE,DCLST
+                CALL    F32CP4
+                CALL    F32FAT
+                PUSH    AF
+                XOR     A
+                LD      (FFATV),A
+                LD      (FFATV+1),A
+                LD      (FFATV+2),A
+                LD      (FFATV+3),A
+                LD      HL,FCUR
+                LD      DE,DWORK
+                CALL    F32CP4
+                CALL    F32FATSET
+                JR      C,F32FREEFAIL1
+                POP     AF
+                JR      C,F32FREEFATERR
+                LD      HL,DCLST
+                LD      DE,FCUR
+                CALL    F32CP4
+                JR      F32FREENEXT
+F32FREEFATERR:
+                OR      A
+                JR      Z,F32FREEDONE
+                SCF
+                RET
+F32FREEFAIL1:
+                POP     AF
+                SCF
+                RET
+F32FREEDONE:
+                XOR     A
+                RET
+
+;; Compute FSIZE = highest valid cluster number (total clusters + 1)
+;; from the BPB of the mounted volume.  Used as the allocation bound.
+F32SETLIMIT:
+                LD      HL,FPLBA
+                LD      DE,DLBA
+                CALL    F32CP4
+                CALL    F32DRD
+                JP      C,F32SLIOERR
+                LD      HL,FAT32_SECTOR_BUFFER+32
+                LD      DE,DWORK
+                CALL    F32CP4
+                LD      A,(FDLBA)
+                LD      C,A
+                LD      A,(DWORK)
+                SUB     C
+                LD      (DWORK),A
+                LD      A,(FDLBA+1)
+                LD      C,A
+                LD      A,(DWORK+1)
+                SBC     A,C
+                LD      (DWORK+1),A
+                LD      A,(FDLBA+2)
+                LD      C,A
+                LD      A,(DWORK+2)
+                SBC     A,C
+                LD      (DWORK+2),A
+                LD      A,(FDLBA+3)
+                LD      C,A
+                LD      A,(DWORK+3)
+                SBC     A,C
+                LD      (DWORK+3),A
+                LD      A,(FPLBA)
+                LD      C,A
+                LD      A,(DWORK)
+                ADD     A,C
+                LD      (DWORK),A
+                LD      A,(FPLBA+1)
+                LD      C,A
+                LD      A,(DWORK+1)
+                ADC     A,C
+                LD      (DWORK+1),A
+                LD      A,(FPLBA+2)
+                LD      C,A
+                LD      A,(DWORK+2)
+                ADC     A,C
+                LD      (DWORK+2),A
+                LD      A,(FPLBA+3)
+                LD      C,A
+                LD      A,(DWORK+3)
+                ADC     A,C
+                LD      (DWORK+3),A
+                LD      A,(FSPC)
+                LD      B,0
+F32SLCNT:
+                CP      1
+                JR      Z,F32SLDONE1
+                SRL     A
+                INC     B
+                JR      F32SLCNT
+F32SLDONE1:
+                LD      A,B
+                OR      A
+                JR      Z,F32SLSTORE
+                LD      C,A
+F32SLSHIFT:
+                LD      A,(DWORK+3)
+                SRL     A
+                LD      (DWORK+3),A
+                LD      A,(DWORK+2)
+                RR      A
+                LD      (DWORK+2),A
+                LD      A,(DWORK+1)
+                RR      A
+                LD      (DWORK+1),A
+                LD      A,(DWORK)
+                RR      A
+                LD      (DWORK),A
+                DEC     C
+                JR      NZ,F32SLSHIFT
+F32SLSTORE:
+                LD      HL,DWORK
+                LD      DE,FSIZE
+                CALL    F32CP4
+                LD      A,(FSIZE)
+                INC     A
+                LD      (FSIZE),A
+                JR      NZ,F32SLRET
+                LD      A,(FSIZE+1)
+                INC     A
+                LD      (FSIZE+1),A
+                JR      NZ,F32SLRET
+                LD      A,(FSIZE+2)
+                INC     A
+                LD      (FSIZE+2),A
+                JR      NZ,F32SLRET
+                LD      A,(FSIZE+3)
+                INC     A
+                LD      (FSIZE+3),A
+F32SLRET:
+                XOR     A
+                RET
+F32SLIOERR:
+                LD      A,FAT32_ERR_IO
+                SCF
+                RET
+
+;; Find a free cluster.  FSIZE must hold the highest valid cluster
+;; (see F32SETLIMIT).  Returns DCLST = free cluster, carry clear.
+F32FINDREE:
+                LD      A,2
+                LD      (FCUR),A
+                XOR     A
+                LD      (FCUR+1),A
+                LD      (FCUR+2),A
+                LD      (FCUR+3),A
+                LD      HL,FFSIZE
+                LD      DE,DWORK
+                CALL    F32CP4
+                LD      HL,FFLBA
+                LD      DE,DLBA
+                CALL    F32CP4
+F32FRSEC:
+                CALL    F32DRD
+                JP      C,F32FRIOERR
+                LD      A,(FCUR)
+                AND     $7F
+                LD      L,A
+                LD      H,0
+                ADD     HL,HL
+                ADD     HL,HL
+                LD      DE,FAT32_SECTOR_BUFFER
+                ADD     HL,DE
+                LD      A,(FCUR)
+                AND     $7F
+                LD      C,A
+                LD      A,128
+                SUB     C
+                LD      B,A
+F32FRENT:
+                PUSH    HL
+                LD      A,(HL)
+                OR      A
+                JR      NZ,F32FRNF
+                INC     HL
+                LD      A,(HL)
+                OR      A
+                JR      NZ,F32FRNF
+                INC     HL
+                LD      A,(HL)
+                OR      A
+                JR      NZ,F32FRNF
+                INC     HL
+                LD      A,(HL)
+                AND     $0F
+                JR      NZ,F32FRNF
+                PUSH    BC
+                LD      A,(FSIZE+3)
+                LD      C,A
+                LD      A,(FCUR+3)
+                CP      C
+                JR      C,F32FRBVALID
+                JR      NZ,F32FRBBAD
+                LD      A,(FSIZE+2)
+                LD      C,A
+                LD      A,(FCUR+2)
+                CP      C
+                JR      C,F32FRBVALID
+                JR      NZ,F32FRBBAD
+                LD      A,(FSIZE+1)
+                LD      C,A
+                LD      A,(FCUR+1)
+                CP      C
+                JR      C,F32FRBVALID
+                JR      NZ,F32FRBBAD
+                LD      A,(FSIZE)
+                LD      C,A
+                LD      A,(FCUR)
+                CP      C
+                JR      C,F32FRBVALID
+                JR      NZ,F32FRBBAD
+F32FRBVALID:
+                POP     BC
+                JR      F32FRFOUND
+F32FRBBAD:
+                POP     BC
+                JR      F32FRNF
+F32FRFOUND:
+                POP     HL
+                LD      HL,FCUR
+                LD      DE,DCLST
+                CALL    F32CP4
+                XOR     A
+                RET
+F32FRNF:
+                POP     HL
+                LD      DE,4
+                ADD     HL,DE
+                CALL    F32INCFCUR
+                DJNZ    F32FRENT
+                CALL    F32DECDW
+                JR      Z,F32FRFULL
+                CALL    F32INC
+                JP      F32FRSEC
+F32FRFULL:
+                LD      A,FAT32_ERR_FULL
+                SCF
+                RET
+F32FRIOERR:
+                LD      A,FAT32_ERR_IO
+                SCF
+                RET
+
+;; Fill the sector buffer with min(512,FREM) bytes from (FPTR),
+;; zero-padding the tail.  Advances FPTR, decreases FREM.
+F32FILLSEC:
+                LD      HL,(FREM)
+                LD      A,H
+                CP      2
+                JR      NC,F32FF512
+                LD      B,H
+                LD      C,L
+                JR      F32FFCOPY
+F32FF512:
+                LD      BC,512
+F32FFCOPY:
+                PUSH    BC
+                LD      HL,(FPTR)
+                LD      DE,FAT32_SECTOR_BUFFER
+                LDIR
+                LD      (FPTR),HL
+                POP     BC
+                LD      HL,(FREM)
+                OR      A
+                SBC     HL,BC
+                LD      (FREM),HL
+                LD      HL,512
+                OR      A
+                SBC     HL,BC
+                LD      D,H
+                LD      E,L
+                LD      HL,FAT32_SECTOR_BUFFER
+                ADD     HL,BC
+F32FFPAD:
+                LD      A,D
+                OR      E
+                JR      Z,F32FFRET
+                XOR     A
+                LD      (HL),A
+                INC     HL
+                DEC     DE
+                JR      F32FFPAD
+F32FFRET:
+                RET
+
+;; Write the directory entry at FDIRLBA/FDIRIDX from FNAME, FCLST
+;; (first cluster, 0 for an empty file) and FLEN (file size).
+F32DIRENTRY:
+                LD      HL,FDIRLBA
+                LD      DE,DLBA
+                CALL    F32CP4
+                CALL    F32DRD
+                RET     C
+                LD      HL,(FDIRIDX)
+                LD      DE,FAT32_SECTOR_BUFFER
+                ADD     HL,DE
+                LD      (DPTR),HL
+                LD      B,32
+                XOR     A
+F32DEZERO:
+                LD      (HL),A
+                INC     HL
+                DJNZ    F32DEZERO
+                LD      HL,(DPTR)
+                LD      DE,FNAME
+                LD      B,11
+F32DENAME:
+                LD      A,(DE)
+                LD      (HL),A
+                INC     HL
+                INC     DE
+                DJNZ    F32DENAME
+                LD      HL,(DPTR)
+                LD      DE,11
+                ADD     HL,DE
+                LD      (HL),$20
+                LD      HL,(DPTR)
+                LD      DE,16
+                ADD     HL,DE
+                LD      (HL),$21
+                INC     HL
+                LD      (HL),$58
+                INC     HL
+                LD      (HL),$21
+                INC     HL
+                LD      (HL),$58
+                LD      HL,(DPTR)
+                LD      DE,24
+                ADD     HL,DE
+                LD      (HL),$21
+                INC     HL
+                LD      (HL),$58
+                LD      HL,(DPTR)
+                LD      DE,20
+                ADD     HL,DE
+                LD      A,(FCLST+2)
+                LD      (HL),A
+                INC     HL
+                LD      A,(FCLST+3)
+                AND     $0F
+                LD      (HL),A
+                LD      HL,(DPTR)
+                LD      DE,26
+                ADD     HL,DE
+                LD      A,(FCLST)
+                LD      (HL),A
+                INC     HL
+                LD      A,(FCLST+1)
+                LD      (HL),A
+                INC     HL
+                LD      A,(FLEN)
+                LD      (HL),A
+                INC     HL
+                LD      A,(FLEN+1)
+                LD      (HL),A
+                INC     HL
+                XOR     A
+                LD      (HL),A
+                INC     HL
+                LD      (HL),A
+                LD      HL,FDIRLBA
+                LD      DE,DLBA
+                CALL    F32CP4
+                CALL    F32DRW
+                RET     C
+                XOR     A
+                RET
+
+;; Free the partially written new chain of a failed SAVE (FCLST).
+F32SCLEANUP:
+                CALL    F32PREVZ
+                RET     Z
+                LD      HL,FCLST
+                LD      DE,FCUR
+                CALL    F32CP4
+                CALL    F32FREECHAIN
+                CALL    CF_FLUSH
+                RET
+
+;; On entry A holds the error to return; frees the new chain first.
+F32SFAIL:
+                PUSH    AF
+                CALL    F32SCLEANUP
+                POP     AF
+                SCF
+                RET
+
+;; Load the root file FNAME into (FPTR); FLEN is the buffer capacity
+;; on entry and the actual byte count on return.
+F32LOAD::
+                CALL    CF_INIT
+                JP      C,F32LERRIO
+                CALL    F32MNT
+                RET     C
+                CALL    F32FIND
+                RET     C
+                LD      A,(FSIZE+2)
+                OR      A
+                JR      NZ,F32LRANGE
+                LD      A,(FSIZE+3)
+                OR      A
+                JR      NZ,F32LRANGE
+                LD      HL,(FSIZE)
+                LD      DE,(FLEN)
+                OR      A
+                SBC     HL,DE
+                JR      C,F32LSIZEOK
+                JR      Z,F32LSIZEOK
+                JR      F32LRANGE
+F32LRANGE:
+                LD      A,FAT32_ERR_RANGE
+                SCF
+                RET
+F32LSIZEOK:
+                LD      HL,(FSIZE)
+                LD      (FREM),HL
+                LD      HL,FCLST
+                LD      DE,FCUR
+                CALL    F32CP4
+                LD      HL,(FREM)
+                LD      A,H
+                OR      L
+                JR      Z,F32LDONE
+                CALL    F32CLUOK
+                JP      C,F32LCHAIN
+F32LCLU:
+                LD      HL,FCUR
+                LD      DE,DCLST
+                CALL    F32CP4
+                CALL    F32CLB
+                LD      A,(FSPC)
+                LD      (FSECT),A
+F32LSEC:
+                CALL    F32DRD
+                JP      C,F32LERRIO
+                LD      HL,(FREM)
+                LD      A,H
+                CP      2
+                JR      NC,F32L512
+                LD      B,H
+                LD      C,L
+                JR      F32LCOPY
+F32L512:
+                LD      BC,512
+F32LCOPY:
+                PUSH    BC
+                LD      HL,FAT32_SECTOR_BUFFER
+                LD      DE,(FPTR)
+                LDIR
+                LD      (FPTR),DE
+                POP     BC
+                LD      HL,(FREM)
+                OR      A
+                SBC     HL,BC
+                LD      (FREM),HL
+                LD      A,H
+                OR      L
+                JR      Z,F32LDONE
+                LD      A,(FSECT)
+                DEC     A
+                LD      (FSECT),A
+                JR      Z,F32LNEXT
+                CALL    F32INC
+                JR      F32LSEC
+F32LNEXT:
+                LD      HL,FCUR
+                LD      DE,DCLST
+                CALL    F32CP4
+                CALL    F32FAT
+                JR      NC,F32LUPDATE
+                OR      A
+                JR      Z,F32LCHAIN
+                SCF
+                RET
+F32LUPDATE:
+                LD      HL,DCLST
+                LD      DE,FCUR
+                CALL    F32CP4
+                JR      F32LCLU
+F32LDONE:
+                LD      HL,(FSIZE)
+                LD      (FLEN),HL
+                XOR     A
+                RET
+F32LCHAIN:
+                LD      A,FAT32_ERR_CHAIN
+                SCF
+                RET
+F32LERRIO:
+                LD      A,FAT32_ERR_IO
+                SCF
+                RET
+
+;; Save FLEN bytes from (FPTR) as root file FNAME, overwriting any
+;; existing file of the same name.  The old chain is freed only
+;; after the new data is fully written (commit step below).
+F32SAVE::
+                CALL    CF_INIT
+                JP      C,F32SIOERR
+                CALL    F32MNT
+                RET     C
+                XOR     A
+                LD      (FDIRFOUND),A
+                CALL    F32FIND
+                JR      NC,F32SFOUND
+                CP      FAT32_ERR_NOTFOUND
+                JP      NZ,F32SFAILAC
+                LD      A,(FDIRFOUND)
+                OR      A
+                JP      Z,F32SFULLERR
+                XOR     A
+                LD      (FOLDCLU),A
+                LD      (FOLDCLU+1),A
+                LD      (FOLDCLU+2),A
+                LD      (FOLDCLU+3),A
+                JR      F32SNEW
+F32SFOUND:
+                LD      HL,FCLST
+                LD      DE,FOLDCLU
+                CALL    F32CP4
+F32SNEW:
+                CALL    F32SETLIMIT
+                RET     C
+                LD      HL,(FLEN)
+                LD      (FREM),HL
+                XOR     A
+                LD      (FCLST),A
+                LD      (FCLST+1),A
+                LD      (FCLST+2),A
+                LD      (FCLST+3),A
+                LD      (FPREV),A
+                LD      (FPREV+1),A
+                LD      (FPREV+2),A
+                LD      (FPREV+3),A
+                LD      HL,0
+                LD      (FNEED),HL
+                LD      HL,(FLEN)
+                LD      A,H
+                OR      L
+                JP      Z,F32SALLOC
+                LD      A,(FSPC)
+                CP      128
+                JR      NC,F32SNEED1
+                LD      L,A
+                LD      H,0
+                LD      B,9
+F32SSH9:
+                ADD     HL,HL
+                DJNZ    F32SSH9
+                LD      B,H
+                LD      C,L
+                LD      HL,(FLEN)
+F32SCOUNT:
+                LD      A,H
+                OR      L
+                JP      Z,F32SALLOC
+                OR      A
+                SBC     HL,BC
+                JR      C,F32SCLAST
+                PUSH    HL
+                LD      HL,(FNEED)
+                INC     HL
+                LD      (FNEED),HL
+                POP     HL
+                JR      F32SCOUNT
+F32SCLAST:
+                LD      HL,(FNEED)
+                INC     HL
+                LD      (FNEED),HL
+                JR      F32SALLOC
+F32SNEED1:
+                LD      HL,1
+                LD      (FNEED),HL
+F32SALLOC:
+                LD      HL,(FNEED)
+                LD      A,H
+                OR      L
+                JP      Z,F32SCOMMIT
+                CALL    F32FINDREE
+                JP      C,F32SFAIL
+                LD      HL,DCLST
+                LD      DE,FCUR
+                CALL    F32CP4
+                CALL    F32PREVZ
+                JR      NZ,F32SLINK
+                LD      HL,FCUR
+                LD      DE,FCLST
+                CALL    F32CP4
+                JR      F32SMARK
+F32SLINK:
+                LD      HL,FCUR
+                LD      DE,FFATV
+                CALL    F32CP4
+                LD      HL,FPREV
+                LD      DE,DWORK
+                CALL    F32CP4
+                CALL    F32FATSET
+                JP      C,F32SFAIL
+F32SMARK:
+                LD      A,$FF
+                LD      (FFATV),A
+                LD      (FFATV+1),A
+                LD      (FFATV+2),A
+                LD      A,$0F
+                LD      (FFATV+3),A
+                LD      HL,FCUR
+                LD      DE,DWORK
+                CALL    F32CP4
+                CALL    F32FATSET
+                JP      C,F32SFAIL
+                LD      HL,FCUR
+                LD      DE,DCLST
+                CALL    F32CP4
+                CALL    F32CLB
+                LD      A,(FSPC)
+                LD      (FSECT),A
+F32SSDSEC:
+                LD      HL,(FREM)
+                LD      A,H
+                OR      L
+                JR      Z,F32SCLUSDONE
+                CALL    F32FILLSEC
+                CALL    F32DRW
+                JP      C,F32SFAIL
+                LD      HL,(FREM)
+                LD      A,H
+                OR      L
+                JR      Z,F32SCLUSDONE
+                LD      A,(FSECT)
+                DEC     A
+                LD      (FSECT),A
+                JR      Z,F32SCLUSDONE
+                CALL    F32INC
+                JR      F32SSDSEC
+F32SCLUSDONE:
+                LD      HL,FCUR
+                LD      DE,FPREV
+                CALL    F32CP4
+                LD      HL,(FNEED)
+                DEC     HL
+                LD      (FNEED),HL
+                JP      F32SALLOC
+F32SCOMMIT:
+                LD      HL,FOLDCLU
+                LD      DE,FCUR
+                CALL    F32CP4
+                CALL    F32FREECHAIN
+                JP      C,F32SFAIL
+                CALL    F32DIRENTRY
+                JP      C,F32SFAIL
+                CALL    CF_FLUSH    ; best effort: ignore result (cards
+                XOR     A           ; without a write cache may abort it)
+                RET
+F32SFAILAC:
+                SCF
+                RET
+F32SFULLERR:
+                LD      A,FAT32_ERR_FULL
+                SCF
+                RET
+F32SIOERR:
+                LD      A,FAT32_ERR_IO
                 SCF
                 RET
 

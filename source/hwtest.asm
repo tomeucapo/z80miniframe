@@ -5,10 +5,11 @@
 ;;
 ;; Devices covered: TMS9918 VRAM + graphics demo, AY-3-8910 PSG,
 ;; keyboard matrix, 8253 PIT tick rate, 16550 UART + PPI DIP switches
-;; and LEDs, CompactFlash (read-only), cassette motor/input and the
-;; reserved RAM sector buffer. Every sub-test restores the state it
-;; temporarily changes (video mode/colours, cassette motor, LED idle
-;; pattern, PSG keyboard I/O directions) and returns to this menu.
+;; and LEDs, CompactFlash (read-only), cassette motor/input, the
+;; reserved RAM sector buffer and the Atari-style joystick. Every
+;; sub-test restores the state it temporarily changes (video mode and
+;; colours, cassette motor, LED idle pattern, PSG keyboard I/O
+;; directions) and returns to this menu.
 ;;
 
 include "globals.inc"
@@ -19,6 +20,7 @@ include "ppi.inc"
                 extern CON_PRINT, CON_NL, CON_GETCHAR, CON_CKINCHAR, CON_PUTC
                 extern PRHEXBYTE, PRHEXWORD
                 extern KB_READKEY
+                extern JOY_MONITOR
                 extern CASMON, CASMOF
                 extern CF_INIT, CF_READ_SECTOR
                 extern F32MNT
@@ -75,6 +77,8 @@ MON_TEST::
 		JR Z, TSUB_TAPE
 		CP 'R'
 		JR Z, TSUB_RAM
+		CP 'J'
+		JR Z, TSUB_JOY
 		CP 'A'
 		JR Z, TSUB_AUTO
 		LD A,'?'
@@ -99,6 +103,8 @@ TSUB_CF:	CALL TST_CF
 TSUB_TAPE:	CALL TST_TAPE
 		JP MON_TEST
 TSUB_RAM:	CALL TST_RAM
+		JP MON_TEST
+TSUB_JOY:	CALL JOY_MONITOR
 		JP MON_TEST
 TSUB_AUTO:	CALL TST_AUTO
 		JP MON_TEST
@@ -300,11 +306,27 @@ GFX_RIGHT:
 		LD H,191
 		LD C,12
 		CALL VDP_LINE
-		LD A,128		; Circle: centre (128,96), radius 40
+		LD B,10			; Concentric circles: centre (128,96),
+GFX_CIRC:			; radii 10,20,...,90 (colour = radius/10 + 2)
+		PUSH BC
+		LD A,B
+		LD C,2
+GFX_CIRC_COL:
+		SUB 10
+		JR C, GFX_CIRC_COLOK
+		INC C
+		JR GFX_CIRC_COL
+GFX_CIRC_COLOK:
+		LD A,128
 		LD E,96
-		LD D,40
-		LD C,5
+		LD D,B			; D = radius (B and C from the stack frame)
 		CALL VDP_CIRCLE
+		POP BC
+		LD A,B
+		ADD A,10
+		LD B,A
+		CP 91
+		JR C, GFX_CIRC
 		CALL CON_GETCHAR	; Any key (keyboard or serial) exits demo
 		LD A,(TMPDBF)		; Restore text mode
 		LD E,A
@@ -617,6 +639,7 @@ TST_MENU_MSG:	.BYTE CR,LF," * Hardware tests",CR,LF
 		.BYTE " C CompactFlash (read-only)",CR,LF
 		.BYTE " M Cassette motor/input",CR,LF
 		.BYTE " R RAM sector buffer",CR,LF
+		.BYTE " J Joystick (Atari)",CR,LF
 		.BYTE " A Automatic (safe tests)",CR,LF
 		.BYTE " ESC/Q back",CR,LF,0
 

@@ -255,6 +255,12 @@ COPYROW:        PUSH BC
                 INC HL
                 DJNZ COPYROW
 
+                ; The buffer only holds SCR_SIZE_W-1 bytes (byte $28 would
+                ; overwrite VIDTMP1), so read the last column separately.
+                LD BC, VDP_DATA
+                IN A, (C)
+                LD (SCROLL_LAST), A
+
                 POP AF
                 POP BC
 
@@ -278,6 +284,13 @@ PASTEROW:       PUSH BC
                 POP BC
                 INC HL
                 DJNZ PASTEROW
+
+                ; Paste the last column saved above.
+                LD A, (SCROLL_LAST)
+                LD BC, VDP_DATA
+                OUT (C), A
+                NOP
+                NOP
 
                 POP AF
                 POP BC

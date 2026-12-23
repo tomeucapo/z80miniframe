@@ -17,13 +17,15 @@
                 include "globals.inc"
                 include "cf.inc"
 
-                public CF_INIT, CF_READ_SECTOR, CF_WRITE_SECTOR
+                public CF_INIT, CF_READ_SECTOR, CF_WRITE_SECTOR, CF_FLUSH
 
 CF_INIT::
                 CALL    CF_WAIT_NOT_BUSY
                 RET     C
-                CALL    CF_CHECK_STATUS
-                RET     C
+                ; No status check here: a previous command may have
+                ; left ERR set (e.g. an aborted FLUSH CACHE on cards
+                ; without one).  That stale error is cleared by the
+                ; SET FEATURES below, which is checked.
 
                 ; Select master in LBA mode.
                 LD      A,$E0
@@ -106,6 +108,30 @@ CF_WRITE_BLOCK_2:
 
                 CALL    CF_WAIT_NOT_BUSY
                 RET     C
+                JP      CF_CHECK_STATUS
+
+; Flush the device write cache to media (ATA FLUSH CACHE $E7).  Call
+; after a series of sector writes before removing power/the card, so
+; FAT/directory updates cannot be lost or reordered by the cache.
+CF_FLUSH::
+                CALL    CF_WAIT_NOT_BUSY
+                RET     C
+                CALL    CF_CHECK_STATUS
+                RET     C
+                LD      A,CF_CMD_FLUSH
+                LD      BC,CF_COMMAND
+                OUT     (C),A
+                LD      HL,20             ; flush can keep BSY asserted
+CF_FLUSHWAIT:                           ; for seconds on some cards:
+                CALL    CF_WAIT_NOT_BUSY  ; retry the bounded poll
+                JR      NC,CF_FLUSHCHK    ; (HL is preserved by the poll)
+                DEC     HL
+                LD      A,H
+                OR      L
+                JR      NZ,CF_FLUSHWAIT
+                SCF
+                RET
+CF_FLUSHCHK:
                 JP      CF_CHECK_STATUS
 
 ; Validate LBA28, wait for the device, select the addressed sector and

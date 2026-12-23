@@ -57,6 +57,8 @@ The two C64 `CRSR` keys move the text cursor around the screen, as on a Commodor
 
 The BASIC function `GETKEY(n)` waits for a key press and returns its ASCII code. `GETKEY(0)` waits forever; `GETKEY(n)` with `n` from 1 to 255 waits at most `n` seconds and returns `0` if no key was pressed in that time. The timeout is measured with the 8253 PIT tick (one tick every 20 ms, 50 per second) on the Z80AIO target; `n` is an integer number of seconds, so fractions are truncated (`GETKEY(0.5)` behaves like `GETKEY(0)`). The BASIC function `TICKS(0)` (the argument is a dummy, as with `POS(0)`) returns the current value of that same PIT tick counter as an unsigned 16-bit number (0 to 65535, wrapping every ~1310.7 seconds); for example, `DT=TICKS(0)-T0: IF DT<0 THEN DT=DT+65536` gives the ticks elapsed since `T0=TICKS(0)`, and seconds are `ticks/50`.
 
+The BASIC statement `SOUND freq,duration` starts a tone on AY-3-8910 channel A without blocking: `freq` is the frequency in Hz and `duration` is in seconds, with fractions allowed (`SOUND 440,0.5` plays A4 for half a second), rounded to the nearest 20 ms PIT tick (a non-zero duration lasts at least one tick). The PSG generates the tone in hardware while BASIC keeps running; the PIT interrupt counts the duration down and silences the PSG when it expires. `duration=0` turns all sound off immediately and ignores `freq`, so `SOUND 440,0` (or `SOUND 0,0`) cuts a tone that is still playing. The AY period is `125000/freq` (PSG clock 2 MHz, `f = CLK/(16*period)`), clamped to 1–4095, so the lowest tone is about 31 Hz. Negative values, `freq=0` with a non-zero duration, and durations over about 655 seconds raise `?FC`. On `Z80FRAME` there is no PIT tick, so a tone plays until stopped with `SOUND freq,0`. See `source/tests/soundtest.bas`.
+
 The CompactFlash routines use the `$A0-$A7` I/O ports. Call `CF_INIT` before
 transfers, then set the four-byte little-endian `CF_LBA` and two-byte
 little-endian `CF_BUFFER` values and call `CF_READ_SECTOR` or
@@ -66,10 +68,34 @@ implement a filesystem.
 The FAT32 support validates a FAT32 superfloppy or a primary MBR partition
 (`0x0B`/`0x0C`/`0x1B`/`0x1C`) and lists its root directory in BASIC with `FILES`. The BASIC
 statement invokes the directory routine through the firmware `RST $20`
-service dispatcher. Names are displayed in 8.3 format; file read/write
-operations are not implemented yet. Monitor command `F` initializes the CF
-and mounts the volume. In BASIC, enter `FILES` to initialize, mount and list
-the root directory.
+service dispatcher. Names are displayed in 8.3 format. BASIC `LOAD "name"`
+loads a tokenised BASIC program from the root directory without executing
+it (run it with `RUN`), `SAVE "name"` writes the current program
+(overwriting any existing file of the same 8.3 name), and
+`BLOAD "name",address` loads an arbitrary binary file into RAM at
+`address` so it can be started with `CALL address`. Monitor command `F`
+initializes the CF and mounts the volume, `L` lists the root directory,
+and `W` writes a RAM range to a CF file (for binaries loaded with `R`).
+
+The Atari-style joystick is read from I/O port `$E0` (the 74LS244 is selected
+for `$E0-$FF`, so `$E1-$FF` are aliases). Inputs are active low: bit 0 is up,
+bit 1 down, bit 2 left, bit 3 right and bit 4 fire; a bit is `0` while the
+corresponding switch is pressed. Bits 5-7 read as `0`. Jumper `JP4` must be
+in position 1-2 (it connects `/MREQ` to the 74138 enable); position 2-3
+connects `NOT A8` instead and makes I/O decoding depend on the accumulator,
+which hangs the boot.
+
+`source/joystick.asm` provides `JOY_READ` (raw port byte), `JOY_GETDIR`
+(MSX `GTSTCK`-compatible code in A: 0 centre, 1 up, 2 up-right, 3 right,
+4 down-right, 5 down, 6 down-left, 7 left, 8 up-left) and `JOY_TRIGGER`
+(A = 1 when fire is pressed). Opposing directions cancel out. The same pair
+is exposed through the firmware service dispatcher at `RST $20` with
+`B = JOYREAD` (32): on return `B` is the direction code and `A` is the fire
+state. In BASIC, `OUT` is not available, so use a short assembly routine or
+`CALL` a loaded binary that reads the port directly. In the hardware
+test menu (monitor `T`), option `J` polls the joystick continuously and
+prints the raw byte, direction and fire state whenever they change
+(ESC/Q returns to the menu).
 
 At startup, the monitor offers these commands:
 
@@ -83,6 +109,7 @@ At startup, the monitor offers these commands:
 | `C` | Initialize the CompactFlash card |
 | `F` | Initialize the CF and mount a FAT32 volume |
 | `L` | Initialize the CF and list the FAT32 root directory |
+| `W` | Write a RAM range to a FAT32 CF file (prompts for address, length and filename) |
 | `?` | Show help |
 
 Monitor command `R` receives Intel HEX over the UART. It validates each
@@ -97,7 +124,7 @@ monitor prompt). The tests live in their own module, `source/hwtest.asm`,
 entered through the `MON_TEST` entry point:
 
 - `V` video VRAM write/read round-trip at a scratch cell (original byte restored)
-- `G` graphics mode 2 demo (borders, diagonal and circle); the previous text
+- `G` graphics mode 2 demo (borders, diagonal and concentric circles); the previous text
   mode and colours are restored on exit
 - `S` PSG sound sweep plus a mixer-register read-back check
 - `K` keyboard test showing character, hex code, modifiers and matrix row/column
@@ -108,6 +135,7 @@ entered through the `MON_TEST` entry point:
   and FAT32 mount attempt
 - `M` cassette motor on with the PA4 comparator level shown live (ESC stops)
 - `R` RAM pattern test (`00 FF 55 AA`) over the reserved sector buffer at `$FE00`
+- `J` joystick test: continuously polls the port and shows the raw byte, direction and fire state whenever they change (ESC/Q returns to the menu)
 - `A` automatic run of the non-interactive tests (`R`, `V`, `P`, `U` info, `C`, `S`)
 
 ## Repository layout

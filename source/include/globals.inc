@@ -78,6 +78,8 @@ DC               .equ     YI+2
 
 VDP_READY       .EQU     DC+1
 
+SCROLL_LAST     .EQU     VDP_READY+1                     ; $804D (1) last column while scrolling (VIDEOBUFF is only 40 bytes)
+
 VIDEOBUFF       .EQU     VDP_READY+2                     ; $804E (40) buffer used for video scrolling and other purposes
 VIDTMP1         .EQU     VIDEOBUFF+$28            ; $8075      (2) temporary video word
 VIDTMP2         .EQU     VIDTMP1+$02              ; $8078      (2) temporary video word
@@ -153,8 +155,22 @@ FPTR  .EQU     FMONT+1   ; 2-byte caller buffer pointer
 FLEN  .EQU     FPTR+2  ; 2-byte transfer length
 FWCNT .EQU    FLEN+2
 
+; FAT32 file transfer workspace (F32LOAD/F32SAVE).
+FREM            .EQU     FWCNT+1       ; (2) bytes remaining in the transfer
+FNEED           .EQU     FREM+2        ; (2) clusters still needed (SAVE)
+FCUR            .EQU     FNEED+2       ; (4) current cluster
+FPREV           .EQU     FCUR+4        ; (4) previous cluster allocated (SAVE)
+FOLDCLU         .EQU     FPREV+4       ; (4) first cluster of the file being overwritten
+FSECT           .EQU     FOLDCLU+4     ; (1) sectors remaining in the current cluster
+FFATV           .EQU     FSECT+1       ; (4) FAT entry value to write
+FFATOF          .EQU     FFATV+4       ; (2) byte offset of a FAT entry in its sector
+FFATCNT         .EQU     FFATOF+2      ; (1) FAT copies remaining (F32FATSET)
+FDIRLBA         .EQU     FFATCNT+1     ; (4) LBA of the sector holding a directory entry
+FDIRIDX         .EQU     FDIRLBA+4     ; (2) offset of that entry in the sector buffer
+FDIRFOUND       .EQU     FDIRIDX+2     ; (1) 0 = no slot, 1 = free slot, 2 = existing entry
+
 ; FAT32 root-directory traversal workspace.
-DCLST           .EQU     FWCNT+1       ; Current cluster, 4 bytes
+DCLST           .EQU     FDIRFOUND+1   ; Current cluster, 4 bytes
 DLBA            .EQU     DCLST+4       ; Current sector LBA, 4 bytes
 DWORK           .EQU     DLBA+4        ; Scratch dword
 DSEC            .EQU     DWORK+4       ; Sectors left in cluster
@@ -182,8 +198,9 @@ CRRWIN          .EQU     CRRSYNC+1    ; Sliding sync-byte window
 CRRBITS         .EQU     CRRWIN+1     ; Bits seen while searching sync
 CRRVAL          .EQU     CRRBITS+1    ; Temporary received bit/period
 CASPAD          .EQU     CRRVAL+1     ; (1) Unused padding (was CASMOT; see CASMOT at ENABLECTC above)
+SND_LEFT        .EQU     CASPAD+1     ; (2) PIT ticks left for a timed PSG tone (BASIC SOUND); 0 = no tone running
 
-BASIC_WRKSPC    .EQU     CASPAD+1
+BASIC_WRKSPC    .EQU     SND_LEFT+2
 
 TEMPSTACK       .EQU     BASIC_WRKSPC+$61                  ;  Top of BASIC line input buffer so is "free ram" when BASIC resets 
 

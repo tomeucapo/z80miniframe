@@ -126,7 +126,13 @@ SETTOP: DEC     HL              ; Back one byte
         LD      HL,BFREE        ; " Bytes free" message
         CALL    PRS             ; Output string
 
-WARMST: LD      SP,STACK        ; Temporary stack
+WARMST: LD      HL,(LSTRAM)     ; Rebuild string-space top and program
+        LD      BC,0-100        ; start: the firmware boot stack at
+        ADD     HL,BC           ; TEMPSTACK pushes down over STRSPC /
+        LD      (STRSPC),HL     ; BASTXT, corrupting them for a warm
+        LD      HL,PROGST+1     ; resume (SP then ended below ARREND
+        LD      (BASTXT),HL     ; and EVAL raised ?OM)
+        LD      SP,STACK        ; Temporary stack
 BRKRET: CALL    CLREG           ; Clear registers and stack
         JP      PRNTOK          ; Go to get command line
 
@@ -201,7 +207,7 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'S'+80H,"CREEN"
         .BYTE   'C'+80H,"OLOR"
         .BYTE   'L'+80H,"OCATE"
-        ;.BYTE   'C'+80H,"ALL"
+        .BYTE   'C'+80H,"ALL"
         .BYTE   'L'+80H,"INE"
         .BYTE   'C'+80H,"IRCLE"
         .BYTE   'L'+80H,"INES"
@@ -273,6 +279,10 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'R'+80H,"IGHT$"
         .BYTE   'M'+80H,"ID$"
         .BYTE   'T'+80H,"ICKS"
+        .BYTE   'S'+80H,"OUND"  ; Appended after TICKS: keeps all earlier token values
+        .BYTE   'L'+80H,"OAD"   ; FAT32 LOAD (appended after SOUND, same reason)
+        .BYTE   'S'+80H,"AVE"   ; FAT32 SAVE (appended after LOAD)
+        .BYTE   'B'+80H,"LOAD"  ; FAT32 BLOAD binary (highest token value)
         .BYTE   80H             ; End of list marker
 
 ; KEYWORD ADDRESS TABLE
@@ -304,7 +314,7 @@ WORDTB: .WORD   PEND
         .WORD   SCREEN             
         .WORD   COLOR
         .WORD   LOCATE
-        ;.WORD   CCALL
+        .WORD   CCALL
         .WORD   LINE
         .WORD   CIRCLE
         .WORD   LINES
@@ -325,38 +335,50 @@ WORDTB: .WORD   PEND
 
 ; RESERVED WORD TOKEN VALUES
 ; Update values is need if new tokens are added. For example if you add new keyword, increase all values after ZREM.
+; NOTE: CALL was commented out of WORDS/WORDTB from 2022 (c141225) without
+; adjusting these values, leaving every equate from ZCALL onwards one more
+; than the assembled tokens (breaking LET '=', TAB(/SPC(, STEP, functions).
+; CALL is now re-enabled above and the values below are sequential again:
+; if CALL is ever commented out again, decrement from ZPRINT onwards.
 ZEND    .EQU    080H            ; END
 ZFOR    .EQU    081H            ; FOR
 ZDATA   .EQU    083H            ; DATA
 ZGOTO   .EQU    088H            ; GOTO
 ZGOSUB  .EQU    08CH            ; GOSUB
-ZREM    .EQU    08EH            ; REM           
-ZPRINT  .EQU    0A3H            ; PRINT        
-ZNEW    .EQU    0A9H            ; NEW                         
-ZFILES  .EQU    0AAH            ; FILES
+ZREM    .EQU    08EH            ; REM
+ZCALL   .EQU    09BH            ; CALL
+ZPRINT  .EQU    0A4H            ; PRINT
+ZNEW    .EQU    0AAH            ; NEW
+ZFILES  .EQU    0ABH            ; FILES
 
-ZTAB    .EQU    0ABH            ; TAB
-ZTO     .EQU    0ACH            ; TO
-ZFN     .EQU    0ADH            ; FN
-ZSPC    .EQU    0AEH            ; SPC
-ZTHEN   .EQU    0AFH            ; THEN
-ZNOT    .EQU    0B0H            ; NOT
-ZSTEP   .EQU    0B1H            ; STEP
+ZTAB    .EQU    0ACH            ; TAB
+ZTO     .EQU    0ADH            ; TO
+ZFN     .EQU    0AEH            ; FN
+ZSPC    .EQU    0AFH            ; SPC
+ZTHEN   .EQU    0B0H            ; THEN
+ZNOT    .EQU    0B1H            ; NOT
+ZSTEP   .EQU    0B2H            ; STEP
 
-ZPLUS   .EQU    0B2H            ; +
-ZMINUS  .EQU    0B3H            ; -
-ZTIMES  .EQU    0B4H            ; *
-ZDIV    .EQU    0B5H            ; /
-ZOR     .EQU    0B8H            ; OR
-ZGTR    .EQU    0B9H            ; >
-ZEQUAL  .EQU    0BAH            ; =
-ZLTH    .EQU    0BBH            ; <
+ZPLUS   .EQU    0B3H            ; +
+ZMINUS  .EQU    0B4H            ; -
+ZTIMES  .EQU    0B5H            ; *
+ZDIV    .EQU    0B6H            ; /
+ZOR     .EQU    0B9H            ; OR
+ZGTR    .EQU    0BAH            ; >
+ZEQUAL  .EQU    0BBH            ; =
+ZLTH    .EQU    0BCH            ; <
 
-ZSGN    .EQU    0BCH            ; SGN
-ZPOINT  .EQU    0CFH            ; POINT
-ZLEFT   .EQU    0D7H            ; LEFT$
-ZMID    .EQU    0D9H            ; MID$
-ZTICKS  .EQU    0DAH            ; TICKS (highest token value)
+ZSGN    .EQU    0BDH            ; SGN
+ZPOINT  .EQU    0D0H            ; POINT
+ZLEFT   .EQU    0D8H            ; LEFT$
+ZMID    .EQU    0DAH            ; MID$
+ZTICKS  .EQU    0DBH            ; TICKS
+ZSOUND  .EQU    0DCH            ; SOUND (appended after TICKS so earlier
+                                ; tokens keep their values and saved
+                                ; programs stay compatible)
+ZLOAD   .EQU    0DDH            ; LOAD (appended after SOUND, same reason;
+ZSAVE   .EQU    0DEH            ; SAVE appended after LOAD;
+ZBLOAD  .EQU    0DFH            ; BLOAD is the highest token value)
 
 ; ARITHMETIC PRECEDENCE TABLE
 
@@ -648,7 +670,7 @@ PTRLP:  LD      H,D             ; Address to HL
         LD      A,(HL)          ; Get LSB of pointer
         INC     HL              ; To MSB of pointer
         OR      (HL)            ; Compare with MSB pointer
-        JP      Z,GETCMD        ; Get command line if end
+        JR      Z,SETPEND       ; Get command line if end
         INC     HL              ; To LSB of line number
         INC     HL              ; Skip line number
         INC     HL              ; Point to first byte in line
@@ -661,6 +683,13 @@ FNDEND: CP      (HL)            ; Found end of line?
         INC     HL
         LD      (HL),D          ; Save MSB of pointer
         JP      PTRLP           ; Do next line
+SETPEND:
+        LD      A,(FSECT)       ; LOAD sets this flag: finish via PRNTOK
+        OR      A               ; so the load ends with the usual "Ok"
+        JP      Z,GETCMD        ; Plain line entry: straight to GETCMD
+        XOR     A
+        LD      (FSECT),A
+        JP      PRNTOK
 
 SRCHLN: LD      HL,(BASTXT)     ; Start of program text
 SRCHLP: LD      B,H             ; BC = Address to look at
@@ -1058,7 +1087,7 @@ LSTLP3: LD      A,(HL)          ; Get next byte in line
 LSTLP3_NOTQ: DEC HL             ; Restore the byte
         LD      A,(HL)
         INC     HL
-        CP      ZTICKS+1        ; Above the last token (TICKS) a byte can
+        CP      ZBLOAD+1        ; Above the last token (BLOAD) a byte can
         JR      NC,LSTLP2       ; only be a literal graphic - output it
         SUB     ZEND-1          ; Find and output word
         LD      C,A             ; Token offset+1 to C
@@ -1200,6 +1229,14 @@ EXCUTE: CALL    GETCHR          ; Get key word
 IFJMP:  RET     Z               ; Go to RUNCNT if end of STMT
 ONJMP:  SUB     ZEND            ; Is it a token?
         JP      C,LET           ; No - try to assign it
+        CP      ZLOAD-ZEND      ; LOAD token (appended after SOUND) ?
+        JP      Z,LDJMP         ; Yes - dispatch it (not in WORDTB)
+        CP      ZSAVE-ZEND      ; SAVE token (appended after LOAD) ?
+        JP      Z,SVJMP         ; Yes - dispatch it (not in WORDTB)
+        CP      ZBLOAD-ZEND     ; BLOAD token (appended after SAVE) ?
+        JP      Z,BLDJMP        ; Yes - dispatch it (not in WORDTB)
+        CP      ZSOUND-ZEND     ; SOUND token (appended after TICKS) ?
+        JP      Z,SNDJMP        ; Yes - dispatch it (not in WORDTB)
         CP      ZFILES+1-ZEND   ; END to FILES ?
         JP      NC,SNERR        ; Not a key word - ?SN Error
         RLCA                    ; Double it
@@ -1225,6 +1262,22 @@ GETCHR: INC     HL              ; Point to next character
         INC     A               ; Test for zero - Leave carry
         DEC     A               ; Z if Null
         RET
+
+SNDJMP: LD      BC,SOUND        ; SOUND statement dispatch (its token was
+        PUSH    BC              ; appended after TICKS, so it has no WORDTB
+        JP      GETCHR          ; entry; same jump as the WORDTB path above)
+
+LDJMP:  LD      BC,DLOAD        ; LOAD statement dispatch (token appended
+        PUSH    BC              ; after SOUND, so it has no WORDTB entry)
+        JP      GETCHR
+
+SVJMP:  LD      BC,DSAVE        ; SAVE statement dispatch (token appended
+        PUSH    BC              ; after LOAD, so it has no WORDTB entry)
+        JP      GETCHR
+
+BLDJMP: LD      BC,BINLOAD      ; BLOAD statement dispatch (token appended
+        PUSH    BC              ; after SAVE, so it has no WORDTB entry)
+        JP      GETCHR
 
 RESTOR: EX      DE,HL           ; Save code string address
         LD      HL,(BASTXT)     ; Point to start of program
@@ -1972,6 +2025,8 @@ FNOFST: LD      B,0             ; Get address of function
         JP      C,FNVAL         ; No - Do function
         CP      2*(ZTICKS-ZSGN) ; Adj' TICKS ?
         JP      Z,FNVAL         ; Yes - numeric function appended after MID$
+        CP      2*(ZSOUND-ZSGN) ; Adj' SOUND ?
+        JP      Z,SNERR         ; SOUND is a statement, not a function
         CALL    OPNPAR          ; Evaluate expression  (X,...
         CALL    CHKSYN          ; Make sure ',' follows
         .BYTE      ','
@@ -4478,16 +4533,15 @@ CHKCLR: and     A               ; is it 0?
         RET    
 
 CCALL:  CALL    GETNUM          ; Get memory address
-        CALL    DEINT           ; Get integer -32768 to 3276
-        
-        LD      HL, RETCALL
-        LD      B, L
-        LD      C, H       
-        EX      DE, HL
+        CALL    DEINT           ; Get integer -32768 to 32767
 
-        PUSH    BC
+        PUSH    HL              ; Save code pointer (RUNCNT needs it on return)
+        LD      HL, RETCALL
+        PUSH    HL              ; Return address for the called routine
+        EX      DE, HL
         JP      (HL)
-RETCALL:        
+RETCALL:
+        POP     HL              ; Restore code pointer
         RET
 
 PPSET:  call    CHKG2M          ; check if in G2 mode
@@ -4700,8 +4754,8 @@ CLOAD_START:
         call    CASRDFILE
         jp      C,CLOAD_IOERR
         ld      (PROGND),DE
-        call    RUNFST
-        ret
+        jp      RUNFST          ; tail jump like RUN (see DLOAD): CALL+RET
+                                ; would pop CLREG's 0 sentinel and reset
 
 CLOAD_IOERR:
         call    CLRPTR          ; Do not leave a partially loaded program
@@ -4712,6 +4766,388 @@ CLOAD_IOERR:
 FILES:
         LD      B,F32DIRSVC
         RST     $20
+        RET
+
+; LOAD "name" -- load a BASIC program (raw tokenised image, as stored
+; by SAVE below) from the FAT32 root directory, WITHOUT executing it
+; (like MSX LOAD without ,R; run it afterwards with RUN).  A name
+; without an extension defaults to .BAS.  Disk LOAD, unlike CLOAD.
+DLOAD:  DEC     HL
+        CALL    GETCHR
+        JP      Z,SNERR         ; a filename is required
+        CALL    EVAL
+        CALL    CHKFN1
+        DEC     HL
+        CALL    GETCHR
+        JP      NZ,SNERR        ; reject trailing text
+        LD      HL,(DKNMPT)
+        LD      A,(DKLNPT)
+        CALL    CVT83
+        JP      C,FCERR         ; bad 8.3 name
+        LD      HL,(BASTXT)
+        LD      (FPTR),HL
+        LD      HL,(LSTRAM)
+        LD      DE,(BASTXT)
+        OR      A
+        SBC     HL,DE
+        LD      (FLEN),HL       ; capacity above the program area
+        LD      B,F32LOADSVC
+        RST     $20
+        JP      C,DLOADERR
+        LD      DE,(FLEN)
+        LD      A,D
+        OR      E
+        JR      NZ,DLOADSET
+        LD      HL,(BASTXT)     ; zero-length file: empty program image
+        LD      (HL),0
+        INC     HL
+        LD      (HL),0
+        INC     HL
+        LD      (PROGND),HL
+        LD      A,1
+        LD      (FSECT),A       ; SETPTR: finish via PRNTOK ("Ok")
+        JP      SETPTR
+DLOADSET:
+        LD      HL,(BASTXT)
+        LD      DE,(FLEN)
+        ADD     HL,DE
+        LD      (PROGND),HL
+        LD      A,1
+        LD      (FSECT),A       ; SETPTR: finish via PRNTOK ("Ok")
+        JP      SETPTR          ; relink line pointers and return to the
+                                ; prompt WITHOUT executing, like MSX LOAD
+                                ; without ,R; JP not CALL because
+                                ; SETPTR/RUNFST resets the stack (CLREG)
+
+; SAVE "name" -- save the BASIC program in memory (raw tokenised
+; image) as a file in the FAT32 root directory, overwriting any
+; existing file of the same name.  This is a disk SAVE, unlike CSAVE.
+DSAVE:  DEC     HL
+        CALL    GETCHR
+        JP      Z,SNERR         ; a filename is required
+        CALL    EVAL
+        CALL    CHKFN1
+        DEC     HL
+        CALL    GETCHR
+        JP      NZ,SNERR        ; reject trailing text
+        PUSH    HL              ; save code pointer across the service call
+        LD      HL,(DKNMPT)
+        LD      A,(DKLNPT)
+        CALL    CVT83
+        JR      NC,DSAVESET
+        POP     HL
+        JP      FCERR           ; bad 8.3 name
+DSAVESET:
+        LD      HL,(BASTXT)
+        LD      (FPTR),HL
+        LD      HL,(PROGND)
+        LD      DE,(BASTXT)
+        OR      A
+        SBC     HL,DE
+        LD      (FLEN),HL       ; program length in bytes
+        LD      B,F32SAVESVC
+        RST     $20
+        POP     HL
+        JP      C,DIOERR
+        RET
+
+; BLOAD "name",address -- load a binary file from the FAT32 root
+; directory into RAM at address (e.g. a binary saved from the monitor
+; with W, then started with CALL address).  The destination must be
+; at or above the program area and below the $FE00 sector buffer.
+BINLOAD:
+        DEC     HL
+        CALL    GETCHR
+        JP      Z,SNERR         ; a filename is required
+        CALL    EVAL
+        CALL    CHKFN1
+        DEC     HL
+        CALL    GETCHR          ; A = ',' for CHKSYN
+        CALL    CHKSYN
+        defb    ','
+        PUSH    HL              ; save code pointer across CVT83 below
+        LD      HL,(DKNMPT)
+        LD      A,(DKLNPT)
+        CALL    CVT83           ; convert now: the address expression
+                                ; evaluation may reuse the string pool
+        JR      NC,BINLOADADDR
+        POP     HL
+        JP      FCERR           ; bad 8.3 name
+BINLOADADDR:
+        POP     HL
+        CALL    GETNUM          ; destination address expression
+        CALL    DEINT           ; DE = address
+        DEC     HL
+        CALL    GETCHR
+        JP      NZ,SNERR        ; reject trailing text
+        PUSH    HL              ; save code pointer across the service call
+        LD      HL,(BASTXT)
+        CALL    CPDEHL          ; HL = program base, DE = address
+        JR      C,BINLDOK       ; address > base
+        JR      Z,BINLDOK       ; address == base
+        JR      BINLDERR        ; address below the program area
+BINLDOK:
+        LD      A,D
+        CP      $FE
+        JR      NC,BINLDERR     ; destination in the sector buffer
+        LD      (FPTR),DE
+        LD      HL,$FE00
+        OR      A
+        SBC     HL,DE
+        LD      (FLEN),HL       ; capacity up to the sector buffer
+        LD      B,F32LOADSVC
+        RST     $20
+        POP     HL
+        JP      C,BINLOADERR    ; do not CLRPTR: a failed BLOAD (e.g.
+        RET                     ; not found) must keep the BASIC program
+BINLOADERR:
+        LD      E,IO
+        JP      ERROR
+BINLDERR:
+        POP     HL
+        JP      FCERR
+
+DIOERR: LD      E,IO
+        JP      ERROR
+
+DLOADERR:
+        CALL    CLRPTR          ; do not leave a partially loaded program
+        LD      E,IO
+        JP      ERROR
+
+; Convert HL(ptr)/A(len) to FNAME (11-byte 8.3, space padded and
+; upper-cased; extension defaults to BAS when no dot is present).
+; Carry set if the name is invalid.  TMPBFR1 holds the base/ext
+; character counts, TMPBFR4 the "dot seen" flag.
+CVT83:: LD      C,A
+        LD      DE,FNAME
+        LD      B,11
+        LD      A,' '
+        PUSH    HL
+CVT83FL:LD      (DE),A
+        INC     DE
+        DJNZ    CVT83FL
+        POP     HL
+        XOR     A
+        LD      (TMPBFR1),A
+        LD      (TMPBFR1+1),A
+        LD      (TMPBFR4),A
+        LD      A,C
+        LD      B,A             ; B = characters remaining
+        LD      DE,FNAME
+CVT83LP:
+        LD      A,B
+        OR      A
+        JR      Z,CVT83DONE
+        LD      A,(HL)
+        INC     HL
+        LD      C,A
+        CP      'a'
+        JR      C,CVT83UPD
+        CP      'z'+1
+        JR      NC,CVT83UPD
+        SUB     'a'-'A'
+        LD      C,A
+CVT83UPD:
+        LD      A,C
+        CP      '.'
+        JR      Z,CVT83DOT
+        CALL    F32CHOK
+        JR      NC,CVT83BAD
+        LD      A,(TMPBFR4)
+        OR      A
+        JR      NZ,CVT83EXT
+        LD      A,(TMPBFR1)
+        CP      8
+        JR      NC,CVT83BAD
+        INC     A
+        LD      (TMPBFR1),A
+        LD      A,C
+        LD      (DE),A
+        INC     DE
+        JR      CVT83NEXT
+CVT83EXT:
+        LD      A,(TMPBFR1+1)
+        CP      3
+        JR      NC,CVT83BAD
+        INC     A
+        LD      (TMPBFR1+1),A
+        LD      A,C
+        LD      (DE),A
+        INC     DE
+        JR      CVT83NEXT
+CVT83DOT:
+        LD      A,(TMPBFR4)
+        OR      A
+        JR      NZ,CVT83BAD
+        LD      A,(TMPBFR1)
+        OR      A
+        JR      Z,CVT83BAD
+        LD      A,1
+        LD      (TMPBFR4),A
+        LD      DE,FNAME+8
+CVT83NEXT:
+        DEC     B
+        JR      CVT83LP
+CVT83DONE:
+        LD      A,(TMPBFR1)
+        OR      A
+        JR      Z,CVT83BAD
+        LD      A,(TMPBFR4)
+        OR      A
+        JR      NZ,CVT83OK
+        LD      HL,FNAME+8
+        LD      (HL),'B'
+        INC     HL
+        LD      (HL),'A'
+        INC     HL
+        LD      (HL),'S'
+CVT83OK:
+        XOR     A
+        RET
+CVT83BAD:
+        SCF
+        RET
+
+; A = character; carry set if valid in an 8.3 name.  Clobbers A only.
+F32CHOK:
+        CP      '0'
+        JR      C,F32CHNO
+        CP      '9'+1
+        JR      C,F32CHYES
+        CP      'A'
+        JR      C,F32CHPUN
+        CP      'Z'+1
+        JR      C,F32CHYES
+F32CHPUN:
+        CP      '-'
+        JR      Z,F32CHYES
+        CP      '_'
+        JR      Z,F32CHYES
+        CP      '$'
+        JR      Z,F32CHYES
+        CP      '#'
+        JR      Z,F32CHYES
+        CP      '%'
+        JR      Z,F32CHYES
+        CP      '&'
+        JR      Z,F32CHYES
+        CP      '('
+        JR      Z,F32CHYES
+        CP      ')'
+        JR      Z,F32CHYES
+        CP      '!'
+        JR      Z,F32CHYES
+        CP      '@'
+        JR      Z,F32CHYES
+        CP      '^'
+        JR      Z,F32CHYES
+        CP      '~'
+        JR      Z,F32CHYES
+        CP      '`'
+        JR      Z,F32CHYES
+        CP      '{'
+        JR      Z,F32CHYES
+        CP      '}'
+        JR      Z,F32CHYES
+F32CHNO:
+        XOR     A
+        RET
+F32CHYES:
+        SCF
+        RET
+
+; SOUND freq,duration -- start a PSG tone on channel A, without blocking.
+;   freq     : frequency in Hz (AY period = 125000/freq for the 2 MHz PSG
+;              clock, truncated to 1..4095, i.e. ~31 Hz minimum and a
+;              period of 1 for very high frequencies)
+;   duration : seconds, fractions allowed (0.5 = half a second). The tone
+;              is timed in 20 ms PIT ticks by the PIT IRQ (PSG_TONE), so
+;              BASIC keeps running while it sounds.
+;   duration = 0 -> all PSG sound off immediately (freq is ignored).
+; Negative values, freq = 0 with duration > 0, and durations over
+; ~655 seconds (32767 ticks) raise ?FC.
+SOUND:  CALL    GETNUM          ; freq -> FPREG
+        PUSH    HL              ; Save code pointer (LDIR clobbers HL)
+        LD      HL,FPREG
+        LD      DE,TMPBFR1      ; Keep freq FP in TMPBFR1..TMPBFR4
+        LD      BC,4
+        LDIR
+        POP     HL
+        CALL    CHKSYN          ; Make sure ',' follows
+        .BYTE   ','
+        CALL    GETNUM          ; duration -> FPREG
+        CALL    TSTSGN
+        JP      M,FCERR         ; Negative duration -> ?FC
+        LD      A,(FPEXP)       ; Duration zero? (exponent byte)
+        OR      A
+        JP      Z,SNDOFF        ; Yes -> silence all sound
+        ; Ticks = duration*50 + 0.5, rounded to the nearest 20 ms tick.
+        ; MULT/DIV pop their operand from the stack and RETurn to the
+        ; address pushed under it (same trick as DIV10 and TICKS).
+        PUSH    HL              ; Code pointer, restored at SND_MULDONE
+        LD      HL,SND_MULDONE
+        PUSH    HL
+        CALL    STAKFP          ; Push duration FP
+        LD      BC,8648H        ; BCDE = 50.0
+        LD      DE,0000H
+        CALL    FPBCDE          ; FPREG = 50.0
+        JP      MULT            ; FPREG = duration * 50
+SND_MULDONE:
+        POP     HL              ; Restore code pointer
+        PUSH    HL
+        CALL    ROUND           ; Add 0.5 (round to nearest tick)
+        POP     HL
+        CALL    DEINT           ; DE = ticks (?FC if over 32767)
+        LD      A,D
+        OR      E
+        JR      NZ,SND_TICKSOK
+        LD      DE,1            ; A non-zero duration lasts >= 1 tick
+SND_TICKSOK:
+        LD      (TMPBFR5),DE    ; Ticks live in the TMPBFR5 word
+        PUSH    HL
+        LD      HL,TMPBFR1
+        CALL    PHLTFP          ; FPREG = freq
+        POP     HL
+        CALL    TSTSGN
+        JP      M,FCERR         ; Negative freq -> ?FC
+        JP      Z,FCERR         ; Zero freq (duration > 0) -> ?FC
+        LD      BC,9174H        ; BCDE = 125000.0
+        LD      DE,2400H
+        CALL    FPBCDE          ; FPREG = 125000.0 (HL = code pointer kept)
+        PUSH    HL              ; Code pointer, restored at SND_DIVDONE
+        LD      HL,SND_DIVDONE
+        PUSH    HL
+        CALL    STAKFP          ; Push 125000.0 FP
+        LD      HL,TMPBFR1
+        CALL    PHLTFP          ; FPREG = freq (divisor)
+        JP      DIV             ; FPREG = 125000 / freq
+SND_DIVDONE:
+        POP     HL              ; Restore code pointer
+        CALL    DEINT           ; DE = AY period (truncated)
+        LD      A,D
+        OR      E
+        JR      NZ,SND_PERCHK
+        LD      DE,1            ; Period 0 (very high freq) -> 1
+        JR      SND_PEROK
+SND_PERCHK:
+        LD      A,D
+        CP      10H             ; Period over 4095?
+        JR      C,SND_PEROK
+        LD      DE,4095         ; Clamp to the longest AY period
+SND_PEROK:
+        PUSH    HL              ; Save code pointer across RST $20
+        LD      HL,(TMPBFR5)    ; HL = ticks, DE = period
+        LD      B,PSGSND
+        RST     $20
+        POP     HL
+        RET
+SNDOFF: PUSH    HL
+        LD      HL,0            ; Ticks = 0 -> PSG_TONE silences all
+        LD      DE,0
+        LD      B,PSGSND
+        RST     $20
+        POP     HL
         RET
 
 ; check that a disk/file name follows

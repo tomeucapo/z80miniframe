@@ -25,7 +25,7 @@ include "svcroutine.inc"
                 extern PIT_INIT, PIT_RESET
                 endif
                 extern KB_INIT
-                extern PSG_INIT, CHIMPSOUND
+                extern PSG_INIT, CHIMPSOUND, PSG_OFF
                 extern VDP_INIT, VDP_BLINK_CURSOR, BUFF_PUTC, KB_KEYSCAN
 
                 extern CON_PRINT, CON_PUTC, CON_CKINCHAR, CON_GETCHAR
@@ -203,6 +203,20 @@ INT_HND_PIT:   DI
                INC    HL
                INC    (HL)
 PIT_TK_DONE:
+
+                ; PSG tone countdown for BASIC SOUND: decrement the
+                ; ticks left (SND_LEFT); silence the PSG on expiry.
+                LD     HL,(SND_LEFT)
+                LD     A,L
+                OR     H
+                JR     Z,PIT_SND_DONE   ; No tone running
+                DEC    HL
+                LD     (SND_LEFT),HL
+                LD     A,L
+                OR     H
+                JR     NZ,PIT_SND_DONE  ; Tone still running
+                CALL   PSG_OFF          ; Expired: silence all channels
+PIT_SND_DONE:
 
                ; Blink text cursor and D1 LED together every 0.5 seconds.
                ; PIT ticks ~20ms; count 25 ticks = 0.5s.
