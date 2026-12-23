@@ -670,7 +670,7 @@ PTRLP:  LD      H,D             ; Address to HL
         LD      A,(HL)          ; Get LSB of pointer
         INC     HL              ; To MSB of pointer
         OR      (HL)            ; Compare with MSB pointer
-        JP      Z,GETCMD        ; Get command line if end
+        JR      Z,SETPEND       ; Get command line if end
         INC     HL              ; To LSB of line number
         INC     HL              ; Skip line number
         INC     HL              ; Point to first byte in line
@@ -683,6 +683,13 @@ FNDEND: CP      (HL)            ; Found end of line?
         INC     HL
         LD      (HL),D          ; Save MSB of pointer
         JP      PTRLP           ; Do next line
+SETPEND:
+        LD      A,(FSECT)       ; LOAD sets this flag: finish via PRNTOK
+        OR      A               ; so the load ends with the usual "Ok"
+        JP      Z,GETCMD        ; Plain line entry: straight to GETCMD
+        XOR     A
+        LD      (FSECT),A
+        JP      PRNTOK
 
 SRCHLN: LD      HL,(BASTXT)     ; Start of program text
 SRCHLP: LD      B,H             ; BC = Address to look at
@@ -4797,15 +4804,19 @@ DLOAD:  DEC     HL
         LD      (HL),0
         INC     HL
         LD      (PROGND),HL
+        LD      A,1
+        LD      (FSECT),A       ; SETPTR: finish via PRNTOK ("Ok")
         JP      SETPTR
 DLOADSET:
         LD      HL,(BASTXT)
         LD      DE,(FLEN)
         ADD     HL,DE
         LD      (PROGND),HL
+        LD      A,1
+        LD      (FSECT),A       ; SETPTR: finish via PRNTOK ("Ok")
         JP      SETPTR          ; relink line pointers and return to the
-                                ; prompt (GETCMD) WITHOUT executing, like
-                                ; MSX LOAD without ,R; JP not CALL because
+                                ; prompt WITHOUT executing, like MSX LOAD
+                                ; without ,R; JP not CALL because
                                 ; SETPTR/RUNFST resets the stack (CLREG)
 
 ; SAVE "name" -- save the BASIC program in memory (raw tokenised
