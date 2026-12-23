@@ -21,7 +21,7 @@
                 include "fat32.inc"
 
                 extern CF_READ_SECTOR, CF_WRITE_SECTOR, CF_FLUSH
-                extern CF_INIT, CON_PRINT, CON_PUTC, CON_NL
+                extern CF_INIT, CON_PRINT, CON_PUTC, CON_NL, DIV_16_16
                 public F32MNT
                 public F32DIR
                 public F32LOAD, F32SAVE
@@ -1728,8 +1728,72 @@ F32DEX:
 F32DOUT:
                 LD      HL,DNAME
                 CALL    CON_PRINT
+                LD      HL,F32DSPC
+                CALL    CON_PRINT
+                LD      HL,(DPTR)       ; Entry byte 28: file size (32-bit LE)
+                LD      DE,28
+                ADD     HL,DE
+                LD      DE,FSIZE
+                CALL    F32CP4
+                CALL    F32DPRSIZE
                 CALL    CON_NL
                 RET
+
+;; Print FSIZE as unsigned decimal (no leading zeros, "0" for empty).
+;; FSIZE is divided in place by 10, most significant byte first: each
+;; step divides rem*256+byte (< 2560) with DIV_16_16. Digits are pushed
+;; on the stack and printed back in order. Clobbers A,B,C,D,E,H,L.
+F32DPRSIZE:
+                XOR     A
+                LD      (DSZCNT),A
+F32DSZ_DIG:
+                XOR     A
+                LD      (DSZREM),A      ; Remainder starts at 0
+                LD      A,4
+                LD      (DSZIDX),A
+                LD      HL,FSIZE+3
+F32DSZ_BYTE:
+                LD      A,(DSZREM)      ; Dividend AC = rem*256 + byte
+                LD      C,(HL)
+                PUSH    HL              ; DIV_16_16 destroys HL
+                LD      DE,10
+                CALL    DIV_16_16       ; AC = quotient (<256), HL = remainder
+                POP     HL
+                LD      (HL),C          ; Quotient byte back in place
+                LD      A,L
+                LD      (DSZREM),A
+                DEC     HL
+                LD      A,(DSZIDX)
+                DEC     A
+                LD      (DSZIDX),A
+                JR      NZ,F32DSZ_BYTE
+                LD      A,(DSZREM)
+                ADD     A,'0'
+                PUSH    AF
+                LD      A,(DSZCNT)
+                INC     A
+                LD      (DSZCNT),A
+                LD      HL,FSIZE        ; Value divided down to zero yet?
+                LD      A,(HL)
+                INC     HL
+                OR      (HL)
+                INC     HL
+                OR      (HL)
+                INC     HL
+                OR      (HL)
+                JR      NZ,F32DSZ_DIG
+                LD      A,(DSZCNT)      ; At least one digit (the 0 above)
+                LD      B,A
+F32DSZ_OUT:
+                POP     AF
+                PUSH    BC              ; CON_PUTC may clobber B
+                CALL    CON_PUTC
+                POP     BC
+                DJNZ    F32DSZ_OUT
+                RET
+
+F32DSPC:
+                .BYTE   "  ",0
 
 F32DMSG:
                 .BYTE   CR,LF,"Root directory:",CR,LF,0

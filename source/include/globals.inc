@@ -189,9 +189,12 @@ DSEC            .EQU     DWORK+4       ; Sectors left in cluster
 DIDX            .EQU     DSEC+1        ; Directory entries left in sector
 DPTR            .EQU     DIDX+1        ; Current directory entry pointer
 DNAME           .EQU     DPTR+2        ; Printable 8.3 name buffer
+DSZIDX          .EQU     DNAME+13      ; (1) Byte loop index while printing a file size in F32DIR
+DSZREM          .EQU     DSZIDX+1      ; (1) Remainder of the running /=10 in F32DIR
+DSZCNT          .EQU     DSZREM+1      ; (1) Digits found while printing a file size in F32DIR
 
 ; Cassette writer workspace
-CASREM          .EQU     DNAME+13      ; Remaining data bytes (16-bit)
+CASREM          .EQU     DSZCNT+1      ; Remaining data bytes (16-bit)
 CDPTR           .EQU     CASREM+2      ; Next data byte to write
 CFNPTR          .EQU     CDPTR+2       ; BASIC filename string pointer
 CFLEN           .EQU     CFNPTR+2      ; Filename length, capped at 8

@@ -70,7 +70,7 @@ implement a filesystem.
 The FAT32 support validates a FAT32 superfloppy or a primary MBR partition
 (`0x0B`/`0x0C`/`0x1B`/`0x1C`) and lists its root directory in BASIC with `FILES`. The BASIC
 statement invokes the directory routine through the firmware `RST $20`
-service dispatcher. Names are displayed in 8.3 format. BASIC `LOAD "name"`
+service dispatcher. Names are displayed in 8.3 format, followed by the file size in bytes. BASIC `LOAD "name"`
 loads a tokenised BASIC program from the root directory without executing
 it (run it with `RUN`), `SAVE "name"` writes the current program
 (overwriting any existing file of the same 8.3 name), and
