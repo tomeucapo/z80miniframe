@@ -282,7 +282,8 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'S'+80H,"OUND"  ; Appended after TICKS: keeps all earlier token values
         .BYTE   'L'+80H,"OAD"   ; FAT32 LOAD (appended after SOUND, same reason)
         .BYTE   'S'+80H,"AVE"   ; FAT32 SAVE (appended after LOAD)
-        .BYTE   'B'+80H,"LOAD"  ; FAT32 BLOAD binary (highest token value)
+        .BYTE   'B'+80H,"LOAD"  ; FAT32 BLOAD binary
+        .BYTE   'K'+80H,"ILL"   ; KILL "name" (appended after BLOAD, same reason)
         .BYTE   80H             ; End of list marker
 
 ; KEYWORD ADDRESS TABLE
@@ -378,7 +379,9 @@ ZSOUND  .EQU    0DCH            ; SOUND (appended after TICKS so earlier
                                 ; programs stay compatible)
 ZLOAD   .EQU    0DDH            ; LOAD (appended after SOUND, same reason;
 ZSAVE   .EQU    0DEH            ; SAVE appended after LOAD;
-ZBLOAD  .EQU    0DFH            ; BLOAD is the highest token value)
+ZBLOAD  .EQU    0DFH            ; BLOAD (appended after SAVE, same reason)
+ZKILL   .EQU    0E0H            ; KILL (appended after BLOAD, same reason;
+                                ; BLOAD stays the highest token of saved programs)
 
 ; ARITHMETIC PRECEDENCE TABLE
 
@@ -926,7 +929,25 @@ TTYLIN: LD      HL,BUFFER       ; Get a line by character
         LD      B,1             ; Set buffer as empty
         XOR     A
         LD      (NULFLG),A      ; Clear null flag
-MORINP: CALL    CLOTST          ; Get character and test ^O
+        LD      (FKEYPTR),A     ; No F-key macro in progress on a new line
+        LD      (FKEYPTR+1),A
+MORINP: LD      DE,(FKEYPTR)    ; F-key macro being fed? (HL = buffer ptr)
+        LD      A,D
+        OR      E
+        JR      Z,MORINP_KEY    ; No: read a real key below
+        LD      A,(DE)
+        INC     DE
+        LD      (FKEYPTR),DE
+        OR      A
+        JR      NZ,MORINP_MACRO ; Feed this char as if typed
+        LD      DE,0            ; Terminator: clear the macro pointer
+        LD      (FKEYPTR),DE
+        JR      MORINP_KEY
+MORINP_MACRO:
+        LD      C,A             ; Skip CLOTST/NULFLG, process char direct
+        JP      PROCES
+MORINP_KEY:
+        CALL    CLOTST          ; Get character and test ^O
         LD      C,A             ; Save character in C
         CP      DEL             ; Delete character?
         JP      Z,DODEL         ; Yes - Process it
@@ -964,6 +985,24 @@ PROCES: LD      A,C             ; Get character
         JP      Z,CURINP
         CP      CUR_RT
         JP      Z,CURINP
+        CP      FN_F1           ; F1..F8? Start feeding its quick macro
+        JP      C,PUTBUF        ; (see MORINP); the F-key itself is
+        CP      FN_F8+1         ; not stored in the buffer
+        JP      NC,PUTBUF
+        PUSH    HL              ; HL = buffer pointer
+        SUB     FN_F1           ; Index 0..7
+        ADD     A,A
+        LD      E,A
+        LD      D,0
+        LD      HL,FK_TBL
+        ADD     HL,DE
+        LD      A,(HL)
+        LD      (FKEYPTR),A
+        INC     HL
+        LD      A,(HL)
+        LD      (FKEYPTR+1),A
+        POP     HL
+        JP      MORINP
         JP      PUTBUF          ; Put in buffer. Byte 18 here is the C=
                                 ; graphic for E, so the old ^R line
                                 ; reprint is no longer recognised.
@@ -985,6 +1024,20 @@ OUTIT:  CALL    OUTC            ; Output the character entered
 OUTNBS: CALL    OUTC            ; Output bell and back over it
         LD      A,BKSP          ; Set back space
         JP      OUTIT           ; Output it and get more
+
+; Quick functions for F1..F8 while typing a line (see PROCES/MORINP):
+; each string is fed through the input loop as if typed, CR included
+; where it should execute at once. F3/F4 stop after the opening quote
+; so the file name can be typed next. F8 (NEW) discards the program.
+FK_TBL: .WORD   FK1,FK2,FK3,FK4,FK5,FK6,FK7,FK8
+FK1:    .BYTE   "RUN", CR, 0
+FK2:    .BYTE   "LIST", CR, 0
+FK3:    .BYTE   "LOAD ", '"', 0
+FK4:    .BYTE   "SAVE ", '"', 0
+FK5:    .BYTE   "FILES", CR, 0
+FK6:    .BYTE   "CONT", CR, 0
+FK7:    .BYTE   "CLS", CR, 0
+FK8:    .BYTE   "NEW", CR, 0
 
 CPDEHL: LD      A,H             ; Get H
         SUB     D               ; Compare with D
@@ -1026,6 +1079,11 @@ DINPOS: POP     AF              ; Restore character
         RET
 
 CLOTST: CALL    GETINP          ; Get input character
+        CP      FN_F1           ; F1..F8 ($80-$87) keep bit 7 so that
+        JR      C,CLOTST_STRIP  ; GETLIN can recognise them (see PROCES)
+        CP      FN_F8+1
+        RET     C
+CLOTST_STRIP:
         AND     01111111B       ; Strip bit 7
         CP      CTRLO           ; Is it control "O"?
         RET     NZ              ; No don't flip flag
@@ -1087,7 +1145,7 @@ LSTLP3: LD      A,(HL)          ; Get next byte in line
 LSTLP3_NOTQ: DEC HL             ; Restore the byte
         LD      A,(HL)
         INC     HL
-        CP      ZBLOAD+1        ; Above the last token (BLOAD) a byte can
+        CP      ZKILL+1         ; Above the last token (KILL) a byte can
         JR      NC,LSTLP2       ; only be a literal graphic - output it
         SUB     ZEND-1          ; Find and output word
         LD      C,A             ; Token offset+1 to C
@@ -1235,6 +1293,8 @@ ONJMP:  SUB     ZEND            ; Is it a token?
         JP      Z,SVJMP         ; Yes - dispatch it (not in WORDTB)
         CP      ZBLOAD-ZEND     ; BLOAD token (appended after SAVE) ?
         JP      Z,BLDJMP        ; Yes - dispatch it (not in WORDTB)
+        CP      ZKILL-ZEND      ; KILL token (appended after BLOAD) ?
+        JP      Z,KILLJMP       ; Yes - dispatch it (not in WORDTB)
         CP      ZSOUND-ZEND     ; SOUND token (appended after TICKS) ?
         JP      Z,SNDJMP        ; Yes - dispatch it (not in WORDTB)
         CP      ZFILES+1-ZEND   ; END to FILES ?
@@ -1277,6 +1337,10 @@ SVJMP:  LD      BC,DSAVE        ; SAVE statement dispatch (token appended
 
 BLDJMP: LD      BC,BINLOAD      ; BLOAD statement dispatch (token appended
         PUSH    BC              ; after SAVE, so it has no WORDTB entry)
+        JP      GETCHR
+
+KILLJMP: LD     BC,DKILL       ; KILL statement dispatch (token appended
+        PUSH    BC              ; after BLOAD, so it has no WORDTB entry)
         JP      GETCHR
 
 RESTOR: EX      DE,HL           ; Save code string address
@@ -4850,6 +4914,36 @@ DSAVESET:
         POP     HL
         JP      C,DIOERR
         RET
+
+; KILL "name" -- delete a file from the FAT32 root directory (mark its
+; entry deleted and free its cluster chain), like MSX KILL. A name
+; without an extension defaults to .BAS (CVT83, as in LOAD/SAVE).
+; Not found or I/O error -> ?IO. Success comes back as FDIRFOUND=2
+; because the RST $20 trampoline restores AF, so carry/A from the
+; service routine do not reach this handler.
+DKILL:  DEC     HL
+        CALL    GETCHR
+        JP      Z,SNERR         ; a filename is required
+        CALL    EVAL
+        CALL    CHKFN1
+        DEC     HL
+        CALL    GETCHR
+        JP      NZ,SNERR        ; reject trailing text
+        PUSH    HL              ; save code pointer across the service call
+        LD      HL,(DKNMPT)
+        LD      A,(DKLNPT)
+        CALL    CVT83
+        JR      NC,DKILLSET
+        POP     HL
+        JP      FCERR           ; bad 8.3 name
+DKILLSET:
+        LD      B,F32DELSVC
+        RST     $20
+        POP     HL
+        LD      A,(FDIRFOUND)
+        CP      2
+        RET     Z               ; Deleted
+        JP      DIOERR          ; ?IO: not found / read / write error
 
 ; BLOAD "name",address -- load a binary file from the FAT32 root
 ; directory into RAM at address (e.g. a binary saved from the monitor

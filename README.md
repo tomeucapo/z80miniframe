@@ -57,6 +57,8 @@ The two C64 `CRSR` keys move the text cursor around the screen, as on a Commodor
 
 The BASIC function `GETKEY(n)` waits for a key press and returns its ASCII code. `GETKEY(0)` waits forever; `GETKEY(n)` with `n` from 1 to 255 waits at most `n` seconds and returns `0` if no key was pressed in that time. The timeout is measured with the 8253 PIT tick (one tick every 20 ms, 50 per second) on the Z80AIO target; `n` is an integer number of seconds, so fractions are truncated (`GETKEY(0.5)` behaves like `GETKEY(0)`). The BASIC function `TICKS(0)` (the argument is a dummy, as with `POS(0)`) returns the current value of that same PIT tick counter as an unsigned 16-bit number (0 to 65535, wrapping every ~1310.7 seconds); for example, `DT=TICKS(0)-T0: IF DT<0 THEN DT=DT+65536` gives the ticks elapsed since `T0=TICKS(0)`, and seconds are `ticks/50`.
 
+The four C64 function keys are quick keys while typing a line in BASIC: unshifted they are `F1`, `F3`, `F5` and `F7`, and with `SHIFT` they give `F2`, `F4`, `F6` and `F8`. Pressing one feeds its string as if typed: `F1` is `RUN` plus Enter, `F2` is `LIST` plus Enter, `F3` is `LOAD "` and `F4` is `SAVE "` (type the file name and Enter next), `F5` is `FILES` plus Enter, `F6` is `CONT` plus Enter, `F7` is `CLS` plus Enter and `F8` is `NEW` plus Enter (note that `NEW` discards the current program). A program can also poll them with `GETKEY`, which returns 128 to 135 for `F1` to `F8`; no on-screen function-key bar is shown.
+
 The BASIC statement `SOUND freq,duration` starts a tone on AY-3-8910 channel A without blocking: `freq` is the frequency in Hz and `duration` is in seconds, with fractions allowed (`SOUND 440,0.5` plays A4 for half a second), rounded to the nearest 20 ms PIT tick (a non-zero duration lasts at least one tick). The PSG generates the tone in hardware while BASIC keeps running; the PIT interrupt counts the duration down and silences the PSG when it expires. `duration=0` turns all sound off immediately and ignores `freq`, so `SOUND 440,0` (or `SOUND 0,0`) cuts a tone that is still playing. The AY period is `125000/freq` (PSG clock 2 MHz, `f = CLK/(16*period)`), clamped to 1–4095, so the lowest tone is about 31 Hz. Negative values, `freq=0` with a non-zero duration, and durations over about 655 seconds raise `?FC`. On `Z80FRAME` there is no PIT tick, so a tone plays until stopped with `SOUND freq,0`. See `source/tests/soundtest.bas`.
 
 The CompactFlash routines use the `$A0-$A7` I/O ports. Call `CF_INIT` before
@@ -68,12 +70,13 @@ implement a filesystem.
 The FAT32 support validates a FAT32 superfloppy or a primary MBR partition
 (`0x0B`/`0x0C`/`0x1B`/`0x1C`) and lists its root directory in BASIC with `FILES`. The BASIC
 statement invokes the directory routine through the firmware `RST $20`
-service dispatcher. Names are displayed in 8.3 format. BASIC `LOAD "name"`
+service dispatcher. Names are displayed in 8.3 format, followed by the file size in bytes. BASIC `LOAD "name"`
 loads a tokenised BASIC program from the root directory without executing
 it (run it with `RUN`), `SAVE "name"` writes the current program
 (overwriting any existing file of the same 8.3 name), and
 `BLOAD "name",address` loads an arbitrary binary file into RAM at
-`address` so it can be started with `CALL address`. Monitor command `F`
+`address` so it can be started with `CALL address`, and `KILL "name"`
+deletes a root-directory file (freeing its cluster chain). Monitor command `F`
 initializes the CF and mounts the volume, `L` lists the root directory,
 and `W` writes a RAM range to a CF file (for binaries loaded with `R`).
 
