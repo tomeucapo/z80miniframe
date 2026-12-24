@@ -4640,6 +4640,7 @@ LINE:   call    CHKG2M          ; check if in G2 mode
         cp      $C0             ; check if Y is in range 0~191
         jp      NC,FCERR        ; no, raise an FC error
         ld      (TMPBFR2),A     ; store into a temp buffer
+        call    CHKSYN          ; Make sure ',' follows
         defb    ','
         call    GETINT          ; get X2 coords.
         ld      (TMPBFR4),A          ; store it into a temp buffer
