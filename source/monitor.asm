@@ -237,7 +237,9 @@ CFW_NAMEDONE:
 CFW_SAVE:
 				POP		HL			; start address
 				LD		(FPTR),HL
+				DI				; sector PIO transfers must not be interrupted
 				CALL	F32SAVE
+				EI
 				JR		C, CFW_FAIL
 				LD		HL, CFW_OK_MSG
 				CALL	CON_PRINT
@@ -351,7 +353,9 @@ CFL_NAMECR:
 				CALL	CON_PRINT
 				RET
 CFL_LOAD:
+				DI				; sector PIO transfers must not be interrupted
 				CALL	F32LOAD
+				EI
 				JR		C, CFL_FAIL
 				LD		HL, CFL_OK_MSG
 				CALL	CON_PRINT
