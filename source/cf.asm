@@ -66,6 +66,9 @@ CF_READ_BLOCK_1:
                 IN      A,(C)
                 LD      (HL),A
                 INC     HL
+                LD      C,CF_STATUS   ; pacing between bytes: on some
+                IN      A,(C)         ; cards back-to-back data reads lose
+                LD      C,CF_DATA     ; bytes (observed on FF->00 transitions)
                 DEC     D
                 JR      NZ,CF_READ_BLOCK_1
                 LD      D,0
@@ -73,6 +76,9 @@ CF_READ_BLOCK_2:
                 IN      A,(C)
                 LD      (HL),A
                 INC     HL
+                LD      C,CF_STATUS
+                IN      A,(C)
+                LD      C,CF_DATA
                 DEC     D
                 JR      NZ,CF_READ_BLOCK_2
 
@@ -96,6 +102,9 @@ CF_WRITE_BLOCK_1:
                 LD      A,(HL)
                 OUT     (C),A
                 INC     HL
+                LD      C,CF_STATUS   ; pacing between bytes, as in read
+                IN      A,(C)
+                LD      C,CF_DATA
                 DEC     D
                 JR      NZ,CF_WRITE_BLOCK_1
                 LD      D,0
@@ -103,6 +112,9 @@ CF_WRITE_BLOCK_2:
                 LD      A,(HL)
                 OUT     (C),A
                 INC     HL
+                LD      C,CF_STATUS
+                IN      A,(C)
+                LD      C,CF_DATA
                 DEC     D
                 JR      NZ,CF_WRITE_BLOCK_2
 
