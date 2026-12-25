@@ -63,22 +63,26 @@ CF_READ_SECTOR::
                 LD      BC,CF_DATA      ; B=0 port high, C=data port
                 LD      D,0             ; 256 bytes
 CF_READ_BLOCK_1:
+                LD      C,CF_STATUS   ; poll DRQ before every byte: blind
+                IN      A,(C)         ; back-to-back reads lose bytes on
+                BIT     3,A           ; some cards (observed on FF bytes)
+                JR      Z,CF_READ_BLOCK_1
+                LD      C,CF_DATA
                 IN      A,(C)
                 LD      (HL),A
                 INC     HL
-                LD      C,CF_STATUS   ; pacing between bytes: on some
-                IN      A,(C)         ; cards back-to-back data reads lose
-                LD      C,CF_DATA     ; bytes (observed on FF->00 transitions)
                 DEC     D
                 JR      NZ,CF_READ_BLOCK_1
                 LD      D,0
 CF_READ_BLOCK_2:
+                LD      C,CF_STATUS
+                IN      A,(C)
+                BIT     3,A
+                JR      Z,CF_READ_BLOCK_2
+                LD      C,CF_DATA
                 IN      A,(C)
                 LD      (HL),A
                 INC     HL
-                LD      C,CF_STATUS
-                IN      A,(C)
-                LD      C,CF_DATA
                 DEC     D
                 JR      NZ,CF_READ_BLOCK_2
 
@@ -99,22 +103,26 @@ CF_WRITE_SECTOR::
                 LD      BC,CF_DATA      ; B=0 port high, C=data port
                 LD      D,0             ; 256 bytes
 CF_WRITE_BLOCK_1:
+                LD      C,CF_STATUS   ; poll DRQ before every byte, as in read
+                IN      A,(C)
+                BIT     3,A
+                JR      Z,CF_WRITE_BLOCK_1
+                LD      C,CF_DATA
                 LD      A,(HL)
                 OUT     (C),A
                 INC     HL
-                LD      C,CF_STATUS   ; pacing between bytes, as in read
-                IN      A,(C)
-                LD      C,CF_DATA
                 DEC     D
                 JR      NZ,CF_WRITE_BLOCK_1
                 LD      D,0
 CF_WRITE_BLOCK_2:
+                LD      C,CF_STATUS
+                IN      A,(C)
+                BIT     3,A
+                JR      Z,CF_WRITE_BLOCK_2
+                LD      C,CF_DATA
                 LD      A,(HL)
                 OUT     (C),A
                 INC     HL
-                LD      C,CF_STATUS
-                IN      A,(C)
-                LD      C,CF_DATA
                 DEC     D
                 JR      NZ,CF_WRITE_BLOCK_2
 
