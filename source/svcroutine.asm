@@ -59,9 +59,9 @@ SVC_ROUTINE::
                 CP      KBWAITKEY
                 JR      Z, _KB_WAITFORKEY
                 CP      F32DIRSVC
-                JR      Z, _F32_DIR
+                JP      Z, _F32_DIR
                 CP      F32LOADSVC
-                JR      Z, _F32_LOAD
+                JP      Z, _F32_LOAD
                 CP      F32SAVESVC
                 JP      Z, _F32_SAVE
                 CP      F32DELSVC
@@ -164,7 +164,7 @@ _PSG_TONE:
 _F32_MOUNT:
                 EX      AF, AF'
                 CALL    CF_INIT
-                JR      C, _F32_MOUNT_DONE
+                JP      C, _F32_MOUNT_DONE
                 CALL    F32MNT
 _F32_MOUNT_DONE:
                 EX      AF, AF'
