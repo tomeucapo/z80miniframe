@@ -69,7 +69,7 @@ Las teclas de cursor C64 no tienen repetición automática (como el resto del te
 - Sin joystick: las direcciones vienen de las teclas cursor; el disparador es SPACE.
 - Fuente: se usa el charset MSX International del firmware (`font88.inc`) en VRAM $0000, que es el mismo que cargaría el BIOS en SCREEN 1.
 - Teclas F1-F5, CODE, GRAPH, CAPS, TAB, ESC, SELECT y el teclado numérico no tienen equivalente físico; quedan sin pulsar (el juego no las necesita según la auditoría).
-- Verificación realizada: trazado recursivo completo loader→juego→shim sin llamadas BIOS residuales, checksums y rangos del HEX dentro de lo que acepta el monitor (`$81CD-$FDFF`). **No probado aún en hardware real** — si al arrancar la pantalla queda negra o se cuelga, comprobar primero que la transferencia HEX terminó bien (volcar memoria con `M` en `$8980` y `$8564`) y decir qué se ve.
+- Verificación realizada: trazado recursivo completo loader→juego→shim sin llamadas BIOS residuales, checksums y rangos del HEX dentro de lo que acepta el monitor (`$81CD-$FDFF`). **No probado aún en hardware real** — si al arrancar la pantalla queda negra o se cuelga, comprobar primero que la transferencia HEX terminó bien (volcar memoria con `D` en `$8980` y `$8564`) y decir qué se ve.
 
 ## Rebuild
 

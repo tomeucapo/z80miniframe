@@ -77,8 +77,11 @@ it (run it with `RUN`), `SAVE "name"` writes the current program
 `BLOAD "name",address` loads an arbitrary binary file into RAM at
 `address` so it can be started with `CALL address`, and `KILL "name"`
 deletes a root-directory file (freeing its cluster chain). Monitor command `F`
-initializes the CF and mounts the volume, `L` lists the root directory,
-and `W` writes a RAM range to a CF file (for binaries loaded with `R`).
+initializes the CF and mounts the volume, `M` lists the root directory,
+`L` loads a CF binary file into RAM at an address (the monitor counterpart
+of BASIC `BLOAD`; prompts for address and filename, capacity up to the
+`$FE00` sector buffer), and `W` writes a RAM range to a CF file (for
+binaries loaded with `R`).
 
 The Atari-style joystick is read from I/O port `$E0` (the 74LS244 is selected
 for `$E0-$FF`, so `$E1-$FF` are aliases). Inputs are active low: bit 0 is up,
@@ -105,13 +108,14 @@ At startup, the monitor offers these commands:
 | Key | Function |
 | --- | --- |
 | `B` | Start BASIC |
-| `M` | Dump memory |
+| `D` | Dump memory |
 | `R` | Receive Intel HEX records |
 | `G` | Jump to an address |
 | `T` | Hardware test menu (see below) |
 | `C` | Initialize the CompactFlash card |
 | `F` | Initialize the CF and mount a FAT32 volume |
-| `L` | Initialize the CF and list the FAT32 root directory |
+| `M` | Initialize the CF and list the FAT32 root directory |
+| `L` | Load a CF binary file into RAM (prompts for address and filename) |
 | `W` | Write a RAM range to a FAT32 CF file (prompts for address, length and filename) |
 | `?` | Show help |
 

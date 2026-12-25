@@ -607,9 +607,22 @@ F32FCPY:
                 CP      $F0
                 JR      NC,F32FERR
 F32FCK:
+                ; Valid cluster is >= 2 as a 28-bit value: checking only
+                ; the low byte wrongly rejects clusters 256, 257, 512, ...
+                LD      A,(DCLST+1)
+                OR      A
+                JR      NZ,F32FCGOOD
+                LD      A,(DCLST+2)
+                OR      A
+                JR      NZ,F32FCGOOD
+                LD      A,(DCLST+3)
+                OR      A
+                JR      NZ,F32FCGOOD
                 LD      A,(DCLST)
                 CP      2
                 JR      C,F32FERR
+F32FCGOOD:
+                LD      A,(DCLST)
                 OR      A
                 RET
 F32FEOC:
