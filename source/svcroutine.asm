@@ -18,7 +18,8 @@ include "svcroutine.inc"
                 extern MON_MAIN
                 extern VDP_INIT, VDP_LOCATE, VDP_SETCOLOR, VDP_WRITE_VIDEO_LOC, VDP_READ_VIDEO_LOC, VDP_PLOT
                 extern VDP_CURSOR, VDP_LINE, VDP_CIRCLE, KB_READKEY, KB_WAITKEY_TMO
-                extern F32DIR, F32LOAD, F32SAVE, F32DEL, JOY_GETDIR, JOY_TRIGGER, PSG_TONE
+                extern F32DIR, F32LOAD, F32SAVE, F32DEL, F32MNT, CF_INIT
+                extern JOY_GETDIR, JOY_TRIGGER, PSG_TONE
 
 ;;
 ;; Main RST 20 firmware service routine dispacher
@@ -62,17 +63,18 @@ SVC_ROUTINE::
                 CP      F32LOADSVC
                 JR      Z, _F32_LOAD
                 CP      F32SAVESVC
-                JR      Z, _F32_SAVE
+                JP      Z, _F32_SAVE
                 CP      F32DELSVC
-                JR      Z, _F32_DEL
-
-                ;; Joystick control
-                CP      JOYREAD
-                JR      Z, _JOY_READ
-
-                ;; PSG tone (BASIC SOUND)
+                JP      Z, _F32_DEL
+                CP      F32MOUNTSVC
+                JP      Z, _F32_MOUNT
+                CP      CFINITSVC
+                JP      Z, _CF_INIT
                 CP      PSGSND
-                JR      Z, _PSG_TONE
+                JP      Z, _PSG_TONE
+
+                CP      JOYREAD
+                JP      Z, _JOY_READ
 
                 EX      AF, AF'
                 JP      END20
@@ -126,21 +128,25 @@ _KB_WAITFORKEY:
 _F32_DIR:
                 EX      AF, AF'
                 CALL    F32DIR
+                EX      AF, AF'
                 JP      END20
 
 _F32_LOAD:
                 EX      AF, AF'
                 CALL    F32LOAD
+                EX      AF, AF'
                 JP      END20
 
 _F32_SAVE:
                 EX      AF, AF'
                 CALL    F32SAVE
+                EX      AF, AF'
                 JP      END20
 
 _F32_DEL:
                 EX      AF, AF'
                 CALL    F32DEL
+                EX      AF, AF'
                 JP      END20
 
 _JOY_READ:
@@ -153,6 +159,21 @@ _JOY_READ:
 _PSG_TONE:
                 EX      AF, AF'
                 CALL    PSG_TONE        ; DE = period, HL = ticks (0 = off)
+                JP      END20
+
+_F32_MOUNT:
+                EX      AF, AF'
+                CALL    CF_INIT
+                JR      C, _F32_MOUNT_DONE
+                CALL    F32MNT
+_F32_MOUNT_DONE:
+                EX      AF, AF'
+                JP      END20
+
+_CF_INIT:
+                EX      AF, AF'
+                CALL    CF_INIT
+                EX      AF, AF'
                 JP      END20
 
 END20:          RET

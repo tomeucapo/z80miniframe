@@ -395,12 +395,15 @@ F32DNX:
 
 F32DONE:
                 CALL    CON_NL
+                XOR     A
                 RET
 
 F32DIO:
                 LD      HL,F32DERR
                 CALL    CON_PRINT
                 CALL    CON_NL
+                LD      A,FAT32_ERR_IO
+                SCF
                 RET
 
 ;; Read the sector at DLBA into the common sector cache.
@@ -1451,7 +1454,7 @@ F32LCLU:
 F32LSEC:
                 LD      HL,(FPTR)
                 LD      (DWORK),HL      ; sector dest (DWORK is free here)
-                LD      A,4
+                LD      A,16
                 LD      (DWORK+2),A     ; read attempts left
 F32LREAD:
                 LD      HL,(DWORK)
@@ -1501,7 +1504,9 @@ F32LRETRY:
                 DEC     A
                 LD      (DWORK+2),A
                 JR      NZ,F32LREAD
-                ; attempts exhausted: keep the last copy and continue
+                LD      A,FAT32_ERR_IO
+                SCF
+                RET
 F32LADV:
                 LD      HL,(DWORK)
                 ADD     HL,BC
@@ -1518,7 +1523,7 @@ F32LADV:
                 LD      (FSECT),A
                 JR      Z,F32LNEXT
                 CALL    F32INC
-                JR      F32LSEC
+                JP      F32LSEC
 F32LNEXT:
                 LD      HL,FCUR
                 LD      DE,DCLST

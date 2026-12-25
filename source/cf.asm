@@ -63,13 +63,6 @@ CF_READ_SECTOR::
                 LD      BC,CF_DATA      ; B=0 port high, C=data port
                 LD      D,0             ; 256 bytes
 CF_READ_BLOCK_1:
-                LD      B,0           ; poll DRQ before every byte (bounded):
-CF_RDRQ1:       LD      C,CF_STATUS   ; blind back-to-back reads lose bytes
-                IN      A,(C)         ; on some cards (observed on FF bytes)
-                BIT     3,A
-                JR      NZ,CF_RDATA1
-                DJNZ    CF_RDRQ1
-CF_RDATA1:      LD      C,CF_DATA
                 IN      A,(C)
                 LD      (HL),A
                 INC     HL
@@ -77,13 +70,6 @@ CF_RDATA1:      LD      C,CF_DATA
                 JR      NZ,CF_READ_BLOCK_1
                 LD      D,0
 CF_READ_BLOCK_2:
-                LD      B,0
-CF_RDRQ2:       LD      C,CF_STATUS
-                IN      A,(C)
-                BIT     3,A
-                JR      NZ,CF_RDATA2
-                DJNZ    CF_RDRQ2
-CF_RDATA2:      LD      C,CF_DATA
                 IN      A,(C)
                 LD      (HL),A
                 INC     HL
@@ -107,13 +93,6 @@ CF_WRITE_SECTOR::
                 LD      BC,CF_DATA      ; B=0 port high, C=data port
                 LD      D,0             ; 256 bytes
 CF_WRITE_BLOCK_1:
-                LD      B,0           ; poll DRQ before every byte, as in read
-CF_WDRQ1:       LD      C,CF_STATUS
-                IN      A,(C)
-                BIT     3,A
-                JR      NZ,CF_WDATA1
-                DJNZ    CF_WDRQ1
-CF_WDATA1:      LD      C,CF_DATA
                 LD      A,(HL)
                 OUT     (C),A
                 INC     HL
@@ -121,13 +100,6 @@ CF_WDATA1:      LD      C,CF_DATA
                 JR      NZ,CF_WRITE_BLOCK_1
                 LD      D,0
 CF_WRITE_BLOCK_2:
-                LD      B,0
-CF_WDRQ2:       LD      C,CF_STATUS
-                IN      A,(C)
-                BIT     3,A
-                JR      NZ,CF_WDATA2
-                DJNZ    CF_WDRQ2
-CF_WDATA2:      LD      C,CF_DATA
                 LD      A,(HL)
                 OUT     (C),A
                 INC     HL

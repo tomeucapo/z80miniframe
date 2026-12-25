@@ -12,8 +12,7 @@ include "svcroutine.inc"
 				extern BASCOLD, BASWARM
 				extern CON_PUTC, PRHEXBYTE
 				extern CASWRLEADER
-				extern CF_INIT
-				extern F32MNT, F32SAVE, F32LOAD, CVT83
+				extern CVT83
 				extern UART_GETCHAR
 				extern MON_TEST
 
@@ -78,7 +77,8 @@ CF_INIT_COMMAND:
 				CALL	CON_NL
 				LD		HL, CF_INIT_START_MSG
 				CALL	CON_PRINT
-				CALL	CF_INIT
+				LD		B,CFINITSVC
+				RST		$20
 				JR		C, CF_INIT_FAILED
 				LD		HL, CF_INIT_OK_MSG
 				CALL	CON_PRINT
@@ -100,10 +100,10 @@ CF_INIT_FAILED:
 				CALL	CON_NL
 				RET
 
+; Mount FAT32 through the common RST $20 service.
 FAT32_MOUNT_COMMAND:
-				CALL	CF_INIT
-				JR		C,FAT32_MOUNT_FAILED
-				CALL	F32MNT
+				LD		B,F32MOUNTSVC
+				RST		$20
 				JR		C,FAT32_MOUNT_FAILED
 				LD		HL,FAT32_MOUNT_OK_MSG
 				CALL	CON_PRINT
@@ -237,9 +237,8 @@ CFW_NAMEDONE:
 CFW_SAVE:
 				POP		HL			; start address
 				LD		(FPTR),HL
-				DI				; sector PIO transfers must not be interrupted
-				CALL	F32SAVE
-				EI
+				LD		B,F32SAVESVC
+				RST		$20
 				JR		C, CFW_FAIL
 				LD		HL, CFW_OK_MSG
 				CALL	CON_PRINT
@@ -353,9 +352,8 @@ CFL_NAMECR:
 				CALL	CON_PRINT
 				RET
 CFL_LOAD:
-				DI				; sector PIO transfers must not be interrupted
-				CALL	F32LOAD
-				EI
+				LD		B,F32LOADSVC
+				RST		$20
 				JR		C, CFL_FAIL
 				LD		HL, CFL_OK_MSG
 				CALL	CON_PRINT
