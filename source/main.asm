@@ -61,13 +61,15 @@ include "svcroutine.inc"
                 DI 
 
                 PUSH     AF
+                PUSH     BC
                 PUSH     HL
-                
                 CALL     SVC_ROUTINE
-                
                 POP      HL
+                POP      BC
                 POP      AF
-                
+                JP       SVC_RETURN
+
+SVC_RETURN:
                 EI
                 RETI            
 

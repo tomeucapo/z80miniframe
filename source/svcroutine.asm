@@ -164,7 +164,7 @@ _PSG_TONE:
 _F32_MOUNT:
                 EX      AF, AF'
                 CALL    CF_INIT
-                JP      C, _F32_MOUNT_DONE
+                JR      C, _F32_MOUNT_DONE
                 CALL    F32MNT
 _F32_MOUNT_DONE:
                 EX      AF, AF'
