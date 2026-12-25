@@ -1451,7 +1451,7 @@ F32LCLU:
 F32LSEC:
                 LD      HL,(FPTR)
                 LD      (DWORK),HL      ; sector dest (DWORK is free here)
-                LD      A,16
+                LD      A,4
                 LD      (DWORK+2),A     ; read attempts left
 F32LREAD:
                 LD      HL,(DWORK)
