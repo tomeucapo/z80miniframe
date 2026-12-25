@@ -4654,19 +4654,23 @@ LINE:   call    CHKG2M          ; check if in G2 mode
         call    CLRPRM          ; check if param "color" has been passed
 
         ;  A = X, E = Y, D = X2, H = Y2, C = Color
-
-        LD      A, (TMPBFR5)  
-        LD      H, A 
-        LD      A, (TMPBFR4)    
-        LD      D, A 
-        LD      A, (TMPBFR3)    
-        LD      C, A  
-        LD      A, (TMPBFR2) 
-        LD      E, A        
+        ;  HL is the code string pointer and must survive for RUNCNT:
+        ;  loading H with Y2 would corrupt it (the RST $20 wrapper
+        ;  only preserves HL as it stands at the RST), so save it here.
+        PUSH    HL
+        LD      A, (TMPBFR5)
+        LD      H, A
+        LD      A, (TMPBFR4)
+        LD      D, A
+        LD      A, (TMPBFR3)
+        LD      C, A
+        LD      A, (TMPBFR2)
+        LD      E, A
         LD      A, (TMPBFR1)
-        
+
         LD      B, VDLINE
         RST     $20
+        POP     HL              ; Restore code string pointer
         RET
 
 CIRCLE: call    CHKG2M          ; check if in G2 mode
