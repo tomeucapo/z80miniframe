@@ -1438,7 +1438,7 @@ F32LSIZEOK:
                 LD      HL,(FREM)
                 LD      A,H
                 OR      L
-                JR      Z,F32LDONE
+                JP      Z,F32LDONE
                 CALL    F32CLUOK
                 JP      C,F32LCHAIN
 F32LCLU:
@@ -1449,6 +1449,13 @@ F32LCLU:
                 LD      A,(FSPC)
                 LD      (FSECT),A
 F32LSEC:
+                LD      HL,(FPTR)
+                LD      (DWORK),HL      ; sector dest (DWORK is free here)
+                LD      A,16
+                LD      (DWORK+2),A     ; read attempts left
+F32LREAD:
+                LD      HL,(DWORK)
+                LD      (FPTR),HL
                 CALL    F32DRD
                 JP      C,F32LERRIO
                 LD      HL,(FREM)
@@ -1465,8 +1472,40 @@ F32LCOPY:
                 LD      HL,FAT32_SECTOR_BUFFER
                 LD      DE,(FPTR)
                 LDIR
-                LD      (FPTR),DE
                 POP     BC
+                PUSH    BC
+                CALL    F32DRD          ; re-read the sector to verify it
+                POP     BC
+                JP      C,F32LERRIO
+                PUSH    BC              ; chunk size across the compare
+                LD      HL,FAT32_SECTOR_BUFFER
+                LD      A,(DWORK)
+                LD      E,A
+                LD      A,(DWORK+1)
+                LD      D,A
+F32LVLP:
+                LD      A,(DE)
+                CP      (HL)
+                JR      NZ,F32LRETRY
+                INC     HL
+                INC     DE
+                DEC     BC
+                LD      A,B
+                OR      C
+                JR      NZ,F32LVLP
+                POP     BC              ; verified clean
+                JR      F32LADV
+F32LRETRY:
+                POP     BC
+                LD      A,(DWORK+2)
+                DEC     A
+                LD      (DWORK+2),A
+                JR      NZ,F32LREAD
+                ; attempts exhausted: keep the last copy and continue
+F32LADV:
+                LD      HL,(DWORK)
+                ADD     HL,BC
+                LD      (FPTR),HL
                 LD      HL,(FREM)
                 OR      A
                 SBC     HL,BC
@@ -1494,7 +1533,7 @@ F32LUPDATE:
                 LD      HL,DCLST
                 LD      DE,FCUR
                 CALL    F32CP4
-                JR      F32LCLU
+                JP      F32LCLU
 F32LDONE:
                 LD      HL,(FSIZE)
                 LD      (FLEN),HL
