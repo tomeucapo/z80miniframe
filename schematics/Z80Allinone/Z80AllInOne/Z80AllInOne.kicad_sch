@@ -5,994 +5,6 @@
 	(uuid "e348c8a4-22c3-4723-b3a5-be65b9110626")
 	(paper "A3")
 	(lib_symbols
-		(symbol "74xx:7400"
-			(body_styles demorgan)
-			(pin_names
-				(offset 1.016)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "U"
-				(at 0 1.27 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "7400"
-				(at 0 -1.27 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "http://www.ti.com/lit/gpn/sn7400"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "quad 2-input NAND gate"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_locked" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "TTL nand 2-input"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "DIP*W7.62mm* SO14*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "7400_1_1"
-				(arc
-					(start 0 3.81)
-					(mid 3.7934 0)
-					(end 0 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 3.81) (xy -3.81 3.81) (xy -3.81 -3.81) (xy 0 -3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin input line
-					(at -7.62 2.54 0)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -7.62 -2.54 0)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output inverted
-					(at 7.62 0 180)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "7400_1_2"
-				(arc
-					(start -3.81 3.81)
-					(mid -2.589 0)
-					(end -3.81 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -3.81 3.81) (xy -0.635 3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -3.81 -3.81) (xy -0.635 -3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(arc
-					(start 3.81 0)
-					(mid 2.1855 -2.584)
-					(end -0.6096 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(arc
-					(start -0.6096 3.81)
-					(mid 2.1928 2.5924)
-					(end 3.81 0)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.635 3.81) (xy -3.81 3.81) (xy -3.81 3.81) (xy -3.556 3.4036) (xy -3.0226 2.2606) (xy -2.6924 1.0414)
-						(xy -2.6162 -0.254) (xy -2.7686 -1.4986) (xy -3.175 -2.7178) (xy -3.81 -3.81) (xy -3.81 -3.81)
-						(xy -0.635 -3.81)
-					)
-					(stroke
-						(width -25.4)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin input inverted
-					(at -7.62 2.54 0)
-					(length 4.318)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input inverted
-					(at -7.62 -2.54 0)
-					(length 4.318)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 7.62 0 180)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "7400_2_1"
-				(arc
-					(start 0 3.81)
-					(mid 3.7934 0)
-					(end 0 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 3.81) (xy -3.81 3.81) (xy -3.81 -3.81) (xy 0 -3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin input line
-					(at -7.62 2.54 0)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -7.62 -2.54 0)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output inverted
-					(at 7.62 0 180)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "7400_2_2"
-				(arc
-					(start -3.81 3.81)
-					(mid -2.589 0)
-					(end -3.81 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -3.81 3.81) (xy -0.635 3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -3.81 -3.81) (xy -0.635 -3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(arc
-					(start 3.81 0)
-					(mid 2.1855 -2.584)
-					(end -0.6096 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(arc
-					(start -0.6096 3.81)
-					(mid 2.1928 2.5924)
-					(end 3.81 0)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.635 3.81) (xy -3.81 3.81) (xy -3.81 3.81) (xy -3.556 3.4036) (xy -3.0226 2.2606) (xy -2.6924 1.0414)
-						(xy -2.6162 -0.254) (xy -2.7686 -1.4986) (xy -3.175 -2.7178) (xy -3.81 -3.81) (xy -3.81 -3.81)
-						(xy -0.635 -3.81)
-					)
-					(stroke
-						(width -25.4)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin input inverted
-					(at -7.62 2.54 0)
-					(length 4.318)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input inverted
-					(at -7.62 -2.54 0)
-					(length 4.318)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 7.62 0 180)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "7400_3_1"
-				(arc
-					(start 0 3.81)
-					(mid 3.7934 0)
-					(end 0 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 3.81) (xy -3.81 3.81) (xy -3.81 -3.81) (xy 0 -3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin output inverted
-					(at 7.62 0 180)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -7.62 2.54 0)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "9"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -7.62 -2.54 0)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "10"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "7400_3_2"
-				(arc
-					(start -3.81 3.81)
-					(mid -2.589 0)
-					(end -3.81 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -3.81 3.81) (xy -0.635 3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -3.81 -3.81) (xy -0.635 -3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(arc
-					(start 3.81 0)
-					(mid 2.1855 -2.584)
-					(end -0.6096 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(arc
-					(start -0.6096 3.81)
-					(mid 2.1928 2.5924)
-					(end 3.81 0)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.635 3.81) (xy -3.81 3.81) (xy -3.81 3.81) (xy -3.556 3.4036) (xy -3.0226 2.2606) (xy -2.6924 1.0414)
-						(xy -2.6162 -0.254) (xy -2.7686 -1.4986) (xy -3.175 -2.7178) (xy -3.81 -3.81) (xy -3.81 -3.81)
-						(xy -0.635 -3.81)
-					)
-					(stroke
-						(width -25.4)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin output line
-					(at 7.62 0 180)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input inverted
-					(at -7.62 2.54 0)
-					(length 4.318)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "9"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input inverted
-					(at -7.62 -2.54 0)
-					(length 4.318)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "10"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "7400_4_1"
-				(arc
-					(start 0 3.81)
-					(mid 3.7934 0)
-					(end 0 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 3.81) (xy -3.81 3.81) (xy -3.81 -3.81) (xy 0 -3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin output inverted
-					(at 7.62 0 180)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "11"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -7.62 2.54 0)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "12"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -7.62 -2.54 0)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "13"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "7400_4_2"
-				(arc
-					(start -3.81 3.81)
-					(mid -2.589 0)
-					(end -3.81 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -3.81 3.81) (xy -0.635 3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -3.81 -3.81) (xy -0.635 -3.81)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(arc
-					(start 3.81 0)
-					(mid 2.1855 -2.584)
-					(end -0.6096 -3.81)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(arc
-					(start -0.6096 3.81)
-					(mid 2.1928 2.5924)
-					(end 3.81 0)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.635 3.81) (xy -3.81 3.81) (xy -3.81 3.81) (xy -3.556 3.4036) (xy -3.0226 2.2606) (xy -2.6924 1.0414)
-						(xy -2.6162 -0.254) (xy -2.7686 -1.4986) (xy -3.175 -2.7178) (xy -3.81 -3.81) (xy -3.81 -3.81)
-						(xy -0.635 -3.81)
-					)
-					(stroke
-						(width -25.4)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin output line
-					(at 7.62 0 180)
-					(length 3.81)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "11"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input inverted
-					(at -7.62 2.54 0)
-					(length 4.318)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "12"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input inverted
-					(at -7.62 -2.54 0)
-					(length 4.318)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "13"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "7400_5_0"
-				(pin power_in line
-					(at 0 -12.7 90)
-					(length 5.08)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 12.7 270)
-					(length 5.08)
-					(name "VCC"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "14"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "7400_5_1"
-				(rectangle
-					(start -5.08 7.62)
-					(end 5.08 -7.62)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "74xx:74HC04"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -9009,7 +8021,7 @@
 		(uuid "580cc577-c16d-4410-b44a-f7d7c66e2feb")
 	)
 	(junction
-		(at 86.36 261.62)
+		(at 76.2 260.35)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "5e032b08-3c2d-4e5d-80d6-95700929ee68")
@@ -9141,12 +8153,6 @@
 		(uuid "a417e84a-28ed-4e5e-9694-77e84de2250c")
 	)
 	(junction
-		(at 72.39 237.49)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "a9b4ab4c-70cc-4d10-ad6c-a0d0932a25c4")
-	)
-	(junction
 		(at 40.64 168.91)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -9163,12 +8169,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b1e6e866-6c8b-4fe5-92ec-14b5f77d7e24")
-	)
-	(junction
-		(at 72.39 265.43)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "b1fee48e-906c-4e39-8a28-52d0acce4e57")
 	)
 	(junction
 		(at 387.35 186.69)
@@ -9195,7 +8195,7 @@
 		(uuid "b858d6ea-6cc1-4214-b5d2-17badb6ade55")
 	)
 	(junction
-		(at 104.14 240.03)
+		(at 76.2 238.76)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b9cfbae3-3c2a-43e5-ab7a-3be5ca548849")
@@ -10215,16 +9215,6 @@
 	)
 	(wire
 		(pts
-			(xy 72.39 237.49) (xy 72.39 238.76)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2ebdd712-b33d-4677-96c4-91f022735f72")
-	)
-	(wire
-		(pts
 			(xy 36.83 104.14) (xy 36.83 105.41)
 		)
 		(stroke
@@ -10395,16 +9385,6 @@
 	)
 	(wire
 		(pts
-			(xy 57.15 265.43) (xy 72.39 265.43)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3446fb11-fb6a-4132-978b-0098072b5dc1")
-	)
-	(wire
-		(pts
 			(xy 314.96 160.02) (xy 318.77 160.02)
 		)
 		(stroke
@@ -10412,16 +9392,6 @@
 			(type default)
 		)
 		(uuid "34545824-59dd-4b9f-b074-7a42b21aba04")
-	)
-	(wire
-		(pts
-			(xy 57.15 254) (xy 57.15 265.43)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "348f811f-cfd3-4226-bb2f-08316b2b0ff9")
 	)
 	(wire
 		(pts
@@ -10685,16 +9655,6 @@
 	)
 	(wire
 		(pts
-			(xy 97.79 240.03) (xy 104.14 240.03)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4b5ba3d8-7c08-490c-80ae-2343ba5184da")
-	)
-	(wire
-		(pts
 			(xy 24.13 104.14) (xy 36.83 104.14)
 		)
 		(stroke
@@ -10762,16 +9722,6 @@
 			(type default)
 		)
 		(uuid "5316fca2-8451-42b9-9625-517eded64ab7")
-	)
-	(wire
-		(pts
-			(xy 72.39 266.7) (xy 72.39 265.43)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5319ed20-3c7c-45cd-81ac-b9da92311bbe")
 	)
 	(wire
 		(pts
@@ -11145,7 +10095,7 @@
 	)
 	(wire
 		(pts
-			(xy 104.14 238.76) (xy 104.14 240.03)
+			(xy 76.2 237.49) (xy 76.2 238.76)
 		)
 		(stroke
 			(width 0)
@@ -11172,16 +10122,6 @@
 			(type default)
 		)
 		(uuid "730d2e1b-0629-45d5-b6b3-df24ad176dc6")
-	)
-	(wire
-		(pts
-			(xy 86.36 240.03) (xy 90.17 240.03)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "73e0778b-ddb1-42cd-b28c-c1d39fe2304a")
 	)
 	(wire
 		(pts
@@ -11392,6 +10332,16 @@
 			(type default)
 		)
 		(uuid "82ed991c-413e-438c-865a-b63741dd033b")
+	)
+	(wire
+		(pts
+			(xy 60.96 238.76) (xy 60.96 245.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "834d349b-101f-4897-959b-e9dc1a499f66")
 	)
 	(wire
 		(pts
@@ -11665,16 +10615,6 @@
 	)
 	(wire
 		(pts
-			(xy 57.15 237.49) (xy 72.39 237.49)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9b170113-5231-44db-a284-f4fd5f7eb5a1")
-	)
-	(wire
-		(pts
 			(xy 391.16 96.52) (xy 381 96.52)
 		)
 		(stroke
@@ -11802,16 +10742,6 @@
 			(type default)
 		)
 		(uuid "a2664792-76a7-44df-8999-6a3dd704e388")
-	)
-	(wire
-		(pts
-			(xy 72.39 265.43) (xy 72.39 264.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a29ee379-e7e2-45e0-bb43-3f6ccb9ed3d2")
 	)
 	(wire
 		(pts
@@ -11952,16 +10882,6 @@
 			(type default)
 		)
 		(uuid "aabd7bad-d8f8-4aa2-9f5c-d936e231a65f")
-	)
-	(wire
-		(pts
-			(xy 72.39 234.95) (xy 72.39 237.49)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ab385a98-239f-4a0c-a978-c7546ab5ddba")
 	)
 	(wire
 		(pts
@@ -12785,16 +11705,6 @@
 	)
 	(wire
 		(pts
-			(xy 57.15 246.38) (xy 57.15 237.49)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e40fb14c-bbb3-47c3-a3b8-696d71b221b0")
-	)
-	(wire
-		(pts
 			(xy 382.27 233.68) (xy 382.27 220.98)
 		)
 		(stroke
@@ -12885,6 +11795,16 @@
 	)
 	(wire
 		(pts
+			(xy 60.96 238.76) (xy 76.2 238.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e85b964e-9dae-438c-8bde-5e155251a93a")
+	)
+	(wire
+		(pts
 			(xy 374.65 69.85) (xy 381 69.85)
 		)
 		(stroke
@@ -12905,7 +11825,7 @@
 	)
 	(wire
 		(pts
-			(xy 86.36 261.62) (xy 86.36 265.43)
+			(xy 76.2 260.35) (xy 76.2 264.16)
 		)
 		(stroke
 			(width 0)
@@ -12942,16 +11862,6 @@
 			(type default)
 		)
 		(uuid "ea7af6fe-89e2-43c7-9704-79d277cd5994")
-	)
-	(wire
-		(pts
-			(xy 86.36 261.62) (xy 104.14 261.62)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "eb6cbb76-c030-4bb2-828f-607d02fd82b2")
 	)
 	(wire
 		(pts
@@ -13062,6 +11972,16 @@
 			(type default)
 		)
 		(uuid "f04b4434-b6fe-4dda-8e0d-e95160aa5c8d")
+	)
+	(wire
+		(pts
+			(xy 76.2 260.35) (xy 60.96 260.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f1223872-3378-434c-9f94-3f40641b30ba")
 	)
 	(bus
 		(pts
@@ -13245,7 +12165,7 @@
 	)
 	(wire
 		(pts
-			(xy 104.14 240.03) (xy 104.14 241.3)
+			(xy 76.2 238.76) (xy 76.2 240.03)
 		)
 		(stroke
 			(width 0)
@@ -13265,7 +12185,7 @@
 	)
 	(wire
 		(pts
-			(xy 86.36 240.03) (xy 86.36 261.62)
+			(xy 60.96 252.73) (xy 60.96 260.35)
 		)
 		(stroke
 			(width 0)
@@ -15474,7 +14394,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74LS74")
-		(at 104.14 251.46 0)
+		(at 76.2 250.19 0)
 		(unit 3)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -15485,7 +14405,7 @@
 		(fields_autoplaced yes)
 		(uuid "1d7e38a3-9bf0-4d64-88f7-ab3080d350a3")
 		(property "Reference" "U30"
-			(at 106.1594 241.3 0)
+			(at 78.2194 240.03 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15496,7 +14416,7 @@
 			)
 		)
 		(property "Value" "74LS74"
-			(at 106.1594 243.84 0)
+			(at 78.2194 242.57 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15507,7 +14427,7 @@
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_LongPads"
-			(at 104.14 251.46 0)
+			(at 76.2 250.19 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15518,7 +14438,7 @@
 			)
 		)
 		(property "Datasheet" "74xx/74hc_hct74.pdf"
-			(at 104.14 251.46 0)
+			(at 76.2 250.19 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15529,7 +14449,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 104.14 251.46 0)
+			(at 76.2 250.19 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15973,7 +14893,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 86.36 265.43 0)
+		(at 76.2 264.16 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -15983,7 +14903,7 @@
 		(dnp no)
 		(uuid "261e28b3-8268-4633-85bf-fe445bb1b709")
 		(property "Reference" "#PWR061"
-			(at 86.36 271.78 0)
+			(at 76.2 270.51 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15994,7 +14914,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 86.487 269.8242 0)
+			(at 76.327 268.5542 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16004,7 +14924,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 86.36 265.43 0)
+			(at 76.2 264.16 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16015,7 +14935,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 86.36 265.43 0)
+			(at 76.2 264.16 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16026,7 +14946,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 86.36 265.43 0)
+			(at 76.2 264.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16668,82 +15588,6 @@
 	)
 	(symbol
 		(lib_id "power:VCC")
-		(at 72.39 234.95 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "35891467-5c97-4eb8-ac9d-8d9677210f8c")
-		(property "Reference" "#PWR08"
-			(at 72.39 238.76 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 72.8218 230.5558 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 72.39 234.95 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 72.39 234.95 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 72.39 234.95 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "5f7df3b2-c5c1-4c0f-9793-afa6b3e79f62")
-		)
-		(instances
-			(project "Z80AllInOne"
-				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
-					(reference "#PWR08")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
 		(at 367.03 55.88 0)
 		(unit 1)
 		(body_style 1)
@@ -17270,82 +16114,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 72.39 266.7 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "3dfb3aa8-faa8-4ba6-b5a0-c9b1cbe8403c")
-		(property "Reference" "#PWR077"
-			(at 72.39 273.05 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 72.517 271.0942 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 72.39 266.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 72.39 266.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 72.39 266.7 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "142fc858-57f7-4fe2-be92-bd80e044009f")
-		)
-		(instances
-			(project "Z80AllInOne"
-				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
-					(reference "#PWR077")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:VCC")
 		(at 110.49 87.63 0)
 		(unit 1)
@@ -17671,7 +16439,7 @@
 	)
 	(symbol
 		(lib_id "power:VCC")
-		(at 104.14 238.76 0)
+		(at 76.2 237.49 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17681,7 +16449,7 @@
 		(dnp no)
 		(uuid "562b638d-094d-4149-9b3e-af830b3a252d")
 		(property "Reference" "#PWR071"
-			(at 104.14 242.57 0)
+			(at 76.2 241.3 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17692,7 +16460,7 @@
 			)
 		)
 		(property "Value" "VCC"
-			(at 104.5718 234.3658 0)
+			(at 76.6318 233.0958 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17702,7 +16470,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 104.14 238.76 0)
+			(at 76.2 237.49 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17713,7 +16481,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 104.14 238.76 0)
+			(at 76.2 237.49 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17724,7 +16492,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 104.14 238.76 0)
+			(at 76.2 237.49 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19600,86 +18368,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 57.15 250.19 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "9d16ab80-f5a7-4125-9ed8-dd8b836c120b")
-		(property "Reference" "C14"
-			(at 60.071 249.0216 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100nF"
-			(at 60.071 251.333 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D7.0mm_W2.5mm_P5.00mm"
-			(at 58.1152 254 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 57.15 250.19 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 57.15 250.19 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "0ec667d0-fb57-4c55-8a41-c510c3c98bcf")
-		)
-		(pin "2"
-			(uuid "4806b270-5775-4ac1-82ae-4f8e4b6992a1")
-		)
-		(instances
-			(project "Z80AllInOne"
-				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
-					(reference "C14")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 184.15 52.07 0)
 		(unit 1)
@@ -20165,7 +18853,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 93.98 240.03 270)
+		(at 60.96 248.92 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -20175,7 +18863,7 @@
 		(dnp no)
 		(uuid "a8b5c58e-85a3-450e-b71f-0efb0ab091f4")
 		(property "Reference" "C52"
-			(at 95.1484 242.951 0)
+			(at 63.881 247.7516 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20186,7 +18874,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 92.837 242.951 0)
+			(at 63.881 250.063 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20197,7 +18885,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_THT:C_Disc_D7.0mm_W2.5mm_P5.00mm"
-			(at 90.17 240.9952 0)
+			(at 61.9252 252.73 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20208,7 +18896,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 93.98 240.03 0)
+			(at 60.96 248.92 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20219,7 +18907,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 93.98 240.03 0)
+			(at 60.96 248.92 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22331,121 +21019,6 @@
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
 					(reference "#PWR0100")
 					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "74xx:7400")
-		(at 72.39 251.46 0)
-		(unit 5)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "ed479c79-8587-4b6b-b93c-45eb5c3fe79e")
-		(property "Reference" "U13"
-			(at 72.39 242.57 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "7400"
-			(at 72.39 245.11 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_LongPads"
-			(at 72.39 251.46 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn7400"
-			(at 72.39 251.46 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 72.39 251.46 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ca04a534-1244-4cdf-9291-3722370aeccc")
-		)
-		(pin "2"
-			(uuid "acf395aa-8db4-49ca-a777-f47c13ab6a78")
-		)
-		(pin "3"
-			(uuid "084f97a3-f3b4-43ea-a0ab-0db4214a728f")
-		)
-		(pin "4"
-			(uuid "52252310-788a-4bd7-893a-977eec172a05")
-		)
-		(pin "5"
-			(uuid "757cb418-4d33-4313-81ec-b47479451088")
-		)
-		(pin "6"
-			(uuid "8e3faacf-a6bc-4171-add5-bece6975f0d4")
-		)
-		(pin "10"
-			(uuid "7a0a8f9f-9c69-41b7-a997-289bc297b16d")
-		)
-		(pin "8"
-			(uuid "8bcc87ec-0a4d-4931-bc57-4e362ff20041")
-		)
-		(pin "9"
-			(uuid "fb7d9e2e-f629-4814-a968-420222c7b452")
-		)
-		(pin "11"
-			(uuid "e84110f7-a0fe-46c0-a50e-76ed3285e2b5")
-		)
-		(pin "12"
-			(uuid "23db4a15-508d-4238-b518-3a93ab9a6c2b")
-		)
-		(pin "13"
-			(uuid "9662f3f2-b220-4450-b2ce-307479987742")
-		)
-		(pin "14"
-			(uuid "bd30293f-3393-4bc7-935c-a6886c4a9112")
-		)
-		(pin "7"
-			(uuid "6efa15be-dfdb-44a0-89cf-d36547d3a0af")
-		)
-		(instances
-			(project "Z80AllInOne"
-				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
-					(reference "U13")
-					(unit 5)
 				)
 			)
 		)

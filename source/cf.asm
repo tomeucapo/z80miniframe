@@ -60,21 +60,24 @@ CF_READ_SECTOR::
                 RET     C
 
                 LD      HL,(CF_BUFFER)
-                LD      BC,CF_DATA      ; B=0 port high, C=data port
-                LD      D,0             ; 256 bytes
-CF_READ_BLOCK_1:
-                IN      A,(C)
-                LD      (HL),A
-                INC     HL
-                DEC     D
-                JR      NZ,CF_READ_BLOCK_1
+                LD      B,0             ; Keep B=0 (A15..A8=0) for all (C) I/O
+                LD      E,2             ; Two 256-byte halves = 512 bytes
                 LD      D,0
-CF_READ_BLOCK_2:
+CF_READ_BLOCK:
+                LD      C,CF_STATUS     ; Pace bus & verify BSY=0, DF/ERR=0, DRQ=1
+                IN      A,(C)
+                AND     CF_STATUS_BSY+CF_STATUS_DF+CF_STATUS_DRQ+CF_STATUS_ERR
+                CP      CF_STATUS_DRQ
+                CALL    NZ,CF_WAIT_DRQ_BYTE
+                RET     C
+                LD      C,CF_DATA
                 IN      A,(C)
                 LD      (HL),A
                 INC     HL
                 DEC     D
-                JR      NZ,CF_READ_BLOCK_2
+                JR      NZ,CF_READ_BLOCK
+                DEC     E
+                JR      NZ,CF_READ_BLOCK
 
                 CALL    CF_WAIT_NOT_BUSY
                 RET     C
@@ -90,21 +93,24 @@ CF_WRITE_SECTOR::
                 RET     C
 
                 LD      HL,(CF_BUFFER)
-                LD      BC,CF_DATA      ; B=0 port high, C=data port
-                LD      D,0             ; 256 bytes
-CF_WRITE_BLOCK_1:
-                LD      A,(HL)
-                OUT     (C),A
-                INC     HL
-                DEC     D
-                JR      NZ,CF_WRITE_BLOCK_1
+                LD      B,0             ; Keep B=0 (A15..A8=0) for all (C) I/O
+                LD      E,2             ; Two 256-byte halves = 512 bytes
                 LD      D,0
-CF_WRITE_BLOCK_2:
+CF_WRITE_BLOCK:
+                LD      C,CF_STATUS     ; Pace bus & verify BSY=0, DF/ERR=0, DRQ=1
+                IN      A,(C)
+                AND     CF_STATUS_BSY+CF_STATUS_DF+CF_STATUS_DRQ+CF_STATUS_ERR
+                CP      CF_STATUS_DRQ
+                CALL    NZ,CF_WAIT_DRQ_BYTE
+                RET     C
+                LD      C,CF_DATA
                 LD      A,(HL)
                 OUT     (C),A
                 INC     HL
                 DEC     D
-                JR      NZ,CF_WRITE_BLOCK_2
+                JR      NZ,CF_WRITE_BLOCK
+                DEC     E
+                JR      NZ,CF_WRITE_BLOCK
 
                 CALL    CF_WAIT_NOT_BUSY
                 RET     C
@@ -222,6 +228,40 @@ CF_WAIT_DRQ_ERROR:
                 RET
 CF_WAIT_DRQ_OK:
                 OR      A               ; Clear carry, keep status in A
+                RET
+
+; Bounded per-byte DRQ wait during a 512-byte PIO data phase.
+; Preserves HL, DE and B=0 (C=CF_STATUS on entry). Returns Carry set on
+; ATA error/fault or timeout instead of transferring a lost/corrupt byte.
+CF_WAIT_DRQ_BYTE:
+                PUSH    HL
+                LD      HL,$FFFF
+CF_WAIT_DRQ_BYTE_LOOP:
+                IN      A,(C)
+                BIT     7,A             ; While BSY=1, other status bits are invalid
+                JR      NZ,CF_WAIT_DRQ_BYTE_NEXT
+                BIT     0,A
+                JR      NZ,CF_WAIT_DRQ_BYTE_ERR
+                BIT     5,A
+                JR      NZ,CF_WAIT_DRQ_BYTE_ERR
+                BIT     3,A
+                JR      NZ,CF_WAIT_DRQ_BYTE_OK
+CF_WAIT_DRQ_BYTE_NEXT:
+                DEC     HL
+                LD      A,H
+                OR      L
+                JR      NZ,CF_WAIT_DRQ_BYTE_LOOP
+                POP     HL
+                LD      A,CF_ERR_TIMEOUT
+                SCF
+                RET
+CF_WAIT_DRQ_BYTE_ERR:
+                POP     HL
+                SCF
+                RET
+CF_WAIT_DRQ_BYTE_OK:
+                POP     HL
+                OR      A
                 RET
 
 ; Check ATA ERR and device-fault bits in the status byte in A.
