@@ -15,8 +15,13 @@ exec $98FB - see README.md), patches:
 
 Sites were enumerated by recursive disassembly from the entry
 point $98FB; every patch asserts the original bytes first.
-Output: roms/MANIC_MINER_Z80MF.hex (Intel HEX for monitor R,
-then G<loader>, printed by this script).
+Outputs:
+  * roms/MANIC_MINER_Z80MF.hex - raw runtime image for monitor R,
+    then G<loader> (printed by this script).
+  * roms/MANIC_Z80MF.BIN - CF-safe encoded image for monitor L:
+    the runtime image XOR-encoded per 256-byte page (zero $FF bytes
+    and zero >=6-bit falling bus transitions), plus a bootstrap page
+    at $EE00 that decodes it in place and jumps to the loader.
 """
 import pathlib
 import subprocess
@@ -26,7 +31,15 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 PAYLOAD = ROOT / "roms" / "MINER_8980.bin"
 OUT = ROOT / "roms" / "MANIC_MINER_Z80MF.hex"
+OUT_BIN = ROOT / "roms" / "MANIC_Z80MF.BIN"
 LOAD = 0x8980
+RUNTIME_ORG = 0x8300
+RUNTIME_END = 0xEDFF
+RUNTIME_SIZE = RUNTIME_END - RUNTIME_ORG + 1
+BOOT_ORG = 0xEE00
+BOOT_SIZE = 0x0100
+KEYTAB_OFF = 0x0030
+PAYLOAD_PAGES = RUNTIME_SIZE // 256
 
 SH_M = {}  # filled from the zmac listing (see assemble_shim)
 BIOS = {"WRTPSG": 0x0093, "RDPSG": 0x0096, "SNSMAT": 0x0141,
@@ -93,6 +106,10 @@ def emit_hex(image):
         lines.append(hex_record(start, bytes(chunk)))
     lines.append(":00000001FF")
     return "\n".join(lines) + "\n"
+
+
+def falling_bits(prev_byte, next_byte):
+    return bin(prev_byte & (~next_byte & 0xFF)).count("1")
 
 
 def assemble_shim():
@@ -162,11 +179,104 @@ def main():
     image = {LOAD + i: b for i, b in enumerate(game)}
     image.update(shim)
     OUT.write_text(emit_hex(image))
+
+    # CF-safe encoded BIN: contiguous raw runtime payload ($8300-$EDFF),
+    # XOR-encoded one 256-byte page at a time, followed by a bootstrap page
+    # at $EE00-$EEFF.  The keys are chosen so the complete file contains no
+    # $FF byte and no >=6-bit falling data-bus transition (the pattern that
+    # makes CompactFlash PIO transfers lose bytes through ground bounce).
+    assert RUNTIME_SIZE % 256 == 0
+    plain_payload = bytearray(RUNTIME_SIZE)
+    for addr, value in image.items():
+        plain_payload[addr - RUNTIME_ORG] = value
+
+    boot_code = bytes((
+        0xF3,                                       # DI
+        0x31, RUNTIME_ORG & 0xFF, RUNTIME_ORG >> 8, # LD SP,$8300
+        0x21, RUNTIME_ORG & 0xFF, RUNTIME_ORG >> 8, # LD HL,$8300
+        0x11, (BOOT_ORG + KEYTAB_OFF) & 0xFF,
+        (BOOT_ORG + KEYTAB_OFF) >> 8,               # LD DE,keytab
+        0x0E, PAYLOAD_PAGES,                        # LD C,pages
+        0x06, 0x00,                                 # LD B,0 (256)
+        0x1A,                                       # LD A,(DE)
+        0xAE,                                       # XOR (HL)
+        0x77,                                       # LD (HL),A
+        0x23,                                       # INC HL
+        0x10, 0xFA,                                 # DJNZ .-6
+        0x13,                                       # INC DE
+        0x0D,                                       # DEC C
+        0x20, 0xF4,                                 # JR NZ,page loop
+        0xC3, loader & 0xFF, loader >> 8,           # JP loader
+    ))
+    assert len(boot_code) <= KEYTAB_OFF
+
+    encoded_payload = bytearray()
+    keys = []
+    prev_encoded = 0x55
+    prev_key = 0x55
+    for page_index in range(PAYLOAD_PAGES):
+        page = plain_payload[page_index * 256:(page_index + 1) * 256]
+        is_last = page_index == PAYLOAD_PAGES - 1
+
+        def score_key(k, page=page, prev_encoded=prev_encoded,
+                      prev_key=prev_key, is_last=is_last):
+            ff_count = 0
+            bad_transitions = 0
+            max_fall = 0
+            prev = prev_encoded
+            for raw_byte in page:
+                encoded_byte = raw_byte ^ k
+                if encoded_byte == 0xFF:
+                    ff_count += 1
+                fall = falling_bits(prev, encoded_byte)
+                max_fall = max(max_fall, fall)
+                if fall >= 6:
+                    bad_transitions += 1
+                prev = encoded_byte
+            if is_last:
+                fall = falling_bits(prev, boot_code[0])
+                max_fall = max(max_fall, fall)
+                if fall >= 6:
+                    bad_transitions += 1
+            key_fall = falling_bits(prev_key, k)
+            key_bad = key_fall >= 6
+            if is_last:
+                tail_fall = falling_bits(k, 0x55)
+                key_fall = max(key_fall, tail_fall)
+                key_bad = key_bad or tail_fall >= 6
+            return (ff_count, bad_transitions, 1 if key_bad else 0,
+                    max_fall, key_fall, bin(k).count("1"))
+
+        best_key = min(range(255), key=score_key)
+        keys.append(best_key)
+        encoded_page = bytes(b ^ best_key for b in page)
+        encoded_payload.extend(encoded_page)
+        prev_encoded = encoded_page[-1]
+        prev_key = best_key
+
+    boot_block = bytearray([0x55] * BOOT_SIZE)
+    boot_block[:len(boot_code)] = boot_code
+    boot_block[KEYTAB_OFF:KEYTAB_OFF + len(keys)] = bytes(keys)
+
+    raw_bin = bytes(encoded_payload) + bytes(boot_block)
+    assert len(raw_bin) == RUNTIME_SIZE + BOOT_SIZE == 0x6C00
+    assert 0xFF not in raw_bin, "0xFF byte remained in encoded CF image"
+    max_fall_all = max(
+        falling_bits(raw_bin[i], raw_bin[i + 1])
+        for i in range(len(raw_bin) - 1)
+    )
+    assert max_fall_all <= 5, f"excessive falling transition: {max_fall_all}"
+    OUT_BIN.write_bytes(raw_bin)
+
     print(f"patched {nport} port sites, {nbios} BIOS sites")
     print(f"shim/loader $8300-${hi:04X} ({len(shim)} bytes), "
           f"game $8980-$EDFF ({len(game)} bytes)")
-    print(f"loader entry: G{loader:04X}")
-    print(f"wrote {OUT} ({OUT.stat().st_size} bytes)")
+    print(f"loader entry (UART HEX): G{loader:04X}")
+    print(f"CF-safe encoded BIN $8300-${BOOT_ORG + BOOT_SIZE - 1:04X} "
+          f"({len(raw_bin)} bytes; 0xFF count=0, max falling bits={max_fall_all})")
+    print(f"CF entry: G{BOOT_ORG:04X} -> JP ${loader:04X}")
+    print(f"wrote {OUT} ({OUT.stat().st_size} bytes) and "
+          f"{OUT_BIN} ({OUT_BIN.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":

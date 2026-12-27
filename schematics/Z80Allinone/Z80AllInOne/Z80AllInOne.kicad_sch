@@ -7937,16 +7937,28 @@
 		)
 	)
 	(junction
-		(at 387.35 196.85)
+		(at 373.38 195.58)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "00280275-c7c8-4552-9edc-20b5b5ee252f")
 	)
 	(junction
-		(at 387.35 191.77)
+		(at 373.38 190.5)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "039d5afd-2bc4-4a83-b013-2a31bbaa5161")
+	)
+	(junction
+		(at 373.38 193.04)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "05366af5-b69d-4e5e-a608-e9b23c42afcf")
+	)
+	(junction
+		(at 326.39 187.96)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "058e98aa-3a14-46e8-b00b-cea6accc3264")
 	)
 	(junction
 		(at 233.68 180.34)
@@ -7955,13 +7967,31 @@
 		(uuid "08d026ab-fea5-43f7-a20f-e6e3111c9895")
 	)
 	(junction
+		(at 314.96 190.5)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0a53907e-7de0-4132-a8e7-58c1eb583739")
+	)
+	(junction
+		(at 373.38 177.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0c5b11dd-0e8f-4583-8c36-61ff8a9ebae0")
+	)
+	(junction
 		(at 367.03 57.15)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "0e03930a-57e3-49ee-8da6-e36285e86958")
 	)
 	(junction
-		(at 318.77 160.02)
+		(at 391.16 177.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1d81480a-0040-4e11-9702-614119fd21d7")
+	)
+	(junction
+		(at 290.83 158.75)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "216be591-4604-4b9a-95a9-bedd0a47bfa7")
@@ -8057,7 +8087,7 @@
 		(uuid "6e6658df-8a8e-41d7-8c8f-0e2998f55501")
 	)
 	(junction
-		(at 374.65 233.68)
+		(at 360.68 232.41)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "70191301-1db7-4200-954d-4b063477e11f")
@@ -8159,6 +8189,12 @@
 		(uuid "ab9733f1-7403-49d4-8c02-a2f00e8aecb9")
 	)
 	(junction
+		(at 373.38 167.64)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "af78f672-170d-4e5c-9f84-5f2be7d2bf25")
+	)
+	(junction
 		(at 226.06 241.3)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -8171,7 +8207,7 @@
 		(uuid "b1e6e866-6c8b-4fe5-92ec-14b5f77d7e24")
 	)
 	(junction
-		(at 387.35 186.69)
+		(at 373.38 185.42)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b613f269-6926-48aa-84fb-d28f007f3a1c")
@@ -8201,7 +8237,7 @@
 		(uuid "b9cfbae3-3c2a-43e5-ab7a-3be5ca548849")
 	)
 	(junction
-		(at 387.35 189.23)
+		(at 373.38 187.96)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "bce9450c-d618-4c52-8703-a9205c68bd60")
@@ -8231,6 +8267,12 @@
 		(uuid "d352d33b-69fd-444c-bf28-005543662bfb")
 	)
 	(junction
+		(at 391.16 167.64)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d4f23bd6-20c0-4f7c-b1d8-361c8c0b9c5c")
+	)
+	(junction
 		(at 167.64 73.66)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -8255,7 +8297,7 @@
 		(uuid "e5a19fd5-7972-4312-aee1-d2310a742787")
 	)
 	(junction
-		(at 387.35 209.55)
+		(at 373.38 208.28)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "eb80267c-492a-4e5d-ae56-48281b892388")
@@ -8279,31 +8321,23 @@
 		(uuid "ff9b6993-5e1d-4790-a7e1-0d08424ba8f1")
 	)
 	(no_connect
-		(at 365.76 196.85)
-		(uuid "0832a663-a8e9-4329-9aa3-9ba944499113")
-	)
-	(no_connect
-		(at 378.46 176.53)
+		(at 364.49 175.26)
 		(uuid "09debfe5-af42-440c-a838-ed6cc4344f9a")
 	)
 	(no_connect
-		(at 378.46 168.91)
+		(at 364.49 167.64)
 		(uuid "1b2db66f-c93c-4697-b108-776ff44dbe46")
 	)
 	(no_connect
-		(at 365.76 186.69)
+		(at 351.79 185.42)
 		(uuid "1e06fb56-3f82-4665-af4a-59c74a8a3f58")
 	)
 	(no_connect
-		(at 378.46 163.83)
+		(at 364.49 162.56)
 		(uuid "2514b12c-508b-4935-ba4f-8eaf72db3316")
 	)
 	(no_connect
-		(at 378.46 194.31)
-		(uuid "29fb790f-34be-4650-941b-8105b7f2719f")
-	)
-	(no_connect
-		(at 378.46 171.45)
+		(at 364.49 170.18)
 		(uuid "2d0f9b21-2a60-4733-9a71-18e3d8c8cef0")
 	)
 	(no_connect
@@ -8327,19 +8361,19 @@
 		(uuid "5a6bb452-94e7-4973-88ea-d9d34f9c3168")
 	)
 	(no_connect
-		(at 378.46 181.61)
+		(at 364.49 180.34)
 		(uuid "623d177b-520e-4467-a867-e5c0bb74ada3")
 	)
 	(no_connect
-		(at 378.46 179.07)
+		(at 364.49 177.8)
 		(uuid "673f4bb7-eb7f-4965-946f-dc97b4c7a228")
 	)
 	(no_connect
-		(at 365.76 194.31)
+		(at 351.79 193.04)
 		(uuid "74844426-b4d1-4570-a9c7-7416b18b01a7")
 	)
 	(no_connect
-		(at 378.46 199.39)
+		(at 364.49 198.12)
 		(uuid "754eccee-a306-4baf-aaba-b9880809edd1")
 	)
 	(no_connect
@@ -8351,7 +8385,7 @@
 		(uuid "8c978b31-13eb-4cda-be42-6548019c26b6")
 	)
 	(no_connect
-		(at 378.46 173.99)
+		(at 364.49 172.72)
 		(uuid "913c6d77-6124-4811-b79d-127087ae2fc4")
 	)
 	(no_connect
@@ -8371,15 +8405,15 @@
 		(uuid "d210937d-86eb-427d-910f-61418c4d8146")
 	)
 	(no_connect
-		(at 378.46 166.37)
+		(at 364.49 165.1)
 		(uuid "d9dda27e-3595-432f-947f-555008e25678")
 	)
 	(no_connect
-		(at 365.76 199.39)
+		(at 351.79 198.12)
 		(uuid "e8aabce6-f08f-40b0-ba55-97b1d6a683ce")
 	)
 	(no_connect
-		(at 378.46 201.93)
+		(at 364.49 200.66)
 		(uuid "efad70bc-33d8-4ace-a33d-2cc1957f16b8")
 	)
 	(no_connect
@@ -8555,6 +8589,16 @@
 	)
 	(wire
 		(pts
+			(xy 378.46 177.8) (xy 373.38 177.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0123bed6-5a01-45e3-abbb-4dc81239915e")
+	)
+	(wire
+		(pts
 			(xy 326.39 116.84) (xy 331.47 116.84)
 		)
 		(stroke
@@ -8572,6 +8616,16 @@
 			(type default)
 		)
 		(uuid "031ff5ae-cbfa-480b-adab-306e669ff8f6")
+	)
+	(wire
+		(pts
+			(xy 326.39 187.96) (xy 351.79 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "046d979e-9b4f-4741-9932-a5312c01b945")
 	)
 	(wire
 		(pts
@@ -8632,6 +8686,26 @@
 			(type default)
 		)
 		(uuid "08a15fed-2256-4b44-a697-a1a501f9b82d")
+	)
+	(wire
+		(pts
+			(xy 344.17 177.8) (xy 351.79 177.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "08f89d7e-ca5a-41d3-9d55-190c2ae5f5d8")
+	)
+	(wire
+		(pts
+			(xy 314.96 193.04) (xy 314.96 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "096602d3-1e8e-4452-8090-99091d02e79e")
 	)
 	(wire
 		(pts
@@ -8715,7 +8789,7 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 184.15) (xy 350.52 184.15)
+			(xy 351.79 182.88) (xy 336.55 182.88)
 		)
 		(stroke
 			(width 0)
@@ -8732,16 +8806,6 @@
 			(type default)
 		)
 		(uuid "113e1c18-c668-4d8b-b9c2-d23cf1b9f6a5")
-	)
-	(wire
-		(pts
-			(xy 365.76 176.53) (xy 359.41 176.53)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "11405b41-7de1-4974-87fb-c8d23be34068")
 	)
 	(wire
 		(pts
@@ -8915,6 +8979,16 @@
 	)
 	(wire
 		(pts
+			(xy 391.16 167.64) (xy 391.16 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1c97dad6-e789-4464-a2d6-dc1a9d114c0c")
+	)
+	(wire
+		(pts
 			(xy 76.2 36.83) (xy 80.01 36.83)
 		)
 		(stroke
@@ -8985,6 +9059,16 @@
 	)
 	(wire
 		(pts
+			(xy 340.36 212.09) (xy 340.36 208.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "20307c3e-5a67-408d-b1a9-b82240a35ca1")
+	)
+	(wire
+		(pts
 			(xy 135.89 119.38) (xy 135.89 127)
 		)
 		(stroke
@@ -9005,7 +9089,7 @@
 	)
 	(wire
 		(pts
-			(xy 387.35 161.29) (xy 378.46 161.29)
+			(xy 373.38 160.02) (xy 364.49 160.02)
 		)
 		(stroke
 			(width 0)
@@ -9025,7 +9109,7 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 204.47) (xy 359.41 204.47)
+			(xy 351.79 203.2) (xy 345.44 203.2)
 		)
 		(stroke
 			(width 0)
@@ -9075,7 +9159,7 @@
 	)
 	(wire
 		(pts
-			(xy 318.77 172.72) (xy 321.31 172.72)
+			(xy 290.83 171.45) (xy 293.37 171.45)
 		)
 		(stroke
 			(width 0)
@@ -9125,7 +9209,7 @@
 	)
 	(wire
 		(pts
-			(xy 359.41 161.29) (xy 365.76 161.29)
+			(xy 345.44 160.02) (xy 351.79 160.02)
 		)
 		(stroke
 			(width 0)
@@ -9192,6 +9276,16 @@
 			(type default)
 		)
 		(uuid "2c171274-abff-465b-a47d-33bce993060a")
+	)
+	(wire
+		(pts
+			(xy 340.36 195.58) (xy 351.79 195.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2cf32451-39fb-4fb1-b2b9-b5e385c030e7")
 	)
 	(wire
 		(pts
@@ -9385,7 +9479,7 @@
 	)
 	(wire
 		(pts
-			(xy 314.96 160.02) (xy 318.77 160.02)
+			(xy 287.02 158.75) (xy 290.83 158.75)
 		)
 		(stroke
 			(width 0)
@@ -9405,7 +9499,7 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 213.36) (xy 365.76 209.55)
+			(xy 351.79 212.09) (xy 351.79 208.28)
 		)
 		(stroke
 			(width 0)
@@ -9465,7 +9559,7 @@
 	)
 	(wire
 		(pts
-			(xy 318.77 160.02) (xy 321.31 160.02)
+			(xy 290.83 158.75) (xy 293.37 158.75)
 		)
 		(stroke
 			(width 0)
@@ -9512,16 +9606,6 @@
 			(type default)
 		)
 		(uuid "3e0889c1-895d-4aa3-9d5a-833a044d680e")
-	)
-	(wire
-		(pts
-			(xy 365.76 166.37) (xy 359.41 166.37)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3e0ccb38-26fa-4baf-81bc-7ec9c2a0f695")
 	)
 	(wire
 		(pts
@@ -9625,6 +9709,26 @@
 	)
 	(wire
 		(pts
+			(xy 340.36 200.66) (xy 340.36 195.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "46e4dd6b-5713-4409-9525-8de840b37233")
+	)
+	(wire
+		(pts
+			(xy 344.17 165.1) (xy 351.79 165.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "473b587f-34c0-4daa-b5c0-bfd87fe78351")
+	)
+	(wire
+		(pts
 			(xy 351.79 91.44) (xy 384.81 91.44)
 		)
 		(stroke
@@ -9665,7 +9769,7 @@
 	)
 	(wire
 		(pts
-			(xy 336.55 162.56) (xy 340.36 162.56)
+			(xy 308.61 161.29) (xy 312.42 161.29)
 		)
 		(stroke
 			(width 0)
@@ -9685,7 +9789,7 @@
 	)
 	(wire
 		(pts
-			(xy 378.46 184.15) (xy 386.08 184.15)
+			(xy 364.49 182.88) (xy 391.16 182.88)
 		)
 		(stroke
 			(width 0)
@@ -9785,6 +9889,16 @@
 	)
 	(wire
 		(pts
+			(xy 326.39 203.2) (xy 326.39 200.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "59499628-ba17-49ea-800f-fe1305461a18")
+	)
+	(wire
+		(pts
 			(xy 114.3 125.73) (xy 114.3 130.81)
 		)
 		(stroke
@@ -9795,7 +9909,7 @@
 	)
 	(wire
 		(pts
-			(xy 318.77 160.02) (xy 318.77 172.72)
+			(xy 290.83 158.75) (xy 290.83 171.45)
 		)
 		(stroke
 			(width 0)
@@ -9875,6 +9989,16 @@
 	)
 	(wire
 		(pts
+			(xy 344.17 170.18) (xy 351.79 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5f8b3935-efac-4e22-baee-f48268bd3a3f")
+	)
+	(wire
+		(pts
 			(xy 48.26 123.19) (xy 55.88 123.19)
 		)
 		(stroke
@@ -9945,7 +10069,7 @@
 	)
 	(wire
 		(pts
-			(xy 387.35 191.77) (xy 387.35 189.23)
+			(xy 373.38 190.5) (xy 373.38 187.96)
 		)
 		(stroke
 			(width 0)
@@ -9982,16 +10106,6 @@
 			(type default)
 		)
 		(uuid "662fbe46-f6e7-4ed9-85f9-21fd9b980fa0")
-	)
-	(wire
-		(pts
-			(xy 387.35 186.69) (xy 387.35 161.29)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "67362699-6f9e-4445-b928-dc6c2300b637")
 	)
 	(wire
 		(pts
@@ -10035,16 +10149,6 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 168.91) (xy 359.41 168.91)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6a05e6c2-ab6c-41bf-a54a-56c23a87ecc4")
-	)
-	(wire
-		(pts
 			(xy 198.12 36.83) (xy 205.74 36.83)
 		)
 		(stroke
@@ -10065,13 +10169,23 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 191.77) (xy 359.41 191.77)
+			(xy 351.79 190.5) (xy 314.96 190.5)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "6c9efab3-08aa-435f-93dd-2c208c2e7046")
+	)
+	(wire
+		(pts
+			(xy 306.07 187.96) (xy 326.39 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6cf69576-cd69-4441-8ee3-5da6287cfc2b")
 	)
 	(wire
 		(pts
@@ -10102,6 +10216,16 @@
 			(type default)
 		)
 		(uuid "6ef46bd8-8266-48cc-a119-4a4541eef58c")
+	)
+	(wire
+		(pts
+			(xy 314.96 190.5) (xy 313.69 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6f4f30a1-66c8-4237-ba76-c7a981afb4e6")
 	)
 	(wire
 		(pts
@@ -10165,13 +10289,23 @@
 	)
 	(wire
 		(pts
-			(xy 374.65 233.68) (xy 382.27 233.68)
+			(xy 360.68 232.41) (xy 368.3 232.41)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "77246159-33ac-4d9d-97ad-47bee436f5b4")
+	)
+	(wire
+		(pts
+			(xy 290.83 190.5) (xy 306.07 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "784a9d3f-6e07-435f-bf0d-4ed309b8367f")
 	)
 	(wire
 		(pts
@@ -10192,6 +10326,16 @@
 			(type default)
 		)
 		(uuid "794cbf65-22b8-4924-9f70-aae810c9111a")
+	)
+	(wire
+		(pts
+			(xy 386.08 177.8) (xy 391.16 177.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7966a764-7b8e-4ef0-bc3f-69f0ade2c5e7")
 	)
 	(wire
 		(pts
@@ -10285,6 +10429,16 @@
 	)
 	(wire
 		(pts
+			(xy 344.17 167.64) (xy 351.79 167.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "80992498-c335-4722-8619-f81c01f01514")
+	)
+	(wire
+		(pts
 			(xy 259.08 175.26) (xy 265.43 175.26)
 		)
 		(stroke
@@ -10292,6 +10446,16 @@
 			(type default)
 		)
 		(uuid "80e195cb-7885-4eb8-9bc6-c1a0a550d819")
+	)
+	(wire
+		(pts
+			(xy 344.17 180.34) (xy 351.79 180.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8179d33e-d2c9-46d9-8d50-57a36d264d70")
 	)
 	(wire
 		(pts
@@ -10335,6 +10499,16 @@
 	)
 	(wire
 		(pts
+			(xy 364.49 193.04) (xy 373.38 193.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "82faacb1-0c7d-4d05-ab21-5dcdfd7c4bf6")
+	)
+	(wire
+		(pts
 			(xy 60.96 238.76) (xy 60.96 245.11)
 		)
 		(stroke
@@ -10342,6 +10516,16 @@
 			(type default)
 		)
 		(uuid "834d349b-101f-4897-959b-e9dc1a499f66")
+	)
+	(wire
+		(pts
+			(xy 386.08 167.64) (xy 391.16 167.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "83d42fab-e044-4581-a972-590af46778c7")
 	)
 	(wire
 		(pts
@@ -10385,7 +10569,7 @@
 	)
 	(wire
 		(pts
-			(xy 382.27 207.01) (xy 382.27 213.36)
+			(xy 368.3 205.74) (xy 368.3 212.09)
 		)
 		(stroke
 			(width 0)
@@ -10435,6 +10619,16 @@
 	)
 	(wire
 		(pts
+			(xy 344.17 175.26) (xy 351.79 175.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "911a0d5c-56b2-45c9-88a5-5a1d469e466a")
+	)
+	(wire
+		(pts
 			(xy 341.63 68.58) (xy 341.63 78.74)
 		)
 		(stroke
@@ -10465,7 +10659,7 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 201.93) (xy 359.41 201.93)
+			(xy 351.79 200.66) (xy 345.44 200.66)
 		)
 		(stroke
 			(width 0)
@@ -10495,17 +10689,7 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 171.45) (xy 359.41 171.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "96895f27-e385-456e-975f-2c964e24272d")
-	)
-	(wire
-		(pts
-			(xy 378.46 209.55) (xy 387.35 209.55)
+			(xy 364.49 208.28) (xy 373.38 208.28)
 		)
 		(stroke
 			(width 0)
@@ -10555,7 +10739,7 @@
 	)
 	(wire
 		(pts
-			(xy 378.46 204.47) (xy 386.08 204.47)
+			(xy 364.49 203.2) (xy 372.11 203.2)
 		)
 		(stroke
 			(width 0)
@@ -10572,6 +10756,16 @@
 			(type default)
 		)
 		(uuid "99cbcc26-61f3-4eaa-9777-7edf5884ff0a")
+	)
+	(wire
+		(pts
+			(xy 314.96 203.2) (xy 314.96 200.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9a883520-fcd8-4333-8553-ba5badb29350")
 	)
 	(wire
 		(pts
@@ -10715,7 +10909,7 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 207.01) (xy 356.87 207.01)
+			(xy 351.79 205.74) (xy 342.9 205.74)
 		)
 		(stroke
 			(width 0)
@@ -10735,7 +10929,7 @@
 	)
 	(wire
 		(pts
-			(xy 378.46 196.85) (xy 387.35 196.85)
+			(xy 364.49 195.58) (xy 373.38 195.58)
 		)
 		(stroke
 			(width 0)
@@ -10745,7 +10939,7 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 233.68) (xy 374.65 233.68)
+			(xy 351.79 232.41) (xy 360.68 232.41)
 		)
 		(stroke
 			(width 0)
@@ -10865,6 +11059,16 @@
 	)
 	(wire
 		(pts
+			(xy 326.39 193.04) (xy 326.39 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aa3bf7ac-d758-45cf-ba6c-954bc5e4f662")
+	)
+	(wire
+		(pts
 			(xy 243.84 156.21) (xy 246.38 156.21)
 		)
 		(stroke
@@ -10905,7 +11109,7 @@
 	)
 	(wire
 		(pts
-			(xy 378.46 207.01) (xy 382.27 207.01)
+			(xy 364.49 205.74) (xy 368.3 205.74)
 		)
 		(stroke
 			(width 0)
@@ -10975,7 +11179,7 @@
 	)
 	(wire
 		(pts
-			(xy 378.46 191.77) (xy 387.35 191.77)
+			(xy 364.49 190.5) (xy 373.38 190.5)
 		)
 		(stroke
 			(width 0)
@@ -11055,7 +11259,7 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 232.41) (xy 365.76 233.68)
+			(xy 351.79 231.14) (xy 351.79 232.41)
 		)
 		(stroke
 			(width 0)
@@ -11195,7 +11399,7 @@
 	)
 	(wire
 		(pts
-			(xy 378.46 186.69) (xy 387.35 186.69)
+			(xy 364.49 185.42) (xy 373.38 185.42)
 		)
 		(stroke
 			(width 0)
@@ -11235,7 +11439,7 @@
 	)
 	(wire
 		(pts
-			(xy 378.46 189.23) (xy 387.35 189.23)
+			(xy 364.49 187.96) (xy 373.38 187.96)
 		)
 		(stroke
 			(width 0)
@@ -11245,7 +11449,7 @@
 	)
 	(wire
 		(pts
-			(xy 386.08 184.15) (xy 386.08 179.07)
+			(xy 391.16 167.64) (xy 391.16 177.8)
 		)
 		(stroke
 			(width 0)
@@ -11305,16 +11509,6 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 189.23) (xy 359.41 189.23)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ca6aa958-58c9-4161-9c5e-9bd3132d8bfd")
-	)
-	(wire
-		(pts
 			(xy 78.74 71.12) (xy 165.1 71.12)
 		)
 		(stroke
@@ -11345,7 +11539,7 @@
 	)
 	(wire
 		(pts
-			(xy 321.31 177.8) (xy 314.96 177.8)
+			(xy 293.37 176.53) (xy 287.02 176.53)
 		)
 		(stroke
 			(width 0)
@@ -11355,7 +11549,7 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 163.83) (xy 359.41 163.83)
+			(xy 351.79 162.56) (xy 344.17 162.56)
 		)
 		(stroke
 			(width 0)
@@ -11382,6 +11576,16 @@
 			(type default)
 		)
 		(uuid "cf269b6f-0db5-4eea-96fe-a836ae19f052")
+	)
+	(wire
+		(pts
+			(xy 378.46 167.64) (xy 373.38 167.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d0001ab2-f5ad-4bd9-917f-8278e73ea687")
 	)
 	(wire
 		(pts
@@ -11415,6 +11619,16 @@
 	)
 	(wire
 		(pts
+			(xy 344.17 172.72) (xy 351.79 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d1071e97-1740-49e6-951b-d439e819c693")
+	)
+	(wire
+		(pts
 			(xy 204.47 133.35) (xy 217.17 133.35)
 		)
 		(stroke
@@ -11442,16 +11656,6 @@
 			(type default)
 		)
 		(uuid "d2289576-24e5-45fe-9dc8-a6fbf3314832")
-	)
-	(wire
-		(pts
-			(xy 365.76 173.99) (xy 359.41 173.99)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d25e81aa-887d-4c1e-96d3-5c31a2cc5a23")
 	)
 	(wire
 		(pts
@@ -11532,16 +11736,6 @@
 			(type default)
 		)
 		(uuid "d8281df9-d715-44e6-af3a-80251cd6d037")
-	)
-	(wire
-		(pts
-			(xy 365.76 179.07) (xy 359.41 179.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d9293f8f-19b9-4d9a-8fb6-e5a1b4d8e526")
 	)
 	(wire
 		(pts
@@ -11705,7 +11899,7 @@
 	)
 	(wire
 		(pts
-			(xy 382.27 233.68) (xy 382.27 220.98)
+			(xy 368.3 232.41) (xy 368.3 219.71)
 		)
 		(stroke
 			(width 0)
@@ -11745,7 +11939,7 @@
 	)
 	(wire
 		(pts
-			(xy 387.35 209.55) (xy 387.35 196.85)
+			(xy 373.38 208.28) (xy 373.38 195.58)
 		)
 		(stroke
 			(width 0)
@@ -11785,6 +11979,16 @@
 	)
 	(wire
 		(pts
+			(xy 373.38 177.8) (xy 373.38 185.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e7965e25-f2ac-44bb-b0b5-6da06717410e")
+	)
+	(wire
+		(pts
 			(xy 184.15 214.63) (xy 184.15 215.9)
 		)
 		(stroke
@@ -11805,6 +12009,16 @@
 	)
 	(wire
 		(pts
+			(xy 373.38 193.04) (xy 373.38 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e86b8ced-59bb-4236-8ae2-d5922fb104c5")
+	)
+	(wire
+		(pts
 			(xy 374.65 69.85) (xy 381 69.85)
 		)
 		(stroke
@@ -11815,7 +12029,7 @@
 	)
 	(wire
 		(pts
-			(xy 387.35 196.85) (xy 387.35 191.77)
+			(xy 373.38 195.58) (xy 373.38 193.04)
 		)
 		(stroke
 			(width 0)
@@ -11875,6 +12089,16 @@
 	)
 	(wire
 		(pts
+			(xy 391.16 177.8) (xy 391.16 182.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ebf169dc-3303-4e51-9c08-96254ca05eb1")
+	)
+	(wire
+		(pts
 			(xy 275.59 107.95) (xy 284.48 107.95)
 		)
 		(stroke
@@ -11895,7 +12119,7 @@
 	)
 	(wire
 		(pts
-			(xy 336.55 175.26) (xy 340.36 175.26)
+			(xy 308.61 173.99) (xy 312.42 173.99)
 		)
 		(stroke
 			(width 0)
@@ -11935,23 +12159,23 @@
 	)
 	(wire
 		(pts
-			(xy 365.76 220.98) (xy 365.76 224.79)
+			(xy 290.83 187.96) (xy 298.45 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eee50145-4721-40bc-bbe5-af23d918541d")
+	)
+	(wire
+		(pts
+			(xy 351.79 219.71) (xy 351.79 223.52)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "ef860a20-dcb0-4766-9213-ba4ed892bc2f")
-	)
-	(wire
-		(pts
-			(xy 365.76 181.61) (xy 359.41 181.61)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "efc0bf77-b637-42ae-8e98-b734dad949ea")
 	)
 	(bus
 		(pts
@@ -12095,6 +12319,16 @@
 	)
 	(wire
 		(pts
+			(xy 373.38 167.64) (xy 373.38 177.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f831f404-ec2f-4b58-a908-a555e7760e3b")
+	)
+	(wire
+		(pts
 			(xy 83.82 113.03) (xy 90.17 113.03)
 		)
 		(stroke
@@ -12125,7 +12359,7 @@
 	)
 	(wire
 		(pts
-			(xy 387.35 189.23) (xy 387.35 186.69)
+			(xy 373.38 187.96) (xy 373.38 185.42)
 		)
 		(stroke
 			(width 0)
@@ -12155,7 +12389,7 @@
 	)
 	(wire
 		(pts
-			(xy 314.96 165.1) (xy 321.31 165.1)
+			(xy 287.02 163.83) (xy 293.37 163.83)
 		)
 		(stroke
 			(width 0)
@@ -12235,6 +12469,16 @@
 	)
 	(wire
 		(pts
+			(xy 373.38 160.02) (xy 373.38 167.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ff940c98-f9bb-492b-8610-98a939848775")
+	)
+	(wire
+		(pts
 			(xy 369.57 39.37) (xy 369.57 36.83)
 		)
 		(stroke
@@ -12244,7 +12488,7 @@
 		(uuid "ffe18bc6-ee4d-45ac-b7da-1abd701c6f07")
 	)
 	(label "CF_CE"
-		(at 356.87 207.01 0)
+		(at 342.9 205.74 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12254,7 +12498,7 @@
 		(uuid "00bba024-ec18-42f5-bf88-7d65543147c6")
 	)
 	(label "A0"
-		(at 359.41 204.47 180)
+		(at 345.44 203.2 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12272,16 +12516,6 @@
 			(justify left bottom)
 		)
 		(uuid "0182fb65-93d7-4d63-b1ad-4cb80437c331")
-	)
-	(label "{slash}IOR"
-		(at 359.41 191.77 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "02a92ba0-bb61-4882-a613-24138efa705a")
 	)
 	(label "D3"
 		(at 323.85 93.98 0)
@@ -12332,6 +12566,16 @@
 			(justify left bottom)
 		)
 		(uuid "0a482f73-faf5-4fa6-8455-a169722fd455")
+	)
+	(label "{slash}IOW"
+		(at 290.83 187.96 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0b23f3bf-9dff-4b58-9ed1-1ead33b1c934")
 	)
 	(label "NMI"
 		(at 250.19 114.3 180)
@@ -12463,26 +12707,6 @@
 		)
 		(uuid "28d57fd1-7e5f-40d1-900d-4e2f5f256fff")
 	)
-	(label "D5"
-		(at 359.41 168.91 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "293b1c3b-667d-43c4-9573-8387b17f2609")
-	)
-	(label "D4"
-		(at 359.41 171.45 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "29413c8c-9758-48c0-8bcb-02699452b67d")
-	)
 	(label "XTAL"
 		(at 54.61 80.01 0)
 		(effects
@@ -12524,7 +12748,7 @@
 		(uuid "3161e171-bd90-4a53-868b-b107a4e2c625")
 	)
 	(label "IORQ"
-		(at 314.96 160.02 0)
+		(at 287.02 158.75 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12614,7 +12838,7 @@
 		(uuid "3bc8df5a-c9db-400e-84fc-5bf28ff61a3f")
 	)
 	(label "WR"
-		(at 314.96 177.8 0)
+		(at 287.02 176.53 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12663,6 +12887,16 @@
 		)
 		(uuid "41c7ac1d-85ff-4066-9be3-3974bcaaa4a6")
 	)
+	(label "D4"
+		(at 336.55 170.18 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "491f9557-c9fc-4677-ad10-162a329a6d7a")
+	)
 	(label "PSG_CE"
 		(at 120.65 185.42 0)
 		(effects
@@ -12693,6 +12927,16 @@
 		)
 		(uuid "4e1b0b8e-9c2e-423d-9304-96fc663579da")
 	)
+	(label "D6"
+		(at 336.55 165.1 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "4f6eebc5-2a13-4592-b598-1531490ec368")
+	)
 	(label "WAIT"
 		(at 49.53 102.87 0)
 		(effects
@@ -12714,7 +12958,7 @@
 		(uuid "52a88bbc-410c-4616-82e4-615243305358")
 	)
 	(label "RD"
-		(at 314.96 165.1 0)
+		(at 287.02 163.83 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12763,6 +13007,16 @@
 		)
 		(uuid "59a54b2a-4460-4f95-902b-1c82c7210eb4")
 	)
+	(label "D2"
+		(at 336.55 175.26 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5a56dc1d-94a0-4586-a054-de70012a33aa")
+	)
 	(label "PSG_XTAL"
 		(at 379.73 34.29 180)
 		(effects
@@ -12783,16 +13037,6 @@
 		)
 		(uuid "5bd3722d-859f-4970-8197-011ae2025d3c")
 	)
-	(label "D3"
-		(at 359.41 173.99 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "5f1194ba-5bb8-4db3-9525-0ac8ea07613b")
-	)
 	(label "{slash}RESET"
 		(at 138.43 123.19 0)
 		(effects
@@ -12812,6 +13056,16 @@
 			(justify left bottom)
 		)
 		(uuid "636fc3ab-ae73-4ccc-8d0e-b67e8b32d564")
+	)
+	(label "{slash}IOR"
+		(at 290.83 190.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6461b26b-80b3-484e-8717-bef6f00f7095")
 	)
 	(label "BUSRQ"
 		(at 49.53 110.49 0)
@@ -12842,16 +13096,6 @@
 			(justify left bottom)
 		)
 		(uuid "75019a33-df7e-409b-88fa-84fc09fcfa13")
-	)
-	(label "D6"
-		(at 359.41 166.37 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "757d5fd0-aec7-416f-a898-7f10cae207e6")
 	)
 	(label "J_LEFT"
 		(at 227.33 172.72 0)
@@ -12894,7 +13138,7 @@
 		(uuid "7b0cad5d-5b69-4870-b64b-064cc973c992")
 	)
 	(label "{slash}IOW"
-		(at 340.36 175.26 180)
+		(at 312.42 173.99 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -12963,16 +13207,6 @@
 		)
 		(uuid "864eda77-924a-4118-bb1a-14a3acd7c657")
 	)
-	(label "D7"
-		(at 359.41 163.83 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "865bfc4e-6308-492f-af3f-394217e2bfcb")
-	)
 	(label "{slash}RESET"
 		(at 205.74 36.83 180)
 		(effects
@@ -12983,16 +13217,6 @@
 		)
 		(uuid "8849ee23-7880-47d1-b157-1fd0cbeeeb50")
 	)
-	(label "D0"
-		(at 359.41 181.61 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "88e72c9a-6aa3-4bc8-a617-dd103bc76255")
-	)
 	(label "XTAL_DIV2"
 		(at 381 53.34 0)
 		(effects
@@ -13002,16 +13226,6 @@
 			(justify left bottom)
 		)
 		(uuid "8ae09ff5-07de-454a-8c2f-c47b64840846")
-	)
-	(label "D1"
-		(at 359.41 179.07 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "90f0096e-c0c6-499b-9bba-ddf720dcf344")
 	)
 	(label "AUDIO"
 		(at 175.26 118.11 0)
@@ -13124,7 +13338,7 @@
 		(uuid "a6e5f415-08a5-499f-9135-4ed7f8fd0cfa")
 	)
 	(label "A1"
-		(at 359.41 201.93 180)
+		(at 345.44 200.66 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -13293,6 +13507,16 @@
 		)
 		(uuid "bbd5d996-e9c0-4c6a-873d-5e94c363f2b9")
 	)
+	(label "D0"
+		(at 336.55 180.34 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "bf87c0f2-0f1c-4a8e-8475-02bf33cee40f")
+	)
 	(label "VDP_CE"
 		(at 138.43 119.38 0)
 		(effects
@@ -13394,7 +13618,7 @@
 		(uuid "d30a79da-fb47-442f-b275-69aa53796b4e")
 	)
 	(label "{slash}RESET"
-		(at 359.41 161.29 0)
+		(at 345.44 160.02 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -13422,6 +13646,16 @@
 			(justify left bottom)
 		)
 		(uuid "d5ffadab-836d-44e2-b3fe-dbd2944f63d6")
+	)
+	(label "D1"
+		(at 336.55 177.8 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d61c5f24-7ab3-40c6-9dd0-635499d5dbf3")
 	)
 	(label "UART_CE"
 		(at 120.65 180.34 0)
@@ -13483,6 +13717,16 @@
 		)
 		(uuid "dc7703a4-78c2-4da5-8c92-a3d961593928")
 	)
+	(label "D7"
+		(at 336.55 162.56 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "dd09c1dc-911b-4689-bf72-b31084fb6f6e")
+	)
 	(label "J_DOWN"
 		(at 196.85 231.14 90)
 		(effects
@@ -13524,7 +13768,7 @@
 		(uuid "e274d456-8839-4e5d-88f8-a4202314a4a4")
 	)
 	(label "{slash}IOR"
-		(at 340.36 162.56 180)
+		(at 312.42 161.29 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -13564,7 +13808,7 @@
 		(uuid "e4f4e423-6b22-4d3d-8bb9-cf123b99035a")
 	)
 	(label "A2"
-		(at 386.08 204.47 90)
+		(at 372.11 203.2 90)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -13623,6 +13867,16 @@
 		)
 		(uuid "eb38b7ce-f048-44f0-888a-1cc4df2ac8a4")
 	)
+	(label "D5"
+		(at 336.55 167.64 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "ecb18cb2-70c2-413c-b5f0-d70761d13fd4")
+	)
 	(label "NMI"
 		(at 210.82 123.19 180)
 		(effects
@@ -13642,6 +13896,16 @@
 			(justify left bottom)
 		)
 		(uuid "eeb91e65-e257-4c64-901b-b88488ebf526")
+	)
+	(label "D3"
+		(at 336.55 172.72 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "eecab078-8e4a-40a4-80ef-1231708427bf")
 	)
 	(label "XTAL_DIV4"
 		(at 344.17 39.37 0)
@@ -13663,16 +13927,6 @@
 		)
 		(uuid "f43a6784-0469-407f-8bb6-858a2f1bc1c0")
 	)
-	(label "D2"
-		(at 359.41 176.53 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "f7abf2a2-229f-4e0d-b1d9-4e508489046b")
-	)
 	(label "CTC_INT"
 		(at 391.16 96.52 180)
 		(effects
@@ -13692,16 +13946,6 @@
 			(justify right bottom)
 		)
 		(uuid "f948faba-273c-4098-9b9c-178388b79817")
-	)
-	(label "{slash}IOW"
-		(at 359.41 189.23 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "fb90a6c4-3265-4506-a17c-53ef4e0d65e2")
 	)
 	(label "CART"
 		(at 21.59 184.15 0)
@@ -13890,6 +14134,86 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 382.27 167.64 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "066555ca-098b-4db1-96bf-de7898507ad2")
+		(property "Reference" "C59"
+			(at 381.1016 164.719 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10uF"
+			(at 383.413 164.719 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:C_Disc_D7.5mm_W5.0mm_P5.00mm"
+			(at 386.08 166.6748 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 382.27 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 382.27 167.64 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "06137657-934d-4d11-af62-e6df99aa3160")
+		)
+		(pin "2"
+			(uuid "ad29ea52-012a-4b86-911c-3e9371325add")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "C59")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:Polyfuse_Small")
 		(at 68.58 36.83 90)
 		(unit 1)
@@ -13965,6 +14289,84 @@
 			(project "Z80AllInOne"
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
 					(reference "F1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 340.36 167.64 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0f17ed21-7ec6-479e-94e0-dba7b7d4bebe")
+		(property "Reference" "R56"
+			(at 340.36 172.8978 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33"
+			(at 340.36 170.5864 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+			(at 340.36 169.418 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 340.36 167.64 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5078b39d-90ec-445c-996c-26a94080a8dd")
+		)
+		(pin "2"
+			(uuid "318e8e69-d0cf-478a-91d1-d0acba810cb7")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "R56")
 					(unit 1)
 				)
 			)
@@ -14086,7 +14488,7 @@
 	)
 	(symbol
 		(lib_id "Device:LED")
-		(at 365.76 228.6 270)
+		(at 351.79 227.33 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14096,7 +14498,7 @@
 		(dnp no)
 		(uuid "136f11f1-41a7-455a-a045-0a895e41a0c6")
 		(property "Reference" "D11"
-			(at 362.7882 229.5906 90)
+			(at 348.8182 228.3206 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14107,7 +14509,7 @@
 			)
 		)
 		(property "Value" "CF_ACTIV"
-			(at 362.7882 227.2792 90)
+			(at 348.8182 226.0092 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14118,7 +14520,7 @@
 			)
 		)
 		(property "Footprint" "LED_THT:LED_D3.0mm"
-			(at 365.76 228.6 0)
+			(at 351.79 227.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14129,7 +14531,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 365.76 228.6 0)
+			(at 351.79 227.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14140,7 +14542,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 365.76 228.6 0)
+			(at 351.79 227.33 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14159,6 +14561,82 @@
 			(project "Z80AllInOne"
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
 					(reference "D11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VCC")
+		(at 340.36 212.09 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "146fa01c-ae0c-43fa-be1f-eff114c5d4f4")
+		(property "Reference" "#PWR0188"
+			(at 344.17 212.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VCC"
+			(at 335.9658 211.6582 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 340.36 212.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 212.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 340.36 212.09 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9eea14aa-57f1-4ebb-a62a-d303270eabd8")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "#PWR0188")
 					(unit 1)
 				)
 			)
@@ -14505,6 +14983,162 @@
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
 					(reference "U30")
 					(unit 3)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 340.36 204.47 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1ed08fc7-bc67-4074-bd0d-15a713ae2f90")
+		(property "Reference" "R64"
+			(at 335.1022 204.47 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10K"
+			(at 337.4136 204.47 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+			(at 338.582 204.47 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 340.36 204.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b7a1195d-c6a6-42ad-b823-fedb976beade")
+		)
+		(pin "2"
+			(uuid "56c1382a-5c5d-427a-a9f1-5c347e747495")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "R64")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 340.36 172.72 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1fbb0d82-b5a4-404e-af37-e55a4ca945a4")
+		(property "Reference" "R58"
+			(at 340.36 177.9778 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33"
+			(at 340.36 175.6664 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+			(at 340.36 174.498 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 172.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 340.36 172.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "67b7f97e-73e6-4155-b9f6-5021f547d025")
+		)
+		(pin "2"
+			(uuid "136efbae-137d-4c39-a3df-9b62b366f5c0")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "R58")
+					(unit 1)
 				)
 			)
 		)
@@ -15121,7 +15755,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74LS32")
-		(at 328.93 175.26 0)
+		(at 300.99 173.99 0)
 		(unit 4)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -15131,7 +15765,7 @@
 		(dnp no)
 		(uuid "2d4dfc0c-1071-466b-84dc-20537fb97c8f")
 		(property "Reference" "U25"
-			(at 328.93 167.005 0)
+			(at 300.99 165.735 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15141,7 +15775,7 @@
 			)
 		)
 		(property "Value" "74LS32"
-			(at 328.93 169.3164 0)
+			(at 300.99 168.0464 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15151,7 +15785,7 @@
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_LongPads"
-			(at 328.93 175.26 0)
+			(at 300.99 173.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15162,7 +15796,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS32"
-			(at 328.93 175.26 0)
+			(at 300.99 173.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15173,7 +15807,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 328.93 175.26 0)
+			(at 300.99 173.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15235,7 +15869,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 350.52 184.15 0)
+		(at 336.55 182.88 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -15245,7 +15879,7 @@
 		(dnp no)
 		(uuid "2d76096a-e8cf-47bd-a00f-40706bf8ec8d")
 		(property "Reference" "#PWR079"
-			(at 350.52 190.5 0)
+			(at 336.55 189.23 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15256,7 +15890,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 350.647 188.5442 0)
+			(at 336.677 187.2742 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15266,7 +15900,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 350.52 184.15 0)
+			(at 336.55 182.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15277,7 +15911,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 350.52 184.15 0)
+			(at 336.55 182.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15288,7 +15922,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 350.52 184.15 0)
+			(at 336.55 182.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16362,6 +16996,160 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 340.36 180.34 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4a08dbf1-6756-4d1a-a057-5f3590ecadf0")
+		(property "Reference" "R61"
+			(at 340.36 185.5978 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33"
+			(at 340.36 183.2864 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+			(at 340.36 182.118 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 180.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 340.36 180.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "56915958-fa14-4698-86e6-f7196a20c61d")
+		)
+		(pin "2"
+			(uuid "d9c6c839-0d25-4c79-9824-0ec792eb7d1a")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "R61")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 314.96 203.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4df558d1-b7eb-4129-bf5f-8d5f6be4debf")
+		(property "Reference" "#PWR0186"
+			(at 314.96 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 315.087 207.5942 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 314.96 203.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 314.96 203.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 314.96 203.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5572b4ae-2573-4186-87c0-f0b60d78a9d7")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "#PWR0186")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 266.7 40.64 0)
 		(unit 1)
@@ -16745,6 +17533,86 @@
 			(project "Z80AllInOne"
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
 					(reference "#PWR015")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 382.27 177.8 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "644c435e-5fcf-41c8-860e-d65526f08cfc")
+		(property "Reference" "C58"
+			(at 381.1016 174.879 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF"
+			(at 383.413 174.879 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:C_Disc_D7.0mm_W2.5mm_P5.00mm"
+			(at 386.08 176.8348 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 382.27 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 382.27 177.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4b660257-0bb3-4d47-b4bb-6e380180437a")
+		)
+		(pin "2"
+			(uuid "8719a32c-2adc-4014-b046-896fc9094f0a")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "C58")
 					(unit 1)
 				)
 			)
@@ -18131,6 +18999,84 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 340.36 170.18 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "99b195f7-6ac5-4d58-9dae-ef0f04d91285")
+		(property "Reference" "R57"
+			(at 340.36 175.4378 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33"
+			(at 340.36 173.1264 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+			(at 340.36 171.958 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 340.36 170.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6d72abd0-3ae0-4643-8487-93b33f6a02bd")
+		)
+		(pin "2"
+			(uuid "ba0cba85-f549-4205-ae76-0a8a289a7228")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "R57")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 87.63 52.07 0)
 		(unit 1)
@@ -18362,6 +19308,84 @@
 			(project "Z80AllInOne"
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
 					(reference "U27")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 340.36 175.26 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9d14c035-40e7-4cb0-9591-88eb6369a448")
+		(property "Reference" "R59"
+			(at 340.36 180.5178 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33"
+			(at 340.36 178.2064 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+			(at 340.36 177.038 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 175.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 340.36 175.26 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "536f910d-5b82-4e4b-9066-f9c608ea6bd8")
+		)
+		(pin "2"
+			(uuid "6f69be0b-837f-4700-99c0-904ec6730548")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "R59")
 					(unit 1)
 				)
 			)
@@ -18846,6 +19870,86 @@
 			(project "Z80AllInOne"
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
 					(reference "SW3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 326.39 196.85 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a8af7f16-c898-4650-b041-64cba0b3f6db")
+		(property "Reference" "C61"
+			(at 329.311 195.6816 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "56pF"
+			(at 329.311 197.993 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm"
+			(at 327.3552 200.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 326.39 196.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 326.39 196.85 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0c833f4a-686d-4fe2-ba33-99d83f217ce6")
+		)
+		(pin "2"
+			(uuid "f16dff5a-719e-4eae-b1e8-40af111b1924")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "C61")
 					(unit 1)
 				)
 			)
@@ -19553,7 +20657,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_02x20_Odd_Even")
-		(at 370.84 184.15 0)
+		(at 356.87 182.88 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -19563,7 +20667,7 @@
 		(dnp no)
 		(uuid "b7886d78-4480-4e86-b304-8d6c50c98eaa")
 		(property "Reference" "J10"
-			(at 373.38 156.21 0)
+			(at 359.41 154.94 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19574,7 +20678,7 @@
 			)
 		)
 		(property "Value" "CF Card IDE"
-			(at 377.19 158.75 0)
+			(at 363.22 157.48 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19585,7 +20689,7 @@
 			)
 		)
 		(property "Footprint" "Connector_IDC:IDC-Header_2x20_P2.54mm_Vertical"
-			(at 370.84 184.15 0)
+			(at 356.87 182.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19596,7 +20700,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 370.84 184.15 0)
+			(at 356.87 182.88 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19607,7 +20711,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 370.84 184.15 0)
+			(at 356.87 182.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19900,6 +21004,84 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 340.36 177.8 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "bef3b85c-11a2-467a-b288-f4e26630dd3e")
+		(property "Reference" "R60"
+			(at 340.36 183.0578 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33"
+			(at 340.36 180.7464 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+			(at 340.36 179.578 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 340.36 177.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b8c13af6-e5e4-47d9-8861-ae924ecd286c")
+		)
+		(pin "2"
+			(uuid "dcf0ecf7-2a25-4d95-91b1-02441c5e1e55")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "R60")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Oscillator:CXO_DIP8")
 		(at 36.83 95.25 0)
 		(unit 1)
@@ -20067,7 +21249,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 387.35 209.55 0)
+		(at 373.38 208.28 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -20077,7 +21259,7 @@
 		(dnp no)
 		(uuid "c614446b-cac3-4ded-a436-ee9047297bb2")
 		(property "Reference" "#PWR0107"
-			(at 387.35 215.9 0)
+			(at 373.38 214.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20088,7 +21270,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 387.477 213.9442 0)
+			(at 373.507 212.6742 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20098,7 +21280,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 387.35 209.55 0)
+			(at 373.38 208.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20109,7 +21291,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 387.35 209.55 0)
+			(at 373.38 208.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20120,7 +21302,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 387.35 209.55 0)
+			(at 373.38 208.28 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20136,6 +21318,82 @@
 			(project "Z80AllInOne"
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
 					(reference "#PWR0107")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 326.39 203.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c7afdd63-c85d-48eb-9e57-22e6e078a40a")
+		(property "Reference" "#PWR0187"
+			(at 326.39 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 326.517 207.5942 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 326.39 203.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 326.39 203.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 326.39 203.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "db5efd0e-c589-4737-8616-165f4c698d92")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "#PWR0187")
 					(unit 1)
 				)
 			)
@@ -20295,7 +21553,7 @@
 	)
 	(symbol
 		(lib_id "power:VCC")
-		(at 374.65 233.68 0)
+		(at 360.68 232.41 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -20305,7 +21563,7 @@
 		(dnp no)
 		(uuid "d49c312a-7bbc-4785-88a5-27fb82daae14")
 		(property "Reference" "#PWR087"
-			(at 374.65 237.49 0)
+			(at 360.68 236.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20316,7 +21574,7 @@
 			)
 		)
 		(property "Value" "VCC"
-			(at 375.0818 229.2858 0)
+			(at 361.1118 228.0158 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20326,7 +21584,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 374.65 233.68 0)
+			(at 360.68 232.41 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20337,7 +21595,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 374.65 233.68 0)
+			(at 360.68 232.41 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20348,7 +21606,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 374.65 233.68 0)
+			(at 360.68 232.41 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20678,6 +21936,86 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 314.96 196.85 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e0c19427-57b7-4a2d-a2d3-9865d1b4d878")
+		(property "Reference" "C60"
+			(at 317.881 195.6816 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "56pF"
+			(at 317.881 197.993 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W1.6mm_P2.50mm"
+			(at 315.9252 200.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 314.96 196.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 314.96 196.85 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ad8d3687-4656-4af2-9601-139f7ad507e4")
+		)
+		(pin "2"
+			(uuid "9f2d6bf0-4f5e-4ef2-a407-493d4417a13b")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "C60")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 22.86 200.66 0)
 		(unit 1)
@@ -20835,7 +22173,7 @@
 	)
 	(symbol
 		(lib_id "74xx:74LS32")
-		(at 328.93 162.56 0)
+		(at 300.99 161.29 0)
 		(unit 3)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -20845,7 +22183,7 @@
 		(dnp no)
 		(uuid "ebdaa766-9a7f-43a7-b0be-345a6f1e7dfb")
 		(property "Reference" "U25"
-			(at 328.93 154.305 0)
+			(at 300.99 153.035 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20855,7 +22193,7 @@
 			)
 		)
 		(property "Value" "74LS32"
-			(at 328.93 156.6164 0)
+			(at 300.99 155.3464 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20865,7 +22203,7 @@
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_LongPads"
-			(at 328.93 162.56 0)
+			(at 300.99 161.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20876,7 +22214,7 @@
 			)
 		)
 		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS32"
-			(at 328.93 162.56 0)
+			(at 300.99 161.29 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20887,7 +22225,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 328.93 162.56 0)
+			(at 300.99 161.29 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20949,7 +22287,7 @@
 	)
 	(symbol
 		(lib_id "power:VCC")
-		(at 386.08 179.07 0)
+		(at 391.16 158.75 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -20959,7 +22297,7 @@
 		(dnp no)
 		(uuid "ebfcebe5-ce65-4c72-9dab-e6aaf9b7b125")
 		(property "Reference" "#PWR0100"
-			(at 386.08 182.88 0)
+			(at 391.16 162.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20970,7 +22308,7 @@
 			)
 		)
 		(property "Value" "VCC"
-			(at 386.5118 174.6758 0)
+			(at 391.5918 154.3558 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20980,7 +22318,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 386.08 179.07 0)
+			(at 391.16 158.75 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20991,7 +22329,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 386.08 179.07 0)
+			(at 391.16 158.75 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21002,7 +22340,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 386.08 179.07 0)
+			(at 391.16 158.75 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21100,6 +22438,84 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 309.88 190.5 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ef6189c8-dca1-4cfd-99af-48604d81363e")
+		(property "Reference" "R62"
+			(at 309.88 195.7578 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "68"
+			(at 309.88 193.4464 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+			(at 309.88 192.278 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 309.88 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 309.88 190.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1d8393e5-cd82-42b3-afe7-238b54a1f944")
+		)
+		(pin "2"
+			(uuid "67ac7cee-d22b-4ea4-a31c-6e140f8688f3")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "R62")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:VCC")
 		(at 110.49 22.86 0)
 		(unit 1)
@@ -21177,7 +22593,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 365.76 217.17 180)
+		(at 351.79 215.9 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -21187,7 +22603,7 @@
 		(dnp no)
 		(uuid "f23b2ab7-4b51-4270-bb13-2fa7e1f398ce")
 		(property "Reference" "R43"
-			(at 371.0178 217.17 90)
+			(at 357.0478 215.9 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21197,7 +22613,7 @@
 			)
 		)
 		(property "Value" "1K"
-			(at 368.7064 217.17 90)
+			(at 354.7364 215.9 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21207,7 +22623,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
-			(at 367.538 217.17 90)
+			(at 353.568 215.9 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21218,7 +22634,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 365.76 217.17 0)
+			(at 351.79 215.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21229,7 +22645,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 365.76 217.17 0)
+			(at 351.79 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21248,6 +22664,84 @@
 			(project "Z80AllInOne"
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
 					(reference "R43")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 340.36 162.56 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f34ca9cd-142b-4323-a5d8-15bc6850dbc4")
+		(property "Reference" "R54"
+			(at 340.36 167.8178 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33"
+			(at 340.614 160.528 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+			(at 340.36 164.338 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 162.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 340.36 162.56 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "def9bb7a-d582-4886-a9b6-f9e7724af088")
+		)
+		(pin "2"
+			(uuid "48565c3e-1ba8-497f-8d03-362d8e6b12eb")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "R54")
 					(unit 1)
 				)
 			)
@@ -21510,6 +23004,84 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 302.26 187.96 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f74f2198-3b70-4fb8-bbe9-5e611ee32d86")
+		(property "Reference" "R63"
+			(at 302.26 193.2178 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "68"
+			(at 302.26 190.9064 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+			(at 302.26 189.738 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 302.26 187.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 302.26 187.96 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "35673ab7-709c-4ebb-870e-2693de4383d9")
+		)
+		(pin "2"
+			(uuid "c75dd231-4a3d-4efd-b1f2-4d9310f6fd18")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "R63")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:VCC")
 		(at 384.81 91.44 0)
 		(unit 1)
@@ -21587,7 +23159,7 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 382.27 217.17 0)
+		(at 368.3 215.9 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -21597,7 +23169,7 @@
 		(dnp no)
 		(uuid "fd118ff9-5277-4012-b5ea-12bcc251a2f8")
 		(property "Reference" "R44"
-			(at 377.0122 217.17 90)
+			(at 363.0422 215.9 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21607,7 +23179,7 @@
 			)
 		)
 		(property "Value" "1K"
-			(at 379.3236 217.17 90)
+			(at 365.3536 215.9 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21617,7 +23189,7 @@
 			)
 		)
 		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
-			(at 380.492 217.17 90)
+			(at 366.522 215.9 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21628,7 +23200,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 382.27 217.17 0)
+			(at 368.3 215.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21639,7 +23211,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 382.27 217.17 0)
+			(at 368.3 215.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21658,6 +23230,84 @@
 			(project "Z80AllInOne"
 				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
 					(reference "R44")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 340.36 165.1 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fe4202ef-7bc6-4999-bd8c-63615d52a823")
+		(property "Reference" "R55"
+			(at 340.36 170.3578 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33"
+			(at 340.36 168.0464 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"
+			(at 340.36 166.878 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 340.36 165.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1cd00522-b0c9-4e54-9683-4b3113793d25")
+		)
+		(pin "2"
+			(uuid "b403bc39-d77e-4a81-a1dd-df8a1ddd2df5")
+		)
+		(instances
+			(project "Z80AllInOne"
+				(path "/e348c8a4-22c3-4723-b3a5-be65b9110626"
+					(reference "R55")
 					(unit 1)
 				)
 			)
