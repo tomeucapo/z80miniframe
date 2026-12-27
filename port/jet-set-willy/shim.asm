@@ -28,7 +28,7 @@ JOYPORT         .EQU    $00E0
 UART_IER        .EQU    $0021
 UART_LCR        .EQU    $0023
 
-GAME_STAGE      .EQU    $8320
+GAME_STAGE      .EQU    $8400
 GAME_BASE       .EQU    $8000
 GAME_SIZE       .EQU    $4000
 GAME_ENTRY      .EQU    $8004
@@ -66,7 +66,7 @@ LOADER:         DI
                 INC     A
 LDR_NOJOY:      LD      (JOY_PRESENT),A
 
-                ; Relocate staged 16 KiB cartridge from $8320-$C31F to $8000-$BFFF.
+                ; Relocate staged 16 KiB cartridge from $8400-$C3FF to $8000-$BFFF.
                 LD      HL,GAME_STAGE
                 LD      DE,GAME_BASE
                 LD      BC,GAME_SIZE

@@ -8,14 +8,16 @@ Why relocation from $4000-$7FFF to $8000-$BFFF is required:
   * Jet Set Willy uses $C000-$CFFF for game state and the $C141 VRAM blitter,
     $D000-$DFFF for the background bitmap buffer, and $E000-$EFFF for the live
     frame bitmap buffer, leaving $8000-$BFFF (16 KiB) and $F000-$FDFF free.
-  * Because monitor R accepts $81F3-$FDFF and monitor W/L call CVT83 (which
-    writes TMPBFR1..TMPBFR4 at $827D-$8283 in BASIC workspace!), staging begins
-    at $8300 — above all firmware/BASIC workspace variables ($82FC) — in a
-    single contiguous $4820-byte block ($8300-$CB1F, 18,464 bytes, zero gaps):
-      - $8300-$831F: 32-byte bootstrap (copies $C320-$CB1F -> $F000-$F7FF, JP $F000)
-      - $8320-$C31F: relocated 16 KiB game ($8000-$BFFF at runtime)
-      - $C320-$C71F: LOADER + BIOS shims ($F000-$F3FF at runtime)
-      - $C720-$CB1F: ASCII 8x8 font ($F400-$F7FF at runtime)
+  * Because monitor R accepts $81F3-$FDFF, monitor W/L call CVT83 (which writes
+    TMPBFR1..TMPBFR4 at $827D-$8283), and CompactFlash PIO transfers on the
+    board can double-strobe on full-swing $FF->$00 bus transitions, staging
+    begins at $8300 in a single contiguous $4900-byte block ($8300-$CBFF,
+    18,688 bytes) with per-page XOR encoding eliminating all $FF bytes and all
+    >=6-bit falling transitions:
+      - $8300-$83FF: 256-byte bootstrap + 72-byte page XOR key table
+      - $8400-$C3FF: XOR-encoded relocated 16 KiB game ($8000-$BFFF at runtime)
+      - $C400-$C7FF: XOR-encoded LOADER + BIOS shims ($F000-$F3FF at runtime)
+      - $C800-$CBFF: XOR-encoded ASCII 8x8 font ($F400-$F7FF at runtime)
     Both monitor R and CF load L use $8300, and execution starts with G8300.
 
 Patches applied (all verified against expected original bytes and post-audited
@@ -52,11 +54,13 @@ ORIG_BASE = 0x4000
 NEW_BASE = 0x8000
 RELOC_DELTA = NEW_BASE - ORIG_BASE
 BOOT_ORG = 0x8300        # above BASIC_WRKSPC/TMPBFR1..5 ($827D-$8285) and STLOOK ($82FC)
-BOOT_SIZE = 0x0020
-STAGE_BASE = BOOT_ORG + BOOT_SIZE   # $8320-$C31F
+BOOT_SIZE = 0x0100       # 256-byte bootstrap + 72-byte per-page XOR key table
+KEYTAB_OFF = 0x0030
+STAGE_BASE = BOOT_ORG + BOOT_SIZE     # $8400-$C3FF (64 pages)
 IMAGE_SIZE = 0x4000
-HIGH_STAGE = STAGE_BASE + IMAGE_SIZE  # $C320-$CB1F -> copied to $F000-$F7FF
+HIGH_STAGE = STAGE_BASE + IMAGE_SIZE  # $C400-$CBFF (8 pages) -> copied to $F000-$F7FF
 HIGH_SIZE = 0x0800
+PAYLOAD_PAGES = (IMAGE_SIZE + HIGH_SIZE) // 256  # 72 pages
 
 LOADER_ORG = 0xF000
 SHIM_LIMIT = 0xF3C0      # below $F3C9 GRPCOL; 512-byte stack sits at $F800-$FA00
@@ -520,32 +524,101 @@ def main():
     # 8. Audit the relocated image via recursive disassembly before staging.
     n_audited = audit_relocated_image(patched, set(labels.values()))
 
-    # 9. Assemble final contiguous monitor/CF-loadable image at $8300-$CB1F:
-    #    - $8300-$831F: bootstrap (copies $C320-$CB1F -> $F000-$F7FF, JP $F000)
-    #    - $8320-$C31F: staged relocated game ($8000-$BFFF at runtime)
-    #    - $C320-$C71F: staged LOADER + BIOS shims ($F000-$F3FF at runtime)
-    #    - $C720-$CB1F: staged ASCII 8x8 font ($F400-$F7FF at runtime)
+    # 9. Assemble final contiguous monitor/CF-loadable image at $8300-$CBFF.
+    #    Each 256-byte page of the $4800-byte payload ($8400-$CBFF) is XORed
+    #    with an optimal byte key in KEYTAB ($8330-$8377) so that the entire
+    #    binary contains ZERO $FF bytes and ZERO >=6-bit falling transitions
+    #    (preventing CF PIO ground-bounce byte loss on $FF->$00 transitions).
     font = load_ascii_font()
-    boot_code = bytes((
-        0xF3,                                       # DI
-        0x31, STACK_TOP & 0xFF, STACK_TOP >> 8,     # LD SP, $FA00
-        0x21, HIGH_STAGE & 0xFF, HIGH_STAGE >> 8,   # LD HL, $C320
-        0x11, LOADER_ORG & 0xFF, LOADER_ORG >> 8,   # LD DE, $F000
-        0x01, HIGH_SIZE & 0xFF, HIGH_SIZE >> 8,     # LD BC, $0800
-        0xED, 0xB0,                                 # LDIR
-        0xC3, LOADER_ORG & 0xFF, LOADER_ORG >> 8,   # JP $F000
-    ))
-    assert len(boot_code) <= BOOT_SIZE
-    boot_block = boot_code + bytes(BOOT_SIZE - len(boot_code))
-
     high_block = bytearray(HIGH_SIZE)
     for addr, val in shim.items():
         high_block[addr - LOADER_ORG] = val
     high_block[FONT_ORG - LOADER_ORG:FONT_ORG - LOADER_ORG + FONT_SIZE] = font
 
-    raw_bin = bytes(boot_block) + bytes(patched) + bytes(high_block)
+    plain_payload = bytes(patched) + bytes(high_block)
+    assert len(plain_payload) == PAYLOAD_PAGES * 256 == 0x4800
+
+    keytab_addr = BOOT_ORG + KEYTAB_OFF
+    boot_code = bytes((
+        0xF3,                                       # DI
+        0x31, STACK_TOP & 0xFF, STACK_TOP >> 8,     # LD SP, $FA00
+        0x21, STAGE_BASE & 0xFF, STAGE_BASE >> 8,   # LD HL, $8400
+        0x11, keytab_addr & 0xFF, keytab_addr >> 8, # LD DE, $8330
+        0x0E, PAYLOAD_PAGES,                        # LD C, 72
+        # DEC_PG:
+        0x06, 0x00,                                 # LD B, 0 (256 bytes)
+        # DEC_BY:
+        0x1A,                                       # LD A, (DE)
+        0xAE,                                       # XOR (HL)
+        0x77,                                       # LD (HL), A
+        0x23,                                       # INC HL
+        0x10, 0xFA,                                 # DJNZ DEC_BY (-6)
+        0x13,                                       # INC DE
+        0x0D,                                       # DEC C
+        0x20, 0xF4,                                 # JR NZ, DEC_PG (-12)
+        0x21, HIGH_STAGE & 0xFF, HIGH_STAGE >> 8,   # LD HL, $C400
+        0x11, LOADER_ORG & 0xFF, LOADER_ORG >> 8,   # LD DE, $F000
+        0x01, HIGH_SIZE & 0xFF, HIGH_SIZE >> 8,     # LD BC, $0800
+        0xED, 0xB0,                                 # LDIR
+        0xC3, LOADER_ORG & 0xFF, LOADER_ORG >> 8,   # JP $F000
+    ))
+    assert len(boot_code) <= KEYTAB_OFF
+
+    def falling_bits(prev_b, next_b):
+        return bin(prev_b & (~next_b & 0xFF)).count("1")
+
+    encoded_payload = bytearray()
+    keys = []
+    prev_byte = 0x55
+    for pg in range(PAYLOAD_PAGES):
+        page = plain_payload[pg * 256:(pg + 1) * 256]
+        is_last = (pg == PAYLOAD_PAGES - 1)
+
+        def score_key(k):
+            if k == 0xFF:
+                return (999, 999, 999, 999)
+            enc0 = page[0] ^ k
+            max_f = falling_bits(prev_byte, enc0)
+            c6 = 1 if max_f >= 6 else 0
+            cff = 1 if enc0 == 0xFF else 0
+            prev = enc0
+            for raw_b in page[1:]:
+                eb = raw_b ^ k
+                if eb == 0xFF:
+                    cff += 1
+                fb = falling_bits(prev, eb)
+                if fb > max_f:
+                    max_f = fb
+                if fb >= 6:
+                    c6 += 1
+                prev = eb
+            if is_last:
+                # F32FILLSEC pads the remainder of the last CF sector with $00
+                fb_end = falling_bits(prev, 0x00)
+                if fb_end > max_f:
+                    max_f = fb_end
+                if fb_end >= 6:
+                    c6 += 1
+            return (cff, c6, max_f, bin(k).count("1"))
+
+        best_k = min(range(1, 255), key=score_key)
+        keys.append(best_k)
+        enc_page = bytes(b ^ best_k for b in page)
+        encoded_payload.extend(enc_page)
+        prev_byte = enc_page[-1]
+
+    boot_block = bytearray([0x55] * BOOT_SIZE)
+    boot_block[:len(boot_code)] = boot_code
+    boot_block[KEYTAB_OFF:KEYTAB_OFF + len(keys)] = bytes(keys)
+
+    raw_bin = bytes(boot_block) + bytes(encoded_payload)
     total_len = len(raw_bin)
-    assert total_len == BOOT_SIZE + IMAGE_SIZE + HIGH_SIZE == 0x4820
+    assert total_len == BOOT_SIZE + IMAGE_SIZE + HIGH_SIZE == 0x4900
+    assert 0xFF not in raw_bin, "0xFF byte remained in encoded CF image"
+    max_fall_all = max(
+        falling_bits(raw_bin[i], raw_bin[i + 1]) for i in range(len(raw_bin) - 1)
+    )
+    assert max_fall_all <= 5, f"excessive falling transition in image: {max_fall_all}"
 
     image = {BOOT_ORG + i: b for i, b in enumerate(raw_bin)}
     assert min(image) == BOOT_ORG and max(image) == BOOT_ORG + total_len - 1
@@ -565,9 +638,8 @@ def main():
     )
     print(f"patched 1 VDP port read + {n_bios} BIOS sites ({n_audited} instructions audited)")
     print(
-        f"contiguous load image: ${BOOT_ORG:04X}-${BOOT_ORG + total_len - 1:04X} "
-        f"(len=${total_len:04X}, {total_len} bytes); "
-        f"runtime shim ${min(shim):04X}-${max(shim):04X}, font ${FONT_ORG:04X}-${FONT_ORG + FONT_SIZE - 1:04X}"
+        f"CF-safe encoded image: ${BOOT_ORG:04X}-${BOOT_ORG + total_len - 1:04X} "
+        f"(len=${total_len:04X}, {total_len} bytes; 0xFF count=0, max falling bits={max_fall_all})"
     )
     print(f"entry: G{BOOT_ORG:04X}  (CF W: addr {BOOT_ORG:04X}, len {total_len:04X} / CF L: addr {BOOT_ORG:04X})")
     print(f"wrote {OUT} ({OUT.stat().st_size} bytes) and {OUT_BIN} ({OUT_BIN.stat().st_size} bytes)")

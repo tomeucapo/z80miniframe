@@ -67,12 +67,11 @@ CF_READ_RETRY:
                 LD      E,2             ; Two 256-byte halves = 512 bytes
                 LD      D,0
 CF_READ_BLOCK:
-                LD      C,CF_DATA
                 IN      A,(C)
+                NOP                     ; Allow data bus to settle between strobes
+                NOP
                 LD      (HL),A
                 INC     HL
-                LD      C,CF_STATUS     ; Dummy status read toggles A2..A0 and
-                IN      A,(C)           ; discharges $FF on bus before next $00
                 DEC     D
                 JR      NZ,CF_READ_BLOCK
                 DEC     E
@@ -121,12 +120,11 @@ CF_WRITE_RETRY:
                 LD      E,2             ; Two 256-byte halves = 512 bytes
                 LD      D,0
 CF_WRITE_BLOCK:
-                LD      C,CF_DATA
                 LD      A,(HL)
                 OUT     (C),A
+                NOP                     ; Allow data bus to settle between strobes
+                NOP
                 INC     HL
-                LD      C,CF_STATUS     ; Dummy status read toggles A2..A0 and
-                IN      A,(C)           ; discharges $FF on bus before next $00
                 DEC     D
                 JR      NZ,CF_WRITE_BLOCK
                 DEC     E
@@ -276,30 +274,24 @@ CF_VERIFY_SECTOR:
                 RET     C
 
                 LD      HL,(CF_BUFFER)
-                LD      B,0             ; Keep B=0 (A15..A8=0) for all (C) I/O
+                LD      BC,CF_DATA      ; B=0 (A15..A8=0), C=data port
                 LD      E,0             ; Mismatch accumulator (0 = exact match)
                 LD      D,0             ; First 256 bytes
 CF_VERIFY_BLK1:
-                LD      C,CF_DATA
                 IN      A,(C)
                 XOR     (HL)
                 OR      E
                 LD      E,A
                 INC     HL
-                LD      C,CF_STATUS
-                IN      A,(C)
                 DEC     D
                 JR      NZ,CF_VERIFY_BLK1
                 LD      D,0             ; Second 256 bytes
 CF_VERIFY_BLK2:
-                LD      C,CF_DATA
                 IN      A,(C)
                 XOR     (HL)
                 OR      E
                 LD      E,A
                 INC     HL
-                LD      C,CF_STATUS
-                IN      A,(C)
                 DEC     D
                 JR      NZ,CF_VERIFY_BLK2
 

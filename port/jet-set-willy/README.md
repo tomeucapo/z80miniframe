@@ -6,8 +6,10 @@ Port del cartucho MSX de 16 KiB `roms/JET_SET_WILLY.rom` (Software Projects,
 
 ## Imágenes generadas
 
-`build.py` genera dos artefactos equivalentes cargados en **`$8300-$CB1F`**
-(`$4820` = 18 464 bytes contiguos, sin huecos):
+`build.py` genera dos artefactos equivalentes cargados en **`$8300-$CBFF`**
+(`$4900` = 18 688 bytes contiguos, codificados por página con XOR para eliminar
+todos los bytes `$FF` y todas las transiciones descendentes de ≥6 bits en el bus
+PIO de la CompactFlash):
 
 - `roms/JET_SET_WILLY_Z80MF.hex` — Intel HEX para cargar con `R` por UART.
 - `roms/JSW.BIN` — binario directo para CompactFlash (`L` en el monitor o
@@ -24,16 +26,16 @@ Port del cartucho MSX de 16 KiB `roms/JET_SET_WILLY.rom` (Software Projects,
 Para grabarlo desde el monitor tras subir el HEX con `R` (antes de `G8300`):
 
 1. **`F`** *(monta el volumen FAT32)*
-2. **`W`** → dirección **`8300`**, longitud **`4820`**, nombre **`JSW.BIN`**
+2. **`W`** → dirección **`8300`**, longitud **`4900`**, nombre **`JETSET.BIN`**
    *(también puedes copiar directamente `roms/JSW.BIN` a la raíz FAT32 de la CF desde un PC)*.
 
 Para cargarlo y arrancarlo desde la CF en cualquier encendido:
 
 1. **`F`**
-2. **`L`** → dirección **`8300`**, nombre **`JSW.BIN`**
+2. **`L`** → dirección **`8300`**, nombre **`JETSET.BIN`**
 3. **`G8300`**
 
-*(O desde BASIC en frío: `BLOAD "JSW.BIN",&H8300` seguido de `CALL &H8300`).*
+*(O desde BASIC en frío: `BLOAD "JETSET.BIN",&H8300` seguido de `CALL &H8300`).*
 
 ## Mapa de memoria y reubicación
 
@@ -52,13 +54,13 @@ como área de variables y *blitter* (`$C141`), `$D000-$DFFF` como buffer de fond
    **`$8000-$BFFF`** (`+$4000`): 138 `CALL`/`JP`, 15 punteros inmediatos de 16
    bits, 2 cargas de página (`$69/$6A` → `$A9/$AA`) y 107 páginas de sprites de
    guardianes (`$6A..$7F` → `$AA..$BF`).
-2. La imagen de carga contigua en `$8300-$CB1F` contiene:
-   - `$8300-$831F`: *bootstrap* de 32 bytes que copia `$C320-$CB1F` a
-     `$F000-$F7FF` y salta a `LOADER` (`$F000`).
-   - `$8320-$C31F`: cartucho reubicado de 16 KiB (`LOADER` lo copia a
+2. La imagen de carga contigua en `$8300-$CBFF` contiene:
+   - `$8300-$83FF`: *bootstrap* + tabla de 72 claves XOR por página (decodifica
+     `$8400-$CBFF`, copia `$C400-$CBFF` a `$F000-$F7FF` y salta a `LOADER`).
+   - `$8400-$C3FF`: cartucho reubicado de 16 KiB (`LOADER` lo copia a
      `$8000-$BFFF` y salta a `$8004`).
-   - `$C320-$C71F`: `LOADER` + *shims* BIOS (`$F000-$F339` en ejecución).
-   - `$C720-$CB1F`: fuente ASCII 8×8 `CHARSET88` (`$F400-$F7FF` en ejecución).
+   - `$C400-$C7FF`: `LOADER` + *shims* BIOS (`$F000-$F339` en ejecución).
+   - `$C800-$CBFF`: fuente ASCII 8×8 `CHARSET88` (`$F400-$F7FF` en ejecución).
 3. La pila en ejecución queda en `$F800-$FA00` y las variables espejo MSX
    (`GRPCOL`, `GRPCGP`, `SCRMOD`, `GRPACX`, `GRPACY`) en
    `$F3C9/$F3CB/$FCAF/$FCB7/$FCB9`.
