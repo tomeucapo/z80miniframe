@@ -51,27 +51,25 @@ CF_INIT::
                 JP      CF_CHECK_STATUS
 
 CF_READ_SECTOR::
+                LD      E,16            ; Read + verify attempts
+CF_READ_RETRY:
+                PUSH    DE
                 CALL    CF_PREPARE_SECTOR
-                RET     C
+                JR      C,CF_XFER_ERR_POP
                 LD      A,CF_CMD_READ
                 LD      BC,CF_COMMAND
                 OUT     (C),A
                 CALL    CF_WAIT_DRQ
-                RET     C
+                JR      C,CF_XFER_ERR_POP
 
                 LD      HL,(CF_BUFFER)
-                LD      B,0             ; Keep B=0 (A15..A8=0) for all (C) I/O
+                LD      BC,CF_DATA      ; B=0 (A15..A8=0), C=data port
                 LD      E,2             ; Two 256-byte halves = 512 bytes
                 LD      D,0
 CF_READ_BLOCK:
-                LD      C,CF_STATUS     ; Pace bus & verify BSY=0, DF/ERR=0, DRQ=1
                 IN      A,(C)
-                AND     CF_STATUS_BSY+CF_STATUS_DF+CF_STATUS_DRQ+CF_STATUS_ERR
-                CP      CF_STATUS_DRQ
-                CALL    NZ,CF_WAIT_DRQ_BYTE
-                RET     C
-                LD      C,CF_DATA
-                IN      A,(C)
+                NOP                     ; Allow data bus to settle between strobes
+                NOP
                 LD      (HL),A
                 INC     HL
                 DEC     D
@@ -80,32 +78,52 @@ CF_READ_BLOCK:
                 JR      NZ,CF_READ_BLOCK
 
                 CALL    CF_WAIT_NOT_BUSY
-                RET     C
-                JP      CF_CHECK_STATUS
+                JR      C,CF_XFER_ERR_POP
+                CALL    CF_CHECK_STATUS
+                JR      C,CF_XFER_ERR_POP
+
+                CALL    CF_VERIFY_SECTOR
+                JR      C,CF_XFER_ERR_POP
+                JR      Z,CF_XFER_OK
+
+                POP     DE
+                DEC     E
+                JR      NZ,CF_READ_RETRY
+                LD      A,CF_ERR_TIMEOUT
+                SCF
+                RET
+
+CF_XFER_OK:
+                POP     DE
+                OR      A               ; Clear carry on verified transfer
+                RET
+
+CF_XFER_ERR_POP:
+                POP     DE
+                SCF
+                RET
 
 CF_WRITE_SECTOR::
+                LD      E,16            ; Write + read-back verify attempts
+CF_WRITE_RETRY:
+                PUSH    DE
                 CALL    CF_PREPARE_SECTOR
-                RET     C
+                JR      C,CF_XFER_ERR_POP
                 LD      A,CF_CMD_WRITE
                 LD      BC,CF_COMMAND
                 OUT     (C),A
                 CALL    CF_WAIT_DRQ
-                RET     C
+                JR      C,CF_XFER_ERR_POP
 
                 LD      HL,(CF_BUFFER)
-                LD      B,0             ; Keep B=0 (A15..A8=0) for all (C) I/O
+                LD      BC,CF_DATA      ; B=0 (A15..A8=0), C=data port
                 LD      E,2             ; Two 256-byte halves = 512 bytes
                 LD      D,0
 CF_WRITE_BLOCK:
-                LD      C,CF_STATUS     ; Pace bus & verify BSY=0, DF/ERR=0, DRQ=1
-                IN      A,(C)
-                AND     CF_STATUS_BSY+CF_STATUS_DF+CF_STATUS_DRQ+CF_STATUS_ERR
-                CP      CF_STATUS_DRQ
-                CALL    NZ,CF_WAIT_DRQ_BYTE
-                RET     C
-                LD      C,CF_DATA
                 LD      A,(HL)
                 OUT     (C),A
+                NOP                     ; Allow data bus to settle between strobes
+                NOP
                 INC     HL
                 DEC     D
                 JR      NZ,CF_WRITE_BLOCK
@@ -113,8 +131,20 @@ CF_WRITE_BLOCK:
                 JR      NZ,CF_WRITE_BLOCK
 
                 CALL    CF_WAIT_NOT_BUSY
-                RET     C
-                JP      CF_CHECK_STATUS
+                JR      C,CF_XFER_ERR_POP
+                CALL    CF_CHECK_STATUS
+                JR      C,CF_XFER_ERR_POP
+
+                CALL    CF_VERIFY_SECTOR
+                JR      C,CF_XFER_ERR_POP
+                JR      Z,CF_XFER_OK
+
+                POP     DE
+                DEC     E
+                JR      NZ,CF_WRITE_RETRY
+                LD      A,CF_ERR_TIMEOUT
+                SCF
+                RET
 
 ; Flush the device write cache to media (ATA FLUSH CACHE $E7).  Call
 ; after a series of sector writes before removing power/the card, so
@@ -230,38 +260,53 @@ CF_WAIT_DRQ_OK:
                 OR      A               ; Clear carry, keep status in A
                 RET
 
-; Bounded per-byte DRQ wait during a 512-byte PIO data phase.
-; Preserves HL, DE and B=0 (C=CF_STATUS on entry). Returns Carry set on
-; ATA error/fault or timeout instead of transferring a lost/corrupt byte.
-CF_WAIT_DRQ_BYTE:
-                PUSH    HL
-                LD      HL,$FFFF
-CF_WAIT_DRQ_BYTE_LOOP:
+; Read back CF_LBA and compare all 512 bytes on the fly against (CF_BUFFER)
+; without modifying RAM. Always drains all 512 bytes so DRQ clears cleanly.
+; Return: Carry=1 on ATA/timeout error; Carry=0, Z=1 if all 512 bytes match;
+;         Carry=0, NZ if any byte differed.
+CF_VERIFY_SECTOR:
+                CALL    CF_PREPARE_SECTOR
+                RET     C
+                LD      A,CF_CMD_READ
+                LD      BC,CF_COMMAND
+                OUT     (C),A
+                CALL    CF_WAIT_DRQ
+                RET     C
+
+                LD      HL,(CF_BUFFER)
+                LD      BC,CF_DATA      ; B=0, C=data port
+                LD      E,0             ; Mismatch accumulator (0 = exact match)
+                LD      D,0             ; First 256 bytes
+CF_VERIFY_BLK1:
                 IN      A,(C)
-                BIT     7,A             ; While BSY=1, other status bits are invalid
-                JR      NZ,CF_WAIT_DRQ_BYTE_NEXT
-                BIT     0,A
-                JR      NZ,CF_WAIT_DRQ_BYTE_ERR
-                BIT     5,A
-                JR      NZ,CF_WAIT_DRQ_BYTE_ERR
-                BIT     3,A
-                JR      NZ,CF_WAIT_DRQ_BYTE_OK
-CF_WAIT_DRQ_BYTE_NEXT:
-                DEC     HL
-                LD      A,H
-                OR      L
-                JR      NZ,CF_WAIT_DRQ_BYTE_LOOP
-                POP     HL
-                LD      A,CF_ERR_TIMEOUT
-                SCF
+                XOR     (HL)
+                OR      E
+                LD      E,A
+                INC     HL
+                DEC     D
+                JR      NZ,CF_VERIFY_BLK1
+                LD      D,0             ; Second 256 bytes
+CF_VERIFY_BLK2:
+                IN      A,(C)
+                XOR     (HL)
+                OR      E
+                LD      E,A
+                INC     HL
+                DEC     D
+                JR      NZ,CF_VERIFY_BLK2
+
+                PUSH    DE
+                CALL    CF_WAIT_NOT_BUSY
+                JR      C,CF_VERIFY_ERR
+                CALL    CF_CHECK_STATUS
+                JR      C,CF_VERIFY_ERR
+                POP     DE
+                LD      A,E
+                OR      A               ; Carry=0; Z=1 iff all 512 bytes matched
                 RET
-CF_WAIT_DRQ_BYTE_ERR:
-                POP     HL
+CF_VERIFY_ERR:
+                POP     DE
                 SCF
-                RET
-CF_WAIT_DRQ_BYTE_OK:
-                POP     HL
-                OR      A
                 RET
 
 ; Check ATA ERR and device-fault bits in the status byte in A.
