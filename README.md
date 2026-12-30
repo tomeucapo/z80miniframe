@@ -50,6 +50,22 @@ The firmware provides:
 - VDP, PSG, keyboard, serial, cassette, PPI and PIT routines
 - CompactFlash IDE PIO routines for 512-byte LBA28 sector reads and writes
 - Interrupt-mode 2 support and firmware service routines at `RST $20`
+- A boot log on the serial port and video output, reporting each device as it initializes, followed by a BIOS-style RAM test with a live KB counter
+
+At power-up the firmware prints one log line per device as it is initialized, through the normal console (`CON_PRINT`), so every line goes to the serial port and, from the VDP line onward, also to the video output. The first lines can only be serial: the PPI and UART lines are printed right after the UART is initialized at the DIP-selected baud rate (1200/2400/9600/19200), and the video side stays silent until `VDP_INIT` marks the display ready (at reset `VDP_READY` is cleared explicitly, since RAM content is undefined before that):
+
+```text
+Z80MiniFrame boot
+PPI 82C55 OK
+UART 16550 @ 9600 baud OK
+VDP TMS9918 OK
+PSG AY-3-8910 OK
+Keyboard OK
+PIT 8253 OK
+RAM test: 32 KB OK
+```
+
+The `PIT 8253 OK` line only appears on Z80AIO; with `VDP_DISABLE` the log is serial-only, and with `PSG_DISABLE` the PSG/keyboard lines are skipped. After the device lines, `BOOT_RAMTEST` (`source/bootram.asm`) runs a destructive RAM check in the style of old PC BIOS POST screens: it fills and verifies each 1 KiB block with the patterns `$00 $FF $55 $AA` (the same set as hardware test `R`) from `TEMPSTACK+1` to `$FFFF` — the whole 32 KiB RAM except the firmware variables and boot stack below `TEMPSTACK`, including the `$FE00` sector buffer, which is unused this early and is overwritten on first CompactFlash/FAT32 use. After each block passes it rewrites the `NN KB` counter field in place on both outputs (backspaces move back over the field on a serial terminal and erase/move left on the VDP screen, whereas CR would not move the VDP cursor), counting up to `32 KB` for a healthy RAM (the last partial 525-byte block counts as one block); the test takes about a second. On a mismatch it reports `RAM FAIL at $XXXX expected $YY got $ZZ` on both outputs and halts instead of booting BASIC on bad RAM. The full test runs only at boot — never from the monitor or BASIC, where the tested range holds live program and data (hardware test `R` remains the monitor-safe check of the reserved sector buffer alone).
 
 With the C64-type keyboard, `CTRL+1` to `CTRL+8` and `C=+1` to `C=+8` select the global text foreground colour (like BASIC `COLOR`), without typing the digit: `CTRL+1` is black (`BLK`), followed by white, red, cyan, purple, green, blue and yellow; the Commodore key selects the second series, where `C=+1` is orange, approximated with TMS9918 dark yellow (code 10) because the TMS9918 palette has no exact orange. This applies to text modes 0 and 1. `C=` (Commodore) held with an alphabetic key instead types the left-side C64 graphic symbol printed on that keycap, mapped to the closest glyph in the built-in charset (SHIFT still gives uppercase); the resulting graphic codes can be used in BASIC strings and are shown correctly by `LIST`. The CLR/HOME key clears the text screen, homes the cursor and discards the input line being typed.
 

@@ -29,7 +29,7 @@ include "svcroutine.inc"
                 extern VDP_INIT, VDP_BLINK_CURSOR, BUFF_PUTC, KB_KEYSCAN
 
                 extern CON_PRINT, CON_PUTC, CON_CKINCHAR, CON_GETCHAR
-                extern MON_WELCOM, BASIC_INIT, MON_MAIN
+                extern MON_WELCOM, BASIC_INIT, MON_MAIN, BOOT_RAMTEST
                
 
                 .ORG $0000
@@ -111,10 +111,17 @@ INIT::
 
                XOR      A
                LD       (IRQFAULT_VECTOR),A    ; Clear unhandled IRQ record
+               LD       (VDP_READY),A          ; Video not ready until VDP_INIT below:
+                                              ; RAM is garbage at reset, and with this
+                                              ; flag clear CON_PUTC is serial-only, so
+                                              ; the first boot log lines cannot touch
+                                              ; an uninitialized VDP
 
                CALL	    PPI_INIT               ; Initialize PPI
                CALL     PPI_GETSWSTATE         ; Get dipswitches configuration for UART speed
 
+               LD        A, C
+               LD       (TMPDBF),A             ; Baud index for the boot log below
                LD        H, 0   
                LD	     L, C
                CALL      UART_INIT              ; Initialize UART at C speed
@@ -127,6 +134,43 @@ INIT::
                    IM   1                       ; Interrupt mode 1
                endif
 
+               ; Boot log: every device reports here as it is initialized,
+               ; through CON_PRINT, so each line goes to the serial port
+               ; and, once the VDP is up, also to the video output. The
+               ; PPI and UART lines are printed now, right after the
+               ; UART exists: before UART_INIT there is no output channel
+               ; to report on yet, and the video side stays silent until
+               ; VDP_INIT sets VDP_READY (see the flag clear above).
+               LD        HL,BOOTMSG_HDR
+               CALL      CON_PRINT
+               LD        HL,BOOTMSG_PPI
+               CALL      CON_PRINT
+               LD        HL,BOOTMSG_UART
+               CALL      CON_PRINT
+               LD        A,(TMPDBF)            ; DIP baud index saved above
+               OR        A
+               JR        Z,BOOT_UART_1200
+               CP        1
+               JR        Z,BOOT_UART_2400
+               CP        2
+               JR        Z,BOOT_UART_9600
+               CP        3
+               JR        Z,BOOT_UART_19200
+               JR        BOOT_UART_1200        ; Unknown index: BAUDTABLE[0]
+BOOT_UART_2400:
+               LD        HL,BOOTMSG_B2400
+               JR        BOOT_UART_PR
+BOOT_UART_9600:
+               LD        HL,BOOTMSG_B9600
+               JR        BOOT_UART_PR
+BOOT_UART_19200:
+               LD        HL,BOOTMSG_B19200
+               JR        BOOT_UART_PR
+BOOT_UART_1200:
+               LD        HL,BOOTMSG_B1200
+BOOT_UART_PR:
+               CALL      CON_PRINT
+
             ;    LD        A, B
             ;    LD        (ENABLECTC), A         ; Check if starts without VDP, CTC and PSG
             ;    CP        0
@@ -137,13 +181,19 @@ INIT::
 
                ifndef    VDP_DISABLE
                LD        E, 0                   ; VDP Set video text mode
-               CALL      VDP_INIT 
+               CALL      VDP_INIT
+               LD        HL,BOOTMSG_VDP        ; First line also on video
+               CALL      CON_PRINT 
                endif
             
                 ifndef    PSG_DISABLE
                 CALL      PSG_INIT               ; Initialize PSG
+                 LD        HL,BOOTMSG_PSG
+                 CALL      CON_PRINT
                 CALL      CHIMPSOUND             ; Welcome sound
                 CALL      KB_INIT                ; Reset C64 keyboard scanner state
+                 LD        HL,BOOTMSG_KBD
+                 CALL      CON_PRINT
                 endif
              
                 ifdef Z80AIO
@@ -160,9 +210,18 @@ INIT::
 
                XOR  A
                LD   (CURSORSTATE), A      ; 0 = cursor glyph not painted yet
+
+               ; PIT tick variables are valid from here on, so the PIT
+               ; interrupt (let through by CON_PUTC's EI) can only run
+               ; its normal blink/count path while this line prints.
+               ifdef Z80AIO
+               LD        HL,BOOTMSG_PIT
+               CALL      CON_PRINT
+               endif
                 
                CALL      PPI_LED_BLINK          ; PPI LED Hello world welcome
                CALL      PPI_IDL                 ; Fixed LED state: D1=on (ready), D2=off
+               CALL      BOOT_RAMTEST          ; Full RAM check, BIOS-style KB counter
                CALL      MON_WELCOM      
 
                EI
@@ -174,7 +233,11 @@ INIT::
 ;;-----------------------------------------------------------------------------
 ;; Interrupt handler routines
 
-                .ORG    $0200
+                ; NOTE: INIT above now reaches ~$0232 (boot log + RAM test), so the
+                ; handlers must not sit at $0200 any more: the two segments would
+                ; overlap in the linked image and corrupt both. Keep this .ORG
+                ; safely past the end of INIT.
+                .ORG    $0300
                 
 INT_HND_UART:  DI
                EX AF, AF'
@@ -303,5 +366,17 @@ IRQ_FAULT_HALT:
 
 CTCENABLEDMSG:  .BYTE    "PIT Enabled", CR,LF,0
 UARTENABLEDMSG: .BYTE   "UART Enabled", CR,LF,0
+
+BOOTMSG_HDR:    .BYTE     CR,LF,"Z80MiniFrame boot",CR,LF,0
+BOOTMSG_PPI:    .BYTE     "PPI 82C55 OK",CR,LF,0
+BOOTMSG_UART:   .BYTE     "UART 16550 @ ",0
+BOOTMSG_B1200:  .BYTE     "1200 baud OK",CR,LF,0
+BOOTMSG_B2400:  .BYTE     "2400 baud OK",CR,LF,0
+BOOTMSG_B9600:  .BYTE     "9600 baud OK",CR,LF,0
+BOOTMSG_B19200: .BYTE     "19200 baud OK",CR,LF,0
+BOOTMSG_VDP:    .BYTE     "VDP TMS9918 OK",CR,LF,0
+BOOTMSG_PSG:    .BYTE     "PSG AY-3-8910 OK",CR,LF,0
+BOOTMSG_KBD:    .BYTE     "Keyboard OK",CR,LF,0
+BOOTMSG_PIT:    .BYTE     "PIT 8253 OK",CR,LF,0
 
                .end
