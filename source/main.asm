@@ -116,6 +116,15 @@ INIT::
                                               ; flag clear CON_PUTC is serial-only, so
                                               ; the first boot log lines cannot touch
                                               ; an uninitialized VDP
+                LD       (ENABLEDCURSOR),A      ; Cursor blink off too: on a warm
+                                              ; reset the 8253 PIT keeps running
+                                              ; across RESET (it is not reset by
+                                              ; the CPU), and the EI inside
+                                              ; CON_PUTC would let its blink IRQ
+                                              ; fire before VDP_INIT - painting
+                                              ; the cursor through the stale
+                                              ; screen state. VDP_INIT turns the
+                                              ; blink back on for text modes.
 
                CALL	    PPI_INIT               ; Initialize PPI
                CALL     PPI_GETSWSTATE         ; Get dipswitches configuration for UART speed
@@ -180,6 +189,15 @@ BOOT_UART_PR:
             ;    OUT     (LED_PORT), A
 
                ifndef    VDP_DISABLE
+               DI                               ; No IRQs inside VDP_INIT (next line): the
+                                 ; boot log above left interrupts enabled via
+                                 ; CON_PUTC, and on a warm reset the still-
+                                 ; running PIT would fire its cursor blink
+                                 ; IRQ during VDP_INIT's multi-byte VRAM
+                                 ; sequences (clear/load charset), relocating
+                                 ; the VDP address mid-stream and scrambling
+                                 ; them. The VDP log line right after VDP_INIT
+                                 ; re-enables interrupts through CON_PUTC.
                LD        E, 0                   ; VDP Set video text mode
                CALL      VDP_INIT
                LD        HL,BOOTMSG_VDP        ; First line also on video
