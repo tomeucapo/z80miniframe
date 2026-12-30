@@ -196,22 +196,28 @@ BOOT_UART_PR:
                                  ; IRQ during VDP_INIT's multi-byte VRAM
                                  ; sequences (clear/load charset), relocating
                                  ; the VDP address mid-stream and scrambling
-                                 ; them. The VDP log line right after VDP_INIT
-                                 ; re-enables interrupts through CON_PUTC.
+                                 ; them. Interrupts stay off until the PIT
+                                 ; tick variables are zeroed below: CON_PUTC
+                                 ; ends with EI, so each early log line is
+                                 ; followed by a DI (restoring the pre-bootlog
+                                 ; invariant that no IRQ runs before then).
                LD        E, 0                   ; VDP Set video text mode
                CALL      VDP_INIT
                LD        HL,BOOTMSG_VDP        ; First line also on video
-               CALL      CON_PRINT 
+               CALL      CON_PRINT
+               DI                               ; Off again until PIT vars zeroed 
                endif
             
                 ifndef    PSG_DISABLE
                 CALL      PSG_INIT               ; Initialize PSG
                  LD        HL,BOOTMSG_PSG
                  CALL      CON_PRINT
+                 DI                               ; Off again until PIT vars zeroed
                 CALL      CHIMPSOUND             ; Welcome sound
                 CALL      KB_INIT                ; Reset C64 keyboard scanner state
                  LD        HL,BOOTMSG_KBD
                  CALL      CON_PRINT
+                 DI                               ; Off again until PIT vars zeroed
                 endif
              
                 ifdef Z80AIO
