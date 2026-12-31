@@ -10522,7 +10522,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_Socket_LongPads"
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_Socket"
 			(at 129.54 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -10723,7 +10723,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_Socket_LongPads"
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_Socket"
 			(at 129.54 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -12096,7 +12096,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_Socket_LongPads"
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_Socket"
 			(at 129.54 77.47 0)
 			(hide yes)
 			(show_name no)
@@ -13764,7 +13764,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_Socket_LongPads"
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_Socket"
 			(at 129.54 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -14460,7 +14460,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_Socket_LongPads"
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_Socket"
 			(at 129.54 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -15962,7 +15962,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_Socket_LongPads"
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_Socket"
 			(at 271.78 85.09 0)
 			(hide yes)
 			(show_name no)

@@ -2,12 +2,20 @@
 
 Port del Manic Miner MSX (Software Projects, 1984; versión MSX de Cameron Else, según el texto del juego) para la Z80MiniFrame All-in-One (Z80AIO).
 
-## Imagen generada
+## Imágenes generadas
 
-`roms/MANIC_MINER_Z80MF.hex` — Intel HEX para cargar con el monitor por UART:
+`build.py` genera dos artefactos:
 
-1. Arrancar la máquina, en el monitor pulsar `R` y enviar el fichero HEX.
-2. Cuando termine, ejecutar `G8564` (el `build.py` imprime la dirección del loader; puede variar si se recompila el shim).
+- `roms/MANIC_MINER_Z80MF.hex` — imagen runtime directa para cargar con el monitor por UART:
+  1. Arrancar la máquina, en el monitor pulsar `R` y enviar el fichero HEX.
+  2. Cuando termine, ejecutar `G8564` (el `build.py` imprime la dirección del loader; puede variar si se recompila el shim).
+
+- `roms/MANIC_Z80MF.BIN` — imagen codificada para CompactFlash:
+  1. Copiarla a la raíz FAT32 de la CF como `MANIC.BIN`, sustituyendo el binario raw anterior.
+  2. En el monitor: `F`, después `L` con dirección `8300` y nombre `MANIC.BIN`.
+  3. Ejecutar `GEE00` (el bootstrap decodifica la imagen en RAM y salta al loader `$8564`).
+
+  Desde BASIC también funciona con `BLOAD "MANIC.BIN",&H8300` seguido de `CALL &HEE00`.
 
 No hay que regrabar la EPROM: el juego se ejecuta desde RAM encima del firmware actual.
 
@@ -69,7 +77,7 @@ Las teclas de cursor C64 no tienen repetición automática (como el resto del te
 - Sin joystick: las direcciones vienen de las teclas cursor; el disparador es SPACE.
 - Fuente: se usa el charset MSX International del firmware (`font88.inc`) en VRAM $0000, que es el mismo que cargaría el BIOS en SCREEN 1.
 - Teclas F1-F5, CODE, GRAPH, CAPS, TAB, ESC, SELECT y el teclado numérico no tienen equivalente físico; quedan sin pulsar (el juego no las necesita según la auditoría).
-- Verificación realizada: trazado recursivo completo loader→juego→shim sin llamadas BIOS residuales, checksums y rangos del HEX dentro de lo que acepta el monitor (`$81CD-$FDFF`). **No probado aún en hardware real** — si al arrancar la pantalla queda negra o se cuelga, comprobar primero que la transferencia HEX terminó bien (volcar memoria con `M` en `$8980` y `$8564`) y decir qué se ve.
+- Verificación realizada: trazado recursivo completo loader→juego→shim sin llamadas BIOS residuales, checksums y rangos del HEX dentro de lo que acepta el monitor (`$81CD-$FDFF`). **No probado aún en hardware real** — si al arrancar la pantalla queda negra o se cuelga, comprobar primero que la transferencia HEX terminó bien (volcar memoria con `D` en `$8980` y `$8564`) y decir qué se ve.
 
 ## Rebuild
 
@@ -77,4 +85,4 @@ Las teclas de cursor C64 no tienen repetición automática (como el resto del te
 python3 port/manic-miner/build.py   # necesita zmac en PATH
 ```
 
-Lee `roms/MINER_8980.bin`, ensambla `shim.asm`, aplica los parches y escribe `roms/MANIC_MINER_Z80MF.hex` imprimiendo la dirección del loader (`G<loader>`).
+Lee `roms/MINER_8980.bin`, ensambla `shim.asm`, aplica los parches y escribe `roms/MANIC_MINER_Z80MF.hex` (runtime directo, entrada `G8564`) y `roms/MANIC_Z80MF.BIN` (codificado para CF, entrada `GEE00`). El BIN codifica cada página de 256 bytes con XOR para eliminar bytes `$FF` y transiciones descendentes de ≥6 bits en el bus PIO de la CompactFlash (0 bytes `$FF`, máximo 5 bits cayendo).

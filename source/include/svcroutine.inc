@@ -17,3 +17,5 @@ PSGSND           .EQU        33                ; In: DE = AY period (1-4095), HL
 F32LOADSVC       .EQU        34                ; FAT32 load file (globals FNAME/FPTR/FLEN); carry + A=error on failure
 F32SAVESVC       .EQU        35                ; FAT32 save file (globals FNAME/FPTR/FLEN); carry + A=error on failure
 F32DELSVC        .EQU        36                ; FAT32 delete file (globals FNAME); FDIRFOUND=2 on success (RST $20 restores AF, so BASIC checks FDIRFOUND)
+F32MOUNTSVC      .EQU        37                ; Initialize CF and mount FAT32; carry + A=error on failure
+CFINITSVC        .EQU        38                ; Initialize CompactFlash; carry + A=error on failure

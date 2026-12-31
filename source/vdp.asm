@@ -46,12 +46,14 @@ VDP_INIT::      PUSH DE
                 LD  A, VDP_DEFAULT_COLOR                             
                 CALL VDP_SET_COLOR_TABLE
 
-                LD A, 1
+                CALL VDP_RESUME_BLINK
                 LD (ENABLEDCURSOR), A
 
                 JR ENDINIT
 
 INIT2:                
+                xor     A
+                LD      (ENABLEDCURSOR), A ; Graphics mode has no text cursor/blink
                 ld      HL,$1800        ; Mode 2 name table
                 call    SETNAMETABLE    ; Configure table name
 
@@ -69,6 +71,19 @@ ENDINIT:
                 LD      (VDP_READY), A
                  
                 POP DE
+                RET
+
+; ************************************************************************************
+; VDP_RESUME_BLINK - Compute ENABLEDCURSOR when printing/mode changes resume the blink.
+;       Returns A = 1 normally, or A = 0 while BASIC is executing a program
+;       (PROGRUN != 0), so printing never turns the text cursor back on.
+
+VDP_RESUME_BLINK:
+                LD A, (PROGRUN)
+                OR A
+                LD A, 1
+                RET Z
+                XOR A
                 RET
 
 ; ************************************************************************************
@@ -324,7 +339,7 @@ CLR_LAST_LINE:  PUSH BC
                 LD A, 0
                 CALL VDP_SETPOS
 
-                LD A, 1
+                CALL VDP_RESUME_BLINK
                 LD (ENABLEDCURSOR), A
 
                 POP AF
@@ -429,9 +444,10 @@ VDP_PUTC_RDY:   POP   AF                ; Restore character to print
                 CP $02
                 JP Z, PUTEND
 
-                LD A, 1
-                LD (ENABLEDCURSOR), A   ; Printing resumes the cursor
-                                        ; blink that LOCATE switched off
+                CALL VDP_RESUME_BLINK
+                LD (ENABLEDCURSOR), A   ; Printing resumes the cursor blink
+                                        ; that LOCATE switched off, unless a
+                                        ; BASIC program is running
                 LD A, B
 
                 ; Store last character to variable
@@ -715,6 +731,8 @@ BLINK_OUT:      PUSH BC
 ; cursor is not shown is a no-op, and showing when it already is shown does
 ; not re-save (CURBACK would become the cursor glyph itself). CURSORSTATE
 ; is the single source of truth for "glyph currently painted".
+; While PROGRUN is set (BASIC executing a program) any "show" request is
+; turned into a drop, so no cursor glyph is ever left on screen.
 ;
 ; This routine (with its VRAM read on show) is only called from main
 ; context, with interrupts off (PUTCHAR via CON_PUTC, the LOCATE prelude
@@ -723,6 +741,11 @@ BLINK_OUT:      PUSH BC
 ; glyph and CURBACK, which the last main-context show/drop saved.
 
 VDP_PUT_CURSOR:
+                LD B, A                 ; Save requested state
+                LD A, (PROGRUN)
+                OR A
+                JR NZ, CURSOR_SUPPRESSED ; BASIC executing: never paint the glyph
+                LD A, B
                 OR A
                 JR Z, DROPCURSOR
 
@@ -761,6 +784,8 @@ CURSOR_PAINT:   CALL VDP_LOCATE_CURSOR          ; (Re)point the VRAM write at th
                 POP BC
                 JR ENDCURSOR
 
+CURSOR_SUPPRESSED:
+                XOR A                   ; Drop any stale cursor and restore its cell
 DROPCURSOR:     LD A, (CURSORSTATE)
                 OR A
                 JR Z, ENDCURSOR                 ; Not shown: cell already holds its character

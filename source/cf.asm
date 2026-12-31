@@ -60,21 +60,20 @@ CF_READ_SECTOR::
                 RET     C
 
                 LD      HL,(CF_BUFFER)
-                LD      BC,CF_DATA      ; B=0 port high, C=data port
-                LD      D,0             ; 256 bytes
-CF_READ_BLOCK_1:
-                IN      A,(C)
-                LD      (HL),A
-                INC     HL
-                DEC     D
-                JR      NZ,CF_READ_BLOCK_1
+                LD      BC,CF_DATA      ; B=0 (A15..A8=0), C=data port
+                LD      E,2             ; Two 256-byte halves = 512 bytes
                 LD      D,0
-CF_READ_BLOCK_2:
+CF_READ_BLOCK:
+                LD      C,CF_DATA
                 IN      A,(C)
                 LD      (HL),A
                 INC     HL
-                DEC     D
-                JR      NZ,CF_READ_BLOCK_2
+                LD      C,CF_STATUS     ; Pacing: dummy status read toggles
+                IN      A,(C)           ; A2..A0 and drives ~$40 onto the bus,
+                DEC     D               ; discharging a $FF before the next
+                JR      NZ,CF_READ_BLOCK ; byte so $FF->$00 never reaches the
+                DEC     E               ; card as one massive falling edge
+                JR      NZ,CF_READ_BLOCK
 
                 CALL    CF_WAIT_NOT_BUSY
                 RET     C
@@ -90,21 +89,20 @@ CF_WRITE_SECTOR::
                 RET     C
 
                 LD      HL,(CF_BUFFER)
-                LD      BC,CF_DATA      ; B=0 port high, C=data port
-                LD      D,0             ; 256 bytes
-CF_WRITE_BLOCK_1:
-                LD      A,(HL)
-                OUT     (C),A
-                INC     HL
-                DEC     D
-                JR      NZ,CF_WRITE_BLOCK_1
+                LD      BC,CF_DATA      ; B=0 (A15..A8=0), C=data port
+                LD      E,2             ; Two 256-byte halves = 512 bytes
                 LD      D,0
-CF_WRITE_BLOCK_2:
+CF_WRITE_BLOCK:
                 LD      A,(HL)
+                LD      C,CF_DATA
                 OUT     (C),A
                 INC     HL
+                LD      C,CF_STATUS     ; Pacing dummy status read (see READ)
+                IN      A,(C)
                 DEC     D
-                JR      NZ,CF_WRITE_BLOCK_2
+                JR      NZ,CF_WRITE_BLOCK
+                DEC     E
+                JR      NZ,CF_WRITE_BLOCK
 
                 CALL    CF_WAIT_NOT_BUSY
                 RET     C

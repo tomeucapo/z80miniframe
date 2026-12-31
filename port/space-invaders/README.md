@@ -123,5 +123,5 @@ python3 port/space-invaders/build.py   # necesita zmac en PATH
 La compilación valida la cabecera `AB`, los bytes originales en cada
 parche, que la fuente cabe en el relleno `$FF` y que el shim no pisa la
 tabla de vectores ni la pila. Si tras cargar el HEX completo `GEEAA`
-vuelve al prompt, revisar con `M` que `$8200` contiene
+vuelve al prompt, revisar con `D` que `$8200` contiene
 `F3 31 00 F2...` y que `$EA00` contiene el shim (primer byte `C5`).

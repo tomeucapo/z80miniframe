@@ -12,8 +12,7 @@ include "svcroutine.inc"
 				extern BASCOLD, BASWARM
 				extern CON_PUTC, PRHEXBYTE
 				extern CASWRLEADER
-				extern CF_INIT
-				extern F32MNT, F32SAVE, CVT83
+				extern CVT83
 				extern UART_GETCHAR
 				extern MON_TEST
 
@@ -31,7 +30,7 @@ MON_LOOP:		EI
  MON_OPTIONS:	
 				CP        'B'
 				JP		  Z, BASIC_INIT
- 				CP		  'M'
+ 				CP		  'D'
 				JP		  Z, MEMORY_DUMP_COMMAND
  				CP		  'R'
 				JP		  Z, RECEIVE_HEX_COMMAND
@@ -43,8 +42,10 @@ MON_LOOP:		EI
 				JP		  Z, CF_INIT_COMMAND
 				CP		  'F'
 				JP		  Z, FAT32_MOUNT_COMMAND
-				CP		  'L'
+				CP		  'M'
 				JP		  Z, FAT32_LIST_COMMAND
+				CP		  'L'
+				JP		  Z, CF_LOAD_COMMAND
 				CP		  'W'
 				JP		  Z, CF_WRITE_COMMAND
 				CP		  '?'
@@ -76,7 +77,8 @@ CF_INIT_COMMAND:
 				CALL	CON_NL
 				LD		HL, CF_INIT_START_MSG
 				CALL	CON_PRINT
-				CALL	CF_INIT
+				LD		B,CFINITSVC
+				RST		$20
 				JR		C, CF_INIT_FAILED
 				LD		HL, CF_INIT_OK_MSG
 				CALL	CON_PRINT
@@ -98,10 +100,10 @@ CF_INIT_FAILED:
 				CALL	CON_NL
 				RET
 
+; Mount FAT32 through the common RST $20 service.
 FAT32_MOUNT_COMMAND:
-				CALL	CF_INIT
-				JR		C,FAT32_MOUNT_FAILED
-				CALL	F32MNT
+				LD		B,F32MOUNTSVC
+				RST		$20
 				JR		C,FAT32_MOUNT_FAILED
 				LD		HL,FAT32_MOUNT_OK_MSG
 				CALL	CON_PRINT
@@ -235,7 +237,8 @@ CFW_NAMEDONE:
 CFW_SAVE:
 				POP		HL			; start address
 				LD		(FPTR),HL
-				CALL	F32SAVE
+				LD		B,F32SAVESVC
+				RST		$20
 				JR		C, CFW_FAIL
 				LD		HL, CFW_OK_MSG
 				CALL	CON_PRINT
@@ -258,6 +261,117 @@ CFW_ABORTNAME:
 				RET
 CFW_ABORT1:
 				POP		HL			; discard start address
+				RET
+
+; Load a root file from the FAT32 CF into RAM (counterpart of W).
+; Prompts for destination address (hex) and an 8.3 filename; the
+; capacity is $FE00-address, like BASIC BLOAD.  ESC aborts anywhere.
+CF_LOAD_COMMAND:
+				CALL	CON_NL
+				LD		HL, CFW_ADDR_MSG
+				CALL	CON_PRINT
+				CALL	GETHEXWORD
+				RET		C			; ESC: abort
+				LD		A,H
+				CP		$FE
+				JP		NC, CFL_RANGEERR
+				LD		(FPTR),HL
+				LD		A,L
+				LD		E,A
+				LD		A,H
+				LD		D,A
+				LD		HL,$FE00
+				OR		A
+				SBC		HL,DE		; HL = capacity to the sector buffer
+				LD		(FLEN),HL
+				LD		HL, CFW_NAME_MSG
+				CALL	CON_PRINT
+				LD		HL,HEXBUF
+				LD		(FNEED),HL
+				XOR		A
+				LD		(FSECT),A
+CFL_NAMELOOP:
+				CALL	CON_GETCHAR
+				CP		ESCAPE
+				RET		Z
+				CP		CTRLC
+				RET		Z
+				CP		CR
+				JR		Z, CFL_NAMECR
+				CP		LF
+				JR		Z, CFL_NAMECR
+				CP		BKSP
+				JR		Z, CFL_NAMEBS
+				CP		$7F
+				JR		Z, CFL_NAMEBS
+				PUSH	AF
+				LD		A,(FSECT)
+				CP		12
+				JR		NC, CFL_NAMEFULL
+				POP		AF
+				PUSH	AF
+				CALL	CON_PUTC
+				POP		AF
+				LD		HL,(FNEED)
+				LD		(HL),A
+				INC		HL
+				LD		(FNEED),HL
+				LD		A,(FSECT)
+				INC		A
+				LD		(FSECT),A
+				JR		CFL_NAMELOOP
+CFL_NAMEFULL:
+				POP		AF
+				JR		CFL_NAMELOOP
+CFL_NAMEBS:
+				LD		A,(FSECT)
+				OR		A
+				JR		Z, CFL_NAMELOOP
+				LD		HL,(FNEED)
+				DEC		HL
+				LD		(FNEED),HL
+				DEC		A
+				LD		(FSECT),A
+				LD		A,BKSP
+				CALL	CON_PUTC
+				LD		A,' '
+				CALL	CON_PUTC
+				LD		A,BKSP
+				CALL	CON_PUTC
+				JR		CFL_NAMELOOP
+CFL_NAMECR:
+				LD		A,(FSECT)
+				OR		A
+				JR		Z, CFL_NAMELOOP
+				CALL	CON_NL
+				LD		HL,HEXBUF
+				LD		A,(FSECT)
+				CALL	CVT83
+				JR		NC, CFL_LOAD
+				LD		HL, CFL_NAMEERR_MSG
+				CALL	CON_PRINT
+				RET
+CFL_LOAD:
+				LD		B,F32LOADSVC
+				RST		$20
+				JR		C, CFL_FAIL
+				LD		HL, CFL_OK_MSG
+				CALL	CON_PRINT
+				LD		HL,(FLEN)
+				CALL	PRHEXWORD
+				CALL	CON_NL
+				RET
+CFL_FAIL:
+				PUSH	AF
+				LD		HL, CFL_FAIL_MSG
+				CALL	CON_PRINT
+				POP		AF
+				CALL	PRHEXBYTE
+				CALL	CON_NL
+				RET
+CFL_RANGEERR:
+				LD		HL, CFL_RANGE_MSG
+				CALL	CON_PRINT
 				RET
 
 MON_UNK_CMD:
@@ -612,13 +726,14 @@ MON_PRMPT:		.BYTE   CR,LF,">",0
 
 MON_MENU:		.BYTE	CR,LF,"Monitor v2.0",CR,LF,CR,LF
 				.BYTE	"B - Z80 BASIC",CR,LF
-				.BYTE	"M - Dump memory",CR,LF
+				.BYTE	"D - Dump memory",CR,LF
 				.BYTE   "R - Receive HEX",CR,LF
 				.BYTE   "G - Go",CR,LF
 				.BYTE   "T - Hardware tests", CR, LF
 				.BYTE   "C - Initialize CompactFlash", CR, LF
 				.BYTE   "F - Mount FAT32 volume", CR, LF
-				.BYTE   "L - List FAT32 root directory", CR, LF
+				.BYTE   "M - List FAT32 root directory", CR, LF
+				.BYTE   "L - Load binary from CF file", CR, LF
 				.BYTE   "W - Write RAM range to CF file", CR, LF
 				.BYTE	"? - This help", CR, LF, 0
 
@@ -633,6 +748,10 @@ CFW_OK_MSG:    .BYTE "CF file written", CR, LF, 0
 CFW_FAIL_MSG:  .BYTE "CF write failed; error=$", 0
 CFW_RANGE_MSG: .BYTE "CF write failed; bad range", CR, LF, 0
 CFW_NAMEERR_MSG: .BYTE "CF write failed; bad filename", CR, LF, 0
+CFL_RANGE_MSG: .BYTE "CF load failed; bad address", CR, LF, 0
+CFL_NAMEERR_MSG: .BYTE "CF load failed; bad filename", CR, LF, 0
+CFL_FAIL_MSG:  .BYTE "CF load failed; error=$", 0
+CFL_OK_MSG:    .BYTE "CF file loaded, bytes=$", 0
 FAT32_MOUNT_OK_MSG: .BYTE "FAT32 volume mounted", CR, LF, 0
 FAT32_MOUNT_ERROR_MSG: .BYTE "FAT32 mount failed; code/status=$", 0
 

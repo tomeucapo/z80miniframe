@@ -660,12 +660,90 @@
           "label": "Datasheet",
           "name": "Datasheet",
           "show": true
+        },
+        {
+          "group_by": false,
+          "label": "Manufacturer_Part_Number",
+          "name": "Manufacturer_Part_Number",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Mouser Part Number",
+          "name": "Mouser Part Number",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Mouser Price/Stock",
+          "name": "Mouser Price/Stock",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "RS Part Number",
+          "name": "RS Part Number",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "RS Price/Stock",
+          "name": "RS Price/Stock",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Sim.Device",
+          "name": "Sim.Device",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Sim.Params",
+          "name": "Sim.Params",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Sim.Pins",
+          "name": "Sim.Pins",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Manufacturer_Name",
+          "name": "Manufacturer_Name",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Description",
+          "name": "Description",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Height",
+          "name": "Height",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "#",
+          "name": "${ITEM_NUMBER}",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "Color",
+          "name": "Color",
+          "show": false
         }
       ],
       "filter_string": "",
       "group_symbols": true,
       "include_excluded_from_bom": true,
-      "name": "Default Editing",
+      "name": "",
       "sort_asc": true,
       "sort_field": "Reference"
     },
@@ -728,7 +806,7 @@
         "uuid": "e348c8a4-22c3-4723-b3a5-be65b9110626"
       }
     ],
-    "used_designators": "#FLG1,#PWR49-50,#PWR72,#PWR78,#PWR88,#PWR106,#PWR118,#PWR132,#PWR147,#PWR150-151,#PWR154-157,#PWR183-185,C7,C41,C53-54,C57,D5,F1,J1,J4,J11-13,P1,R10,R21,R23,R42,R45,R49-53,SW3-4,U27,U29,U31",
+    "used_designators": "#FLG1,#PWR49-50,#PWR67-68,#PWR72,#PWR77-78,#PWR88,#PWR106,#PWR118,#PWR132,#PWR147,#PWR150-151,#PWR154-157,#PWR183-202,C7,C41,C53-54,C57-65,CN1-2,D5,F1,J1,J4,J11-13,P1,R10,R21,R23,R42,R45,R49-64,RN2-9,SW3-4,U13,U27,U29,U31-35",
     "variants": []
   },
   "sheets": [
