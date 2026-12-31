@@ -65,7 +65,13 @@ include "svcroutine.inc"
                 PUSH     HL
                 CALL     SVC_ROUTINE
                 POP      HL
+                LD       A,B            ; B may be a service result (VDPEEK,
+                                      ; KBWAITKEY, JOYREAD: see svcroutine.inc);
+                                      ; keep it across the BC restore below,
+                                      ; which would otherwise put the service
+                                      ; id back into B (GETKEY always gave 30)
                 POP      BC
+                LD       B,A
                 POP      AF
                 JP       SVC_RETURN
 
@@ -125,6 +131,7 @@ INIT::
                                               ; the cursor through the stale
                                               ; screen state. VDP_INIT turns the
                                               ; blink back on for text modes.
+                LD       (PROGRUN),A            ; Not executing a BASIC program
 
                CALL	    PPI_INIT               ; Initialize PPI
                CALL     PPI_GETSWSTATE         ; Get dipswitches configuration for UART speed
@@ -309,9 +316,14 @@ PIT_SND_DONE:
 
                ; Blink text cursor and D1 LED together every 0.5 seconds.
                ; PIT ticks ~20ms; count 25 ticks = 0.5s.
+               ; PROGRUN gates the blink too while BASIC prints in a program,
+               ; so no cursor can be painted even on a flag transition.
                LD     A,(ENABLEDCURSOR)
                OR     A
                JR     Z,PIT_NO_BLINK
+               LD     A,(PROGRUN)
+               OR     A
+               JR     NZ,PIT_NO_BLINK
 
                LD     A,(TMRCNT)
                DEC    A

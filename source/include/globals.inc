@@ -100,9 +100,10 @@ TMRCNT          .EQU     CURSORSTATE+$01          ; $801A
 PIT_TICKS       .EQU     TMRCNT+$01               ; (2) Free-running PIT tick counter, 16-bit little-endian. Byte TMRCNT+3 was unused padding before ENABLEDCURSOR.
 CURBACK         .EQU     TMRCNT+$03               ; (1) Character saved under the visible cursor, restored when it is dropped/moved
 ENABLEDCURSOR   .EQU     TMRCNT+$04               ; $808A
-ENABLECTC       .EQU     ENABLEDCURSOR+$01        ; $808B (2 bytes, unused: only referenced from commented-out code)
+ENABLECTC       .EQU     ENABLEDCURSOR+$01        ; $808B (1 byte, unused: only referenced from commented-out code)
+PROGRUN         .EQU     ENABLECTC+$01            ; $808C (1) 0 = text cursor allowed, 1 = BASIC executing (cursor hidden)
 CASMOT          .EQU     ENABLECTC                ; (1) Cassette motor relay mask while motor is on (PC1). Moved here from just below BASIC_WRKSPC: that slot is overwritten by every BASIC stack push (SP starts at BASIC_WRKSPC), which made the PIT LED gate see a stale non-zero "motor on" and skip the LED mirror in BASIC.
-CHASNDDTN       .EQU     ENABLECTC+$02            ; $808D
+CHASNDDTN       .EQU     PROGRUN+$01              ; $808D
 CHBSNDDTN       .EQU     CHASNDDTN+$02            ; $808F
 CHCSNDDTN       .EQU     CHBSNDDTN+$02            ; $8091
 

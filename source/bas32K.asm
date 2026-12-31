@@ -26,6 +26,7 @@ include "bas32k.inc"
         
         extern  DIV_16_16
         extern  CASWRFILE, CASRDFILE
+        extern  PPI_LWRT
 
 BASCOLD::   
         JP      STARTB          ; Jump for cold start
@@ -924,8 +925,67 @@ CURINP: LD      A,C             ; Restore cursor code (C holds the input char)
         LD      (CURPOS),A      ; POS() follows the physical cursor
         JP      MORINP
 
+; Text cursor visibility while BASIC is running:
+; the cursor (and its D1 LED mirror) is only shown when BASIC is waiting for
+; typed input - the READY/Ok command prompt, INPUT, or GETKEY. While a program
+; executes statements (e.g. a PRINT loop) PROGRUN is set and both the glyph
+; and the PIT blink stay off, so printing never leaves a blinking cursor behind.
+;
+; CURSOR_SHOW - Enter input wait: show the cursor and enable its blink.
+; Preserves all registers/flags: callers (TTYLIN, GETKEY) must not see the
+; service number left in B by the VDCURSOR call below.
+CURSOR_SHOW:
+        PUSH    AF
+        PUSH    BC
+        PUSH    DE
+        PUSH    HL
+        XOR     A
+        LD      (PROGRUN),A     ; Allow the cursor again
+        LD      (ENABLEDCURSOR),A ; Keep PIT blink off while saving CURBACK
+        LD      A,(SCR_MODE)
+        CP      2
+        JR Z,CURSHW_DONE        ; Graphics mode: no text cursor
+        LD      A,1             ; Show the glyph (VDCURSOR service, IRQs off)
+        LD      B,VDCURSOR
+        RST     $20
+        LD      A,1
+        LD      (ENABLEDCURSOR),A ; Resume blink and LED mirror
+CURSHW_DONE:
+        POP     HL
+        POP     DE
+        POP     BC
+        POP     AF
+        RET
+
+; CURSOR_HIDE - Leave input wait / execute statements: drop cursor and blink.
+; Preserves all registers/flags (see CURSOR_SHOW).
+CURSOR_HIDE:
+        PUSH    AF
+        PUSH    BC
+        PUSH    DE
+        PUSH    HL
+        XOR     A
+        LD      (ENABLEDCURSOR),A ; Stop PIT blink before setting PROGRUN
+        LD      A,1
+        LD      (PROGRUN),A     ; Suppress cursor in VDP_PUT_CHAR/PUT_CURSOR
+        LD      A,(SCR_MODE)
+        CP      2
+        JR Z,CURHID_LED         ; Graphics mode: no text cursor to drop
+        XOR     A               ; Drop any visible glyph, restoring its cell
+        LD      B,VDCURSOR
+        RST     $20
+CURHID_LED:
+        XOR     A               ; LED D1 off (no cursor visible)
+        CALL    PPI_LWRT
+        POP     HL
+        POP     DE
+        POP     BC
+        POP     AF
+        RET
+
 GETLIN:
-TTYLIN: LD      HL,BUFFER       ; Get a line by character
+TTYLIN: CALL    CURSOR_SHOW     ; Waiting for a line: show the blinking cursor
+        LD      HL,BUFFER       ; Get a line by character
         LD      B,1             ; Set buffer as empty
         XOR     A
         LD      (NULFLG),A      ; Clear null flag
@@ -1712,7 +1772,8 @@ STTLIN: LD      A,(CURPOS)      ; Make sure on new line
         RET     Z               ; Yes - Do nothing
         JP      PRNTCRLF        ; Start a new line
 
-ENDINP: LD      (HL),0          ; Mark end of buffer
+ENDINP: CALL    CURSOR_HIDE     ; Input finished: hide cursor for execution
+        LD      (HL),0          ; Mark end of buffer
         LD      HL,BUFFER-1     ; Point to buffer
 PRNTCRLF: LD    A,CR            ; Load a CR
         CALL    OUTC            ; Output character
@@ -4545,6 +4606,7 @@ GETKEY:
         OR      A
         JP      NZ,FCERR        ; >255 or negative (D <> 0) -> ?FC error
 
+        CALL    CURSOR_SHOW     ; Waiting for a key: show the cursor
         LD      H,0             ; HL = 0 (tick accumulator)
         LD      L,0
         LD      B,50            ; 50 PIT ticks = 1 second; DE = seconds (D=0)
@@ -4556,6 +4618,7 @@ GK_TICKS:
         LD      B, KBWAITKEY
         RST     $20
 
+        CALL    CURSOR_HIDE     ; Key received (or timed out): hide cursor again
         LD      A, B            ; B = 0 on timeout, key ASCII otherwise
         JP      PASSA
         RET
