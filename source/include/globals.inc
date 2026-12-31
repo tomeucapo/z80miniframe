@@ -214,6 +214,7 @@ CRRWIN          .EQU     CRRSYNC+1    ; Sliding sync-byte window
 CRRBITS         .EQU     CRRWIN+1     ; Bits seen while searching sync
 CRRVAL          .EQU     CRRBITS+1    ; Temporary received bit/period
 CASPAD          .EQU     CRRVAL+1     ; (1) Unused padding (was CASMOT; see CASMOT at ENABLECTC above)
+PLYENBL         .EQU     CASPAD         ; (1) BASIC PLAY enable gate: 0 = PIT IRQ player must not touch $FA00.. (boot RAM test); set by INIT after the test. Reuses the CASPAD padding byte so the low RAM map (and BASTXT) does not move.
 SND_LEFT        .EQU     CASPAD+1     ; (2) PIT ticks left for a timed PSG tone (BASIC SOUND); 0 = no tone running
 FKEYPTR         .EQU     SND_LEFT+2     ; (2) Pointer to the F-key macro string being fed into GETLIN, 0 = none
 

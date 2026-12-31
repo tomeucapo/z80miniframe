@@ -41,6 +41,8 @@ EMPTSNDBFR:     ld      (HL),A
 EMPTYPST:       ld      (HL),A
                 inc     HL
                 djnz    EMPTYPST
+                xor     A
+                ld      (PLYENBL),A     ; PLAY player gated off until INIT enables it after the boot RAM test
 
 CLRPSGREGS:     ld     B, 16           
                 ld     HL,SNDREGCFG    
@@ -298,7 +300,16 @@ PLYSEMI:        defb    9,11,0,2,4,5,7     ; A..G semitone offsets within octave
 
 ;; PLY_TICK - PIT IRQ entry: count playing channels down and fetch
 ;; the next event when a note/rest expires. Preserves all registers.
+;; Gated by PLYENBL: during the boot RAM test the PIT IRQ runs (CON_PUTC
+;; EIs) while $FA00.. holds test patterns, and the countdown below would
+;; corrupt the pattern at PLYTICK (RAM FAIL at $FD02). INIT sets PLYENBL
+;; only after BOOT_RAMTEST; PSG_INIT clears it (and the states) at boot.
 PLY_TICK::
+            PUSH    AF
+            LD      A,(PLYENBL)
+            OR      A
+            JR      Z,PLY_TICK_OFF
+            POP     AF
             PUSH    AF
             PUSH    BC
             PUSH    DE
@@ -318,6 +329,8 @@ PLY_TICK::
             POP     DE
             POP     BC
             POP     AF
+            RET
+PLY_TICK_OFF: POP   AF          ; Player gated off (boot RAM test running)
             RET
 
 PLY_TICK1:                      ; HL = channel state, E = channel

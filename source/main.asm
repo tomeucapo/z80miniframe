@@ -256,7 +256,9 @@ BOOT_UART_PR:
                CALL      PPI_LED_BLINK          ; PPI LED Hello world welcome
                CALL      PPI_IDL                 ; Fixed LED state: D1=on (ready), D2=off
                CALL      BOOT_RAMTEST          ; Full RAM check, BIOS-style KB counter
-               CALL      MON_WELCOM      
+               LD        A,1
+               LD        (PLYENBL),A           ; PLAY player on: RAM test done, $FA00.. is free for it to touch
+               CALL      MON_WELCOM
 
                EI
 
