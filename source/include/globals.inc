@@ -217,13 +217,23 @@ CASPAD          .EQU     CRRVAL+1     ; (1) Unused padding (was CASMOT; see CASM
 SND_LEFT        .EQU     CASPAD+1     ; (2) PIT ticks left for a timed PSG tone (BASIC SOUND); 0 = no tone running
 FKEYPTR         .EQU     SND_LEFT+2     ; (2) Pointer to the F-key macro string being fed into GETLIN, 0 = none
 
+BASIC_WRKSPC    .EQU     FKEYPTR+2
+
 ; BASIC PLAY (MSX1 MML) workspace. The MML strings are copied here by the
 ; BASIC PLAY statement (with Xvar; / =var; expanded) so the PIT IRQ player
 ; in psg.asm can parse them while BASIC keeps running: the player never
 ; points into BASIC string space, which moves/edits under it. Buffers are
 ; allocated on both hardware variants (identical RAM map); on Z80FRAME
 ; (no PIT) the player code is not compiled and PLAY only reports error.
-PLYBUF1         .EQU     FKEYPTR+2      ; (256) Channel 1 MML copy, 0-terminated (max 255 chars)
+; NOTE: this block deliberately lives at the TOP of RAM ($FA00.., below
+; the $FE00 FAT32 sector cache), NOT in the low globals chain above:
+; growing that chain would raise BASIC_WRKSPC/BASTXT and break BLOAD
+; destinations that rely on the historical program base (the game ports
+; in port/ load at &H8300, just above the original BASTXT $8299).
+; SETTOP/WARMST in bas32K.asm keep BASIC string space below PLYBUF1 by
+; reserving PLYRESERVE bytes under STRSPC.
+PLYRESERVE      .EQU     $0400          ; Bytes reserved at the top of RAM for PLAY (STRSPC stays below)
+PLYBUF1         .EQU     $FA00          ; (256) Channel 1 MML copy, 0-terminated (max 255 chars)
 PLYBUF2         .EQU     PLYBUF1+256    ; (256) Channel 2 MML copy
 PLYBUF3         .EQU     PLYBUF2+256    ; (256) Channel 3 MML copy
 
@@ -272,9 +282,7 @@ PLY_XEND        .EQU     PLY_XPTR+2     ; (2) BASIC PLAY: end of the simple-vari
 PLY_CNT         .EQU     PLY_XEND+2     ; (1) Player loop counter scratch (psg.asm ARM/STOP)
 PLY_MASK        .EQU     PLY_CNT+1      ; (1) Player mask scratch (psg.asm ARM/STOP)
 
-BASIC_WRKSPC    .EQU     PLY_MASK+1
-
-TEMPSTACK       .EQU     BASIC_WRKSPC+$61                  ;  Top of BASIC line input buffer so is "free ram" when BASIC resets 
+TEMPSTACK       .EQU     BASIC_WRKSPC+$61                  ;  Top of BASIC line input buffer so is "free ram" when BASIC resets
 
 ; CP/M CBIOS Address
 BOOT_CPM                .EQU     $4388

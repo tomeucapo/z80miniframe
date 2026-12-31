@@ -104,7 +104,7 @@ SETTOP: DEC     HL              ; Back one byte
         LD      DE,STLOOK-1     ; See if enough RAM
         CALL    CPDEHL          ; Compare DE with HL
         JP      C,MSIZE         ; Ask again if not enough RAM
-        LD      DE,0-100        ; 100 Bytes string space
+        LD      DE,0-100-PLYRESERVE   ; 100 Bytes string space + PLAY reserve at the top of RAM
         LD      (LSTRAM),HL     ; Save last available RAM
         ADD     HL,DE           ; Allocate string space
         LD      (STRSPC),HL     ; Save string space
@@ -128,7 +128,7 @@ SETTOP: DEC     HL              ; Back one byte
         CALL    PRS             ; Output string
 
 WARMST: LD      HL,(LSTRAM)     ; Rebuild string-space top and program
-        LD      BC,0-100        ; start: the firmware boot stack at
+        LD      BC,0-100-PLYRESERVE   ; start: the firmware boot stack at
         ADD     HL,BC           ; TEMPSTACK pushes down over STRSPC /
         LD      (STRSPC),HL     ; BASTXT, corrupting them for a warm
         LD      HL,PROGST+1     ; resume (SP then ended below ARREND
