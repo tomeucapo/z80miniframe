@@ -217,7 +217,62 @@ CASPAD          .EQU     CRRVAL+1     ; (1) Unused padding (was CASMOT; see CASM
 SND_LEFT        .EQU     CASPAD+1     ; (2) PIT ticks left for a timed PSG tone (BASIC SOUND); 0 = no tone running
 FKEYPTR         .EQU     SND_LEFT+2     ; (2) Pointer to the F-key macro string being fed into GETLIN, 0 = none
 
-BASIC_WRKSPC    .EQU     FKEYPTR+2
+; BASIC PLAY (MSX1 MML) workspace. The MML strings are copied here by the
+; BASIC PLAY statement (with Xvar; / =var; expanded) so the PIT IRQ player
+; in psg.asm can parse them while BASIC keeps running: the player never
+; points into BASIC string space, which moves/edits under it. Buffers are
+; allocated on both hardware variants (identical RAM map); on Z80FRAME
+; (no PIT) the player code is not compiled and PLAY only reports error.
+PLYBUF1         .EQU     FKEYPTR+2      ; (256) Channel 1 MML copy, 0-terminated (max 255 chars)
+PLYBUF2         .EQU     PLYBUF1+256    ; (256) Channel 2 MML copy
+PLYBUF3         .EQU     PLYBUF2+256    ; (256) Channel 3 MML copy
+
+; Per-channel player state, 24 bytes each (offsets are the PLYxxx equates below)
+PLYST1          .EQU     PLYBUF3+256    ; Channel 1 state
+PLYST2          .EQU     PLYST1+24      ; Channel 2 state
+PLYST3          .EQU     PLYST2+24      ; Channel 3 state
+
+PLYPTR          .EQU     0              ; (2) Next MML char to parse
+PLYTICK         .EQU     2              ; (2) PIT ticks left on the current note/rest
+PLYLEN          .EQU     4              ; (1) Default note length divisor (L4 = quarter)
+PLYTEMP         .EQU     5              ; (1) Tempo, quarter notes per minute (T120)
+PLYOCT          .EQU     6              ; (1) Current octave 1..8
+PLYVOL          .EQU     7              ; (1) Current volume 0..15
+PLYFLAGS        .EQU     8              ; (1) Flags below
+PLYLPER         .EQU     9              ; (2) AY period of the note currently sounding (tie checks)
+PLYENVPT        .EQU     11             ; (1) Envelope pattern 0..15 (S command)
+PLYENVFR        .EQU     12             ; (2) Envelope period (M command, AY R11/R12)
+PLYDIV          .EQU     14             ; (1) Scratch: length divisor of the event being fetched
+PLYSEM          .EQU     15             ; (1) Scratch: absolute semitone of the note being fetched
+PLYTDOTS        .EQU     16             ; (1) Scratch: dot count of the event being fetched
+PLYTOCT         .EQU     17             ; (1) Scratch: octave of the note being fetched
+PLYCHAN         .EQU     18             ; (1) Scratch: channel number 0..2 of the fetch in progress
+PLYTMPLO        .EQU     19            ; (1) Scratch: AY period low of the note being fetched
+PLYTMPHI        .EQU     20            ; (1) Scratch: AY period high of the note being fetched
+PLYSPAR         .EQU     21             ; (1) Scratch spare byte
+PLYSPAR2        .EQU     22             ; (1) Scratch spare byte
+
+PLYF_ACT        .EQU     00000001B      ; Channel is playing (bit0)
+PLYF_TIE        .EQU     00000010B      ; '&' seen: next same-pitch note extends the current one
+PLYF_ENV        .EQU     00000100B      ; An S command was given: notes use the envelope generator
+PLYF_SND        .EQU     00001000B      ; A note (not a rest) is currently sounding on the channel
+
+PLY_DPTR        .EQU     PLYST3+24      ; (2) BASIC PLAY copy: destination cursor in a PLYBUFx
+PLY_ARGMASK     .EQU     PLY_DPTR+2     ; (1) Channels to (re)start after parsing a PLAY statement
+PLYSTOPMSK      .EQU     PLY_ARGMASK+1  ; (1) Channels to stop after parsing a PLAY statement
+PLY_NARG        .EQU     PLYSTOPMSK+1   ; (1) BASIC PLAY channel index / player loop counter scratch
+PLY_SRCLEN      .EQU     PLY_NARG+1     ; (1) BASIC PLAY: length of the string being copied
+PLY_DCNTR       .EQU     PLY_SRCLEN+1   ; (1) BASIC PLAY: expanded chars still allowed (255 cap)
+PLY_DEPTH       .EQU     PLY_DCNTR+1    ; (1) BASIC PLAY X-expansion recursion depth
+PLY_XN1         .EQU     PLY_DEPTH+1    ; (1) BASIC PLAY: variable name byte 1 being looked up
+PLY_XN2         .EQU     PLY_XN1+1      ; (1) BASIC PLAY: variable name byte 2 (bit7 = string type)
+PLY_XLEN        .EQU     PLY_XN2+1      ; (1) BASIC PLAY: length of the X variable / digit count scratch
+PLY_XPTR        .EQU     PLY_XLEN+1     ; (2) BASIC PLAY: data pointer of the X variable found
+PLY_XEND        .EQU     PLY_XPTR+2     ; (2) BASIC PLAY: end of the simple-variable table (VAREND copy)
+PLY_CNT         .EQU     PLY_XEND+2     ; (1) Player loop counter scratch (psg.asm ARM/STOP)
+PLY_MASK        .EQU     PLY_CNT+1      ; (1) Player mask scratch (psg.asm ARM/STOP)
+
+BASIC_WRKSPC    .EQU     PLY_MASK+1
 
 TEMPSTACK       .EQU     BASIC_WRKSPC+$61                  ;  Top of BASIC line input buffer so is "free ram" when BASIC resets 
 

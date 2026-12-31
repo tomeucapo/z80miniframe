@@ -19,3 +19,5 @@ F32SAVESVC       .EQU        35                ; FAT32 save file (globals FNAME/
 F32DELSVC        .EQU        36                ; FAT32 delete file (globals FNAME); FDIRFOUND=2 on success (RST $20 restores AF, so BASIC checks FDIRFOUND)
 F32MOUNTSVC      .EQU        37                ; Initialize CF and mount FAT32; carry + A=error on failure
 CFINITSVC        .EQU        38                ; Initialize CompactFlash; carry + A=error on failure
+PLAYARM          .EQU        39                ; In: HL = channel mask (bit n = channel n+1) to (re)start from PLYBUF1..3 copies
+PLAYSTOP         .EQU        40                ; In: HL = channel mask (bit n = channel n+1) to stop (volume 0, inactive)

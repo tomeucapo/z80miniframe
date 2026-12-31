@@ -20,6 +20,9 @@ include "svcroutine.inc"
                 extern VDP_CURSOR, VDP_LINE, VDP_CIRCLE, KB_READKEY, KB_WAITKEY_TMO
                 extern F32DIR, F32LOAD, F32SAVE, F32DEL, F32MNT, CF_INIT
                 extern JOY_GETDIR, JOY_TRIGGER, PSG_TONE
+                ifdef Z80AIO
+                extern PLY_ARM, PLY_STOP
+                endif
 
 ;;
 ;; Main RST 20 firmware service routine dispacher
@@ -72,6 +75,12 @@ SVC_ROUTINE::
                 JP      Z, _CF_INIT
                 CP      PSGSND
                 JP      Z, _PSG_TONE
+                ifdef Z80AIO
+                CP      PLAYARM
+                JP      Z, _PLAY_ARM
+                CP      PLAYSTOP
+                JP      Z, _PLAY_STOP
+                endif
 
                 CP      JOYREAD
                 JP      Z, _JOY_READ
@@ -160,6 +169,18 @@ _PSG_TONE:
                 EX      AF, AF'
                 CALL    PSG_TONE        ; DE = period, HL = ticks (0 = off)
                 JP      END20
+
+                ifdef Z80AIO
+_PLAY_ARM:
+                EX      AF, AF'
+                CALL    PLY_ARM    ; HL = mask of channels to (re)start
+                JP      END20
+
+_PLAY_STOP:
+                EX      AF, AF'
+                CALL    PLY_STOP   ; HL = mask of channels to stop
+                JP      END20
+                endif
 
 _F32_MOUNT:
                 EX      AF, AF'

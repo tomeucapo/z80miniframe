@@ -26,6 +26,9 @@ include "svcroutine.inc"
                 endif
                 extern KB_INIT
                 extern PSG_INIT, CHIMPSOUND, PSG_OFF
+                ifdef Z80AIO
+                extern PLY_TICK
+                endif
                 extern VDP_INIT, VDP_BLINK_CURSOR, BUFF_PUTC, KB_KEYSCAN
 
                 extern CON_PRINT, CON_PUTC, CON_CKINCHAR, CON_GETCHAR
@@ -313,6 +316,10 @@ PIT_TK_DONE:
                 JR     NZ,PIT_SND_DONE  ; Tone still running
                 CALL   PSG_OFF          ; Expired: silence all channels
 PIT_SND_DONE:
+
+                ; BASIC PLAY (MSX1 MML) player: count channel notes down
+                ; and fetch the next event when one expires.
+                CALL   PLY_TICK
 
                ; Blink text cursor and D1 LED together every 0.5 seconds.
                ; PIT ticks ~20ms; count 25 ticks = 0.5s.
