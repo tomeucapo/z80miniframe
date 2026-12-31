@@ -6,6 +6,7 @@
 
 include "globals.inc"
 include "svcroutine.inc"
+include "bas32k.inc"
 
 				extern PAUSE, TO_UPPER, CHAR_ISHEX
 				extern CON_PRINT, CON_NL, CON_GETCHAR, GETHEXBYTE, GETHEXWORD, PRHEXWORD, PRHEXBYTE
@@ -16,7 +17,26 @@ include "svcroutine.inc"
 				extern UART_GETCHAR
 				extern MON_TEST
 
-MON_MAIN::				
+MON_MAIN::
+				; Show the text cursor while in the monitor. BASIC hides it
+				; (CURSOR_HIDE: PROGRUN=1, ENABLEDCURSOR=0) before executing
+				; the MONITOR statement, and nothing re-enabled it, so the
+				; monitor prompt waited with no blinking cursor. Mirror
+				; BASIC's CURSOR_SHOW: PROGRUN=0 first (VDP_PUT_CURSOR
+				; suppresses the glyph while PROGRUN is set), blink off
+				; while the glyph is painted, then blink on. Graphics
+				; mode 2 has no text cursor, as in BASIC.
+				XOR     A
+				LD      (PROGRUN),A
+				LD      (ENABLEDCURSOR),A
+				LD      A,(SCRMODE)
+				CP      2
+				JR      Z,MON_LOOP
+				LD      A,1
+				LD      B,VDCURSOR
+				RST     $20
+				LD      A,1
+				LD      (ENABLEDCURSOR),A
 MON_LOOP:		EI
 				LD	      HL, MON_PRMPT
 				CALL	  CON_PRINT
