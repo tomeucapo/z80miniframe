@@ -4130,7 +4130,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_LongPads"
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 148.59 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -4539,7 +4539,7 @@
 			)
 		)
 		(property "Value" "74LS373"
-			(at 187.96 63.754 0)
+			(at 188.214 66.294 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4548,7 +4548,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-20_W7.62mm_LongPads"
+		(property "Footprint" "Package_DIP:DIP-20_W7.62mm"
 			(at 187.96 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -5163,7 +5163,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-14_W7.62mm_LongPads"
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 130.81 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -5355,7 +5355,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_DIP:DIP-16_W7.62mm_LongPads"
+		(property "Footprint" "Package_DIP:DIP-16_W7.62mm"
 			(at 111.76 86.36 0)
 			(hide yes)
 			(show_name no)
