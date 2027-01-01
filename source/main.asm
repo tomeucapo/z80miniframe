@@ -160,6 +160,8 @@ INIT::
                ; UART exists: before UART_INIT there is no output channel
                ; to report on yet, and the video side stays silent until
                ; VDP_INIT sets VDP_READY (see the flag clear above).
+               CALL      MON_WELCOM             ; "Z80MiniFrame 32K" + firmware line,
+                                                ; first thing on the boot log
                LD        HL,BOOTMSG_HDR
                CALL      CON_PRINT
                LD        HL,BOOTMSG_PPI
@@ -258,7 +260,6 @@ BOOT_UART_PR:
                CALL      BOOT_RAMTEST          ; Full RAM check, BIOS-style KB counter
                LD        A,1
                LD        (PLYENBL),A           ; PLAY player on: RAM test done, $FA00.. is free for it to touch
-               CALL      MON_WELCOM
 
                EI
 
