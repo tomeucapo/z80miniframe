@@ -43,7 +43,33 @@ MON_LOOP:		EI
 				CALL	  CON_PRINT
 				CALL	  CON_GETCHAR
 				CALL	  TO_UPPER
-				LD		  H,A
+				LD		  C,A		; save char across comment check
+				CP		  ';'
+				JR		  NZ,MON_DISPATCH
+				; ';' in command position: script comment only
+				; when feeding the autoboot script (a hand-typed
+				; ';' stays an unknown command, as before).
+				LD		  HL,(ABOOTPTR)
+				LD		  A,H
+				OR		  L
+				JR		  Z,MON_DISPATCH_RESTORE
+				JR		  MON_SKIP
+MON_SKIP:		CALL	  CON_GETCHAR
+				CALL	  TO_UPPER
+				LD		  C,A
+				LD		  HL,(ABOOTPTR)
+				LD		  A,H
+				OR		  L
+				JR		  Z,MON_DISPATCH_RESTORE	; script ended: C is a real key
+				LD		  A,C
+				CP		  CR
+				JR		  Z,MON_LOOP
+				CP		  LF
+				JR		  Z,MON_LOOP
+				JR		  MON_SKIP
+MON_DISPATCH_RESTORE:
+				LD		  A,C
+MON_DISPATCH:	LD		  H,A
 				RST		  8	  
 				CALL	  MON_OPTIONS
 				JP		  MON_LOOP
