@@ -6,7 +6,7 @@
 include "globals.inc"
 
         extern TO_UPPER, CHAR_ISHEX
-        extern VDP_PUTCHAR, UART_WRITE, BUFF_CKINCHAR, BUFF_GETC
+        extern VDP_PUTCHAR, VDP_CLRSCR, UART_WRITE, BUFF_CKINCHAR, BUFF_GETC
         extern PSG_BEEP
         extern PPI_SND_BYTE
 ifdef Z80AIO
@@ -51,6 +51,8 @@ CON_CLR::
 CON_PUTC::
         CP       CTRLG          ; BEL: PSG beep, no VDP print (glyph 7
         JR       Z,CON_PUTC_BEL ; is a dot that would advance the cursor)
+        CP       CS             ; Clear screen: whole-screen console
+        JR       Z,CON_PUTC_CS  ; action, as BEL (not a glyph print)
         ifndef VDP_DISABLE
           DI
           CALL     VDP_PUTCHAR
@@ -80,6 +82,16 @@ CON_PUTC_BEL:
         EI
         POP      AF
         JR       CON_PUTC_SER   ; serial terminal gets its BEL too
+
+CON_PUTC_CS:
+        PUSH     AF
+        ifndef VDP_DISABLE
+          DI
+          CALL     VDP_CLRSCR
+          EI
+        endif
+        POP      AF
+        JR       CON_PUTC_SER   ; serial terminal gets its form feed too
 
 ;; CON_CKINCHAR - Check if exists any character into input buffer
 
