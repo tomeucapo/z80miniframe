@@ -160,8 +160,7 @@ INIT::
                ; UART exists: before UART_INIT there is no output channel
                ; to report on yet, and the video side stays silent until
                ; VDP_INIT sets VDP_READY (see the flag clear above).
-               CALL      MON_WELCOM             ; "Z80MiniFrame 32K" + firmware line,
-                                                ; first thing on the boot log
+              
                LD        HL,BOOTMSG_HDR
                CALL      CON_PRINT
                LD        HL,BOOTMSG_PPI
@@ -191,14 +190,7 @@ BOOT_UART_1200:
                LD        HL,BOOTMSG_B1200
 BOOT_UART_PR:
                CALL      CON_PRINT
-
-            ;    LD        A, B
-            ;    LD        (ENABLECTC), A         ; Check if starts without VDP, CTC and PSG
-            ;    CP        0
-            ;    JR        Z, ONLY_CORE
-
-            ;    LD      A, 3
-            ;    OUT     (LED_PORT), A
+               
 
                ifndef    VDP_DISABLE
                DI                               ; No IRQs inside VDP_INIT (next line): the
@@ -265,6 +257,8 @@ BOOT_UART_PR:
 
                LD        A, 'N'
                LD        (basicStarted),A
+
+               CALL      MON_WELCOM             
 
                ; Autoboot: AUTOBOOT.TXT on the CF (monitor commands as
                ; typed keystrokes, e.g. L8300BBCZ80.BIN / GC100). If a
