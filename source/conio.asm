@@ -87,6 +87,7 @@ endif
 ;;      Returns readed character to upper into A
 
 CON_GETCHAR::
+        PUSH     HL                     ; Callers (GETLIN) keep HL across input: preserve it like KB_GETCHAR/BUFF_GETC
         LD       HL,(ABOOTPTR)          ; Autoboot script being fed? (power-up monitor only)
         LD       A,H
         OR       L
@@ -95,12 +96,17 @@ CON_GETCHAR::
         INC      HL
         LD       (ABOOTPTR),HL
         OR       A
-        RET      NZ                     ; Next script character, as if typed
+        JR       NZ,CON_GETCHAR_SCRIPT
         XOR      A                      ; End of script: clear and fall through to a real key
         LD       (ABOOTPTR),A
         LD       (ABOOTPTR+1),A
+        POP      HL
         JR       CON_GETCHAR
+CON_GETCHAR_SCRIPT:
+        POP      HL
+        RET                             ; A = script character, as if typed
 CON_GETCHAR_NORMAL:
+        POP      HL
 ifdef Z80AIO
 ifndef PSG_DISABLE
 CON_GETCHAR_WAIT:
