@@ -104,7 +104,7 @@ SETTOP: DEC     HL              ; Back one byte
         LD      DE,STLOOK-1     ; See if enough RAM
         CALL    CPDEHL          ; Compare DE with HL
         JP      C,MSIZE         ; Ask again if not enough RAM
-        LD      DE,0-100        ; 100 Bytes string space
+        LD      DE,0-100-PLYRESERVE   ; 100 Bytes string space + PLAY reserve at the top of RAM
         LD      (LSTRAM),HL     ; Save last available RAM
         ADD     HL,DE           ; Allocate string space
         LD      (STRSPC),HL     ; Save string space
@@ -128,7 +128,7 @@ SETTOP: DEC     HL              ; Back one byte
         CALL    PRS             ; Output string
 
 WARMST: LD      HL,(LSTRAM)     ; Rebuild string-space top and program
-        LD      BC,0-100        ; start: the firmware boot stack at
+        LD      BC,0-100-PLYRESERVE   ; start: the firmware boot stack at
         ADD     HL,BC           ; TEMPSTACK pushes down over STRSPC /
         LD      (STRSPC),HL     ; BASTXT, corrupting them for a warm
         LD      HL,PROGST+1     ; resume (SP then ended below ARREND
@@ -178,6 +178,12 @@ FNCTAB: .WORD   SGN     ; B9
         .WORD   RIGHT
         .WORD   MID
         .WORD   TICKS   ; DA (appended after MID$ so existing tokens keep their values)
+        .WORD   SNERR   ; SOUND placeholder (statement only, no FNCTAB entry before)
+        .WORD   SNERR   ; LOAD placeholder (statement only)
+        .WORD   SNERR   ; SAVE placeholder (statement only)
+        .WORD   SNERR   ; BLOAD placeholder (statement only)
+        .WORD   SNERR   ; KILL placeholder (statement only)
+        .WORD   PLAYFN  ; PLAY() function (after the placeholders above)
 
 ; RESERVED WORD LIST
 
@@ -285,6 +291,8 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'S'+80H,"AVE"   ; FAT32 SAVE (appended after LOAD)
         .BYTE   'B'+80H,"LOAD"  ; FAT32 BLOAD binary
         .BYTE   'K'+80H,"ILL"   ; KILL "name" (appended after BLOAD, same reason)
+        .BYTE   'P'+80H,"LAY"   ; PLAY (appended after KILL, same reason;
+                                ; statement and PLAY() function, as on MSX)
         .BYTE   80H             ; End of list marker
 
 ; KEYWORD ADDRESS TABLE
@@ -383,6 +391,7 @@ ZSAVE   .EQU    0DEH            ; SAVE appended after LOAD;
 ZBLOAD  .EQU    0DFH            ; BLOAD (appended after SAVE, same reason)
 ZKILL   .EQU    0E0H            ; KILL (appended after BLOAD, same reason;
                                 ; BLOAD stays the highest token of saved programs)
+ZPLAY   .EQU    0E1H            ; PLAY (appended after KILL, same reason)
 
 ; ARITHMETIC PRECEDENCE TABLE
 
@@ -739,7 +748,17 @@ RUNFST:
         LD      HL,(BASTXT)     ; Clear all variables
         DEC     HL
 
-INTVAR: LD      (BRKLIN),HL     ; Initialise RUN variables
+INTVAR:
+        ifdef Z80AIO
+        PUSH    HL              ; NEW/RUN/CLEAR: stop any PLAY music
+        PUSH    BC
+        LD      HL,7
+        LD      B,PLAYSTOP
+        RST     $20
+        POP     BC
+        POP     HL
+        endif
+        LD      (BRKLIN),HL     ; Initialise RUN variables
         LD      HL,(LSTRAM)     ; Get end of RAM
         LD      (STRBOT),HL     ; Clear string space
         XOR     A
@@ -1357,6 +1376,8 @@ ONJMP:  SUB     ZEND            ; Is it a token?
         JP      Z,KILLJMP       ; Yes - dispatch it (not in WORDTB)
         CP      ZSOUND-ZEND     ; SOUND token (appended after TICKS) ?
         JP      Z,SNDJMP        ; Yes - dispatch it (not in WORDTB)
+        CP      ZPLAY-ZEND      ; PLAY token (appended after KILL) ?
+        JP      Z,PLYJMP        ; Yes - dispatch it (not in WORDTB)
         CP      ZFILES+1-ZEND   ; END to FILES ?
         JP      NC,SNERR        ; Not a key word - ?SN Error
         RLCA                    ; Double it
@@ -1385,6 +1406,10 @@ GETCHR: INC     HL              ; Point to next character
 
 SNDJMP: LD      BC,SOUND        ; SOUND statement dispatch (its token was
         PUSH    BC              ; appended after TICKS, so it has no WORDTB
+        JP      GETCHR          ; entry; same jump as the WORDTB path above)
+
+PLYJMP: LD      BC,PLAY         ; PLAY statement dispatch (its token was
+        PUSH    BC              ; appended after KILL, so it has no WORDTB
         JP      GETCHR          ; entry; same jump as the WORDTB path above)
 
 LDJMP:  LD      BC,DLOAD        ; LOAD statement dispatch (token appended
@@ -2152,6 +2177,8 @@ FNOFST: LD      B,0             ; Get address of function
         JP      Z,FNVAL         ; Yes - numeric function appended after MID$
         CP      2*(ZSOUND-ZSGN) ; Adj' SOUND ?
         JP      Z,SNERR         ; SOUND is a statement, not a function
+        CP      2*(ZPLAY-ZSGN)  ; Adj' PLAY ?
+        JP      Z,FNVAL         ; Yes - PLAY() numeric function appended after KILL
         CALL    OPNPAR          ; Evaluate expression  (X,...
         CALL    CHKSYN          ; Make sure ',' follows
         .BYTE      ','
@@ -5311,6 +5338,553 @@ SNDOFF: PUSH    HL
         RST     $20
         POP     HL
         RET
+
+; PLAY "mml1"[,"mml2"[,"mml3"]] -- MSX1 MML music on the PSG channels.
+; Each argument is a string expression evaluated and copied into its
+; PLYBUF1..3 buffer (max 255 chars after expansion) with Xvar; substrings
+; expanded from string variables and =var; numeric substitutions spliced
+; in as decimal digits, then the channels are (re)started in the PIT IRQ
+; player (psg.asm). An empty argument ("" or a bare comma) stops its
+; channel; channels not mentioned keep playing. Re-issuing PLAY for a
+; playing channel restarts that channel from the new string.
+; On Z80FRAME there is no PIT to time the music with: the statement still
+; parses its arguments, then reports NOT SUPPORTED (PLAY() gives ?FC).
+PLAY:
+        ifdef Z80FRAME
+        XOR     A
+        LD      (PLY_NARG),A
+PLYFRM_ARG: CALL  EVAL
+        CALL    TSTSTR
+        LD      A,(HL)
+        CP      ','
+        JR      NZ,PLYFRM_DONE
+        LD      A,(PLY_NARG)
+        INC     A
+        CP      3
+        JP      NC,SNERR        ; A fourth channel
+        LD      (PLY_NARG),A
+        CALL    CHKSYN
+        .BYTE   ','
+        JR      PLYFRM_ARG
+PLYFRM_DONE: PUSH HL
+        LD      HL,PLYNSMSG
+        CALL    PRS
+        POP     HL
+        RET
+PLYNSMSG: .BYTE   "PLAY NOT SUPPORTED ON Z80FRAME",CR,LF,0
+        endif
+
+        ifdef Z80AIO
+        XOR     A
+        LD      (PLY_NARG),A    ; Channel index 0..2
+        LD      (PLY_ARGMASK),A ; Channels to (re)start at the end
+        LD      (PLYSTOPMSK),A  ; Channels to stop at the end
+PLY_ARG: LD     A,(HL)          ; HL = first char of this argument
+        CP      ','
+        JP      Z,PLY_EMPTY     ; Bare comma: empty argument stops the channel
+        CALL    EVAL
+        CALL    TSTSTR
+        PUSH    HL              ; Code pointer across GSTRCU/LOADFP/copy
+        CALL    GSTRCU
+        CALL    LOADFP          ; BC = string data pointer, E = length
+        LD      A,E
+        LD      (PLY_SRCLEN),A
+        LD      A,(PLY_NARG)    ; Destination = PLYBUF1 + channel*256
+        LD      H,A
+        LD      L,0
+        LD      DE,PLYBUF1
+        ADD     HL,DE
+        LD      (PLY_DPTR),HL
+        PUSH    HL              ; Destination base, for the length test
+        LD      A,255
+        LD      (PLY_DCNTR),A   ; MSX limit: 255 chars per channel string
+        XOR     A
+        LD      (PLY_DEPTH),A
+        PUSH    BC              ; String pointer must survive PLYBIT (clobbers B)
+        CALL    PLYBIT          ; Stop this channel before overwriting it
+        LD      H,0
+        LD      L,A
+        LD      B,PLAYSTOP      ; (and RST $20, which returns B = service id)
+        RST     $20
+        POP     BC
+        LD      H,B             ; PLYCOPY source: HL = data, DE = data+length
+        LD      L,C
+        PUSH    HL
+        LD      A,(PLY_SRCLEN)
+        LD      C,A
+        LD      B,0
+        ADD     HL,BC
+        EX      DE,HL
+        POP     HL
+        LD      A,0
+        CALL    PLYCPY
+        LD      HL,(PLY_DPTR)
+        LD      (HL),0          ; Terminate the expanded copy
+        POP     DE              ; Destination base
+        LD      A,L
+        SUB     E
+        JR      NZ,PLY_SETARM
+        LD      A,H
+        CP      D
+        JR      Z,PLY_SETSTOP   ; Expanded to nothing: stop the channel
+PLY_SETARM: CALL   PLYBIT
+        LD      B,A
+        LD      A,(PLY_ARGMASK)
+        OR      B
+        LD      (PLY_ARGMASK),A
+        JR      PLY_NEXTARG
+PLY_SETSTOP: CALL  PLYBIT
+        LD      B,A
+        LD      A,(PLYSTOPMSK)
+        OR      B
+        LD      (PLYSTOPMSK),A
+PLY_NEXTARG: POP HL            ; Code pointer back
+        LD      A,(HL)
+        CP      ','
+        JR      NZ,PLY_ARM
+        LD      A,(PLY_NARG)
+        INC     A
+        CP      3
+        JP      NC,SNERR        ; A fourth channel
+        LD      (PLY_NARG),A
+        CALL    CHKSYN
+        .BYTE   ','
+        JP      PLY_ARG
+PLY_EMPTY: LD     A,(PLY_NARG)
+        CP      3
+        JP      NC,SNERR
+        CALL    PLYBIT
+        LD      B,A
+        LD      A,(PLYSTOPMSK)
+        OR      B
+        LD      (PLYSTOPMSK),A
+        LD      A,(PLY_NARG)
+        INC     A
+        LD      (PLY_NARG),A
+        CALL    CHKSYN
+        .BYTE   ','
+        JP      PLY_ARG
+PLY_ARM: PUSH HL                ; Code pointer across the service calls
+        LD      A,(PLYSTOPMSK)
+        OR      A
+        JR      Z,PLY_ARMGO
+        LD      L,A
+        LD      H,0
+        LD      B,PLAYSTOP
+        RST     $20
+PLY_ARMGO: LD     A,(PLY_ARGMASK)
+        LD      L,A
+        LD      H,0
+        LD      B,PLAYARM
+        RST     $20
+        POP     HL
+        RET
+
+PLYBIT: LD      A,(PLY_NARG)    ; A = 1 << channel. Clobbers A, B.
+        LD      B,A
+        OR      A               ; Channel 0?
+        LD      A,1
+        RET     Z
+PLYBIT_LP: SLA    A
+        DJNZ    PLYBIT_LP
+        RET
+
+; PLYCPY: expand-copy a string into (PLY_DPTR), at most PLY_DCNTR chars.
+;   HL = source, DE = source end. Xvar; splices in the string variable
+;   (recursively, depth limit 4), =var; splices in the decimal digits of
+;   a numeric variable. Undefined variables expand to nothing / 0.
+; Clobbers AF, BC, DE, HL. Caller sets PLY_DEPTH = 0 and PLY_DCNTR = 255.
+PLYCPY: LD      A,H
+        CP      D
+        JR      C,PLYCP_BODY
+        JR      NZ,PLYCP_DONE
+        LD      A,L
+        CP      E
+        JR      NC,PLYCP_DONE
+PLYCP_BODY: LD    A,(HL)
+        INC     HL
+        CP      'X'
+        JR      Z,PLYCP_X
+        CP      'x'
+        JR      Z,PLYCP_X
+        CP      '='
+        JP      Z,PLYCP_EQ
+        CALL    PLYSTORE
+        JR      PLYCPY
+PLYCP_DONE: RET
+
+PLYSTORE: LD     B,A            ; Store A at (PLY_DPTR), counting against
+        LD      A,(PLY_DCNTR)   ; the 255-char limit. Clobbers AF, B, HL.
+        OR      A
+        JP      Z,PLYLERR
+        DEC     A
+        LD      (PLY_DCNTR),A
+        LD      A,B
+        PUSH    HL
+        LD      HL,(PLY_DPTR)
+        LD      (HL),A
+        INC     HL
+        LD      (PLY_DPTR),HL
+        POP     HL
+        RET
+PLYLERR: LD      E,LS
+        JP      ERROR
+
+PLYUPR: CP      'a'             ; A -> uppercase if it is a lowercase letter
+        JR      C,PLYUPR_DONE
+        CP      'z'+1
+        JR      NC,PLYUPR_DONE
+        SUB     'a'-'A'
+PLYUPR_DONE: RET
+
+PLYISALN: CP     '0'            ; Returns NZ if A is a letter or digit
+        JR      C,PLYIA_NO
+        CP      '9'+1
+        JR      C,PLYIA_YES
+        CP      'A'
+        JR      C,PLYIA_NO
+        CP      'Z'+1
+        JR      C,PLYIA_YES
+PLYIA_NO: XOR    A
+        RET
+PLYIA_YES: LD     A,1
+        OR      A
+        RET
+
+PLYCPBND: LD     A,H            ; Carry set if HL < DE, else clear. Keeps HL, DE.
+        CP      D
+        JR      C,PLYB_YES
+        JR      NZ,PLYB_NO
+        LD      A,L
+        CP      E
+        JR      C,PLYB_YES
+PLYB_NO:  XOR    A
+        RET
+PLYB_YES: SCF
+        RET
+
+; Xvar; expansion. HL is just after the X, DE = end of the parent string
+; (pushed). Parses the variable name (first char + up to one more
+; significant char + optional $, as in GETVAR), then splices its content.
+PLYCP_X: PUSH DE                ; Parent end bound, restored on every exit
+        XOR     A
+        LD      (PLY_XN1),A
+        LD      (PLY_XN2),A
+        CALL    PLYCPBND
+        JP      NC,PLYCP_END0
+        LD      A,(HL)
+        CP      ';'
+        JP      Z,PLYCP_XSEMI
+        CALL    PLYUPR
+        CP      'A'
+        JP      C,PLYCP_XSKIP
+        CP      'Z'+1
+        JP      NC,PLYCP_XSKIP
+        LD      (PLY_XN1),A
+        INC     HL
+        CALL    PLYCPBND
+        JP      NC,PLYCP_END0
+        LD      A,(HL)
+        CALL    PLYUPR
+        CP      '$'
+        JR      Z,PLYCP_XDOL
+        LD      (PLY_XLEN),A    ; Save char (PLYISALN clobbers A)
+        CALL    PLYISALN
+        JP      Z,PLYCP_XSKIP
+        LD      A,(PLY_XLEN)
+        LD      (PLY_XN2),A
+        INC     HL
+        JR      PLYCP_XMORE
+PLYCP_XDOL: LD     A,(PLY_XN2)
+        OR      80H
+        LD      (PLY_XN2),A
+        INC     HL
+        JR      PLYCP_XSEMIEXP
+PLYCP_XMORE: CALL  PLYCPBND
+        JP      NC,PLYCP_END0
+        LD      A,(HL)
+        CALL    PLYUPR
+        CALL    PLYISALN
+        JR      NZ,PLYCP_XMOREINC
+        LD      A,(HL)
+        CALL    PLYUPR
+        CP      '$'
+        JR      Z,PLYCP_XDOL
+        JR      PLYCP_XSEMIEXP
+PLYCP_XMOREINC: INC HL
+        JR      PLYCP_XMORE
+PLYCP_XSEMIEXP: CALL PLYCPBND
+        JP      NC,PLYCP_END0
+        LD      A,(HL)
+        CP      ';'
+        JR      NZ,PLYCP_XSKIP
+PLYCP_XGO:  INC HL             ; After the ';'
+        PUSH HL                 ; Return cursor (stack: ret, parent end)
+        LD      A,(PLY_DEPTH)
+        CP      4
+        JR      NC,PLYCP_POP2
+        LD      HL,(VAREND)
+        LD      (PLY_XEND),HL
+        LD      HL,(PROGND)
+PLYX_LP:  LD      A,H
+        LD      B,A
+        LD      A,(PLY_XEND+1)
+        CP      B
+        JR      NZ,PLYX_CHK
+        LD      A,L
+        LD      B,A
+        LD      A,(PLY_XEND)
+        CP      B
+        JR      Z,PLYX_NOTFOUND
+PLYX_CHK: LD      A,(HL)
+        LD      B,A
+        LD      A,(PLY_XN1)
+        CP      B
+        JR      NZ,PLYX_NEXT
+        INC     HL
+        LD      A,(HL)
+        LD      B,A
+        LD      A,(PLY_XN2)
+        CP      B
+        JR      NZ,PLYX_NEXT2
+        INC     HL              ; Found: byte2 = length, byte4/5 = data ptr
+        LD      A,(HL)
+        LD      (PLY_XLEN),A
+        INC     HL
+        INC     HL
+        LD      A,(HL)
+        LD      (PLY_XPTR),A
+        INC     HL
+        LD      A,(HL)
+        LD      (PLY_XPTR+1),A
+        LD      A,(PLY_DEPTH)
+        INC     A
+        LD      (PLY_DEPTH),A
+        LD      HL,(PLY_XPTR)
+        LD      D,H
+        LD      E,L
+        LD      A,(PLY_XLEN)
+        LD      C,A
+        LD      B,0
+        ADD     HL,BC
+        EX      DE,HL
+        CALL    PLYCPY
+        LD      A,(PLY_DEPTH)
+        DEC     A
+        LD      (PLY_DEPTH),A
+        JR      PLYCP_POP2
+PLYX_NEXT:  LD      BC,6
+        ADD     HL,BC
+        JR      PLYX_LP
+PLYX_NEXT2: LD      BC,5
+        ADD     HL,BC
+        JR      PLYX_LP
+PLYX_NOTFOUND: JR   PLYCP_POP2
+PLYCP_POP2: POP HL              ; Return cursor and parent end back
+        POP     DE
+        JP      PLYCPY
+PLYCP_XSKIP: CALL  PLYCPBND     ; Skip to the closing ';' (or parent end)
+        JP      NC,PLYCP_END0
+        LD      A,(HL)
+        CP      ';'
+        JP      Z,PLYCP_XSEMI
+        INC     HL
+        JR      PLYCP_XSKIP
+PLYCP_XSEMI: INC HL
+PLYCP_END0: POP DE
+        JP      PLYCPY
+
+; =var; expansion, splices the decimal digits of a numeric variable.
+PLYCP_EQ: PUSH DE
+        XOR     A
+        LD      (PLY_XN1),A
+        LD      (PLY_XN2),A
+        LD      (PLY_XLEN),A    ; Digit count scratch
+        CALL    PLYCPBND
+        JP      NC,PLYCP_END0
+        LD      A,(HL)
+        CALL    PLYUPR
+        CP      'A'
+        JP      C,PLYCP_XSKIP
+        CP      'Z'+1
+        JP      NC,PLYCP_XSKIP
+        LD      (PLY_XN1),A
+        INC     HL
+        CALL    PLYCPBND
+        JP      NC,PLYCP_END0
+        LD      A,(HL)
+        CALL    PLYUPR
+        CP      '$'
+        JP      Z,PLYCP_XSKIP   ; A string variable cannot substitute a number
+        CP      ';'
+        JR      Z,PLYCP_EQGO    ; One-char variable: =A;
+        LD      (PLY_XLEN),A    ; Save char (PLYISALN clobbers A); digit
+                                ; count is re-zeroed when the value is used
+        CALL    PLYISALN
+        JP      Z,PLYCP_XSKIP
+        LD      A,(PLY_XLEN)
+        LD      (PLY_XN2),A
+        INC     HL
+        JR      PLYCP_EQMORE
+PLYCP_EQMORE: CALL PLYCPBND
+        JP      NC,PLYCP_END0
+        LD      A,(HL)
+        CALL    PLYUPR
+        CALL    PLYISALN
+        JR      NZ,PLYCP_EQINC
+        LD      A,(HL)
+        CP      ';'
+        JP      Z,PLYCP_EQGO
+        JR      PLYCP_XSKIP
+PLYCP_EQINC: INC HL
+        JR      PLYCP_EQMORE
+PLYCP_EQGO: INC HL
+        PUSH HL
+        LD      HL,(VAREND)
+        LD      (PLY_XEND),HL
+        LD      HL,(PROGND)
+PLYEQ_LP: LD      A,H
+        LD      B,A
+        LD      A,(PLY_XEND+1)
+        CP      B
+        JR      NZ,PLYEQ_CHK
+        LD      A,L
+        LD      B,A
+        LD      A,(PLY_XEND)
+        CP      B
+        JR      Z,PLYEQ_NF
+PLYEQ_CHK: LD      A,(HL)
+        LD      B,A
+        LD      A,(PLY_XN1)
+        CP      B
+        JR      NZ,PLYEQ_NEXT
+        INC     HL
+        LD      A,(HL)
+        LD      B,A
+        LD      A,(PLY_XN2)
+        CP      B
+        JR      NZ,PLYEQ_NEXT2
+        INC     HL              ; Found: HL = FP value of the variable
+        LD      DE,FPREG
+        LD      B,4
+PLYEQ_CP: LD      A,(HL)
+        LD      (DE),A
+        INC     HL
+        INC     DE
+        DJNZ    PLYEQ_CP
+        CALL    DEINT           ; DE = integer value (signed)
+        LD      A,D
+        AND     80H
+        JR      Z,PLYEQ_POS
+        LD      A,'-'
+        CALL    PLYSTORE
+        LD      A,E
+        CPL
+        LD      E,A
+        LD      A,D
+        CPL
+        LD      D,A
+        INC     DE              ; DE = absolute value
+PLYEQ_POS: XOR     A
+        LD      (PLY_XLEN),A    ; Digit count
+        LD      A,D
+        OR      E
+        JR      NZ,PLYEQ_DLP
+        LD      A,'0'
+        CALL    PLYSTORE
+        JR      PLYEQ_POP2
+PLYEQ_DLP: PUSH DE              ; Value saved across DIV_16_16
+        LD      A,D
+        LD      C,E
+        LD      DE,10
+        CALL    DIV_16_16       ; AC = quotient, HL = remainder
+        LD      B,A             ; BC = quotient
+        POP     DE              ; Old value back (discarded)
+        LD      A,L
+        ADD     A,'0'
+        PUSH    AF              ; Digit char
+        LD      A,(PLY_XLEN)
+        INC     A
+        LD      (PLY_XLEN),A
+        LD      D,B
+        LD      E,C             ; DE = quotient
+        LD      A,D
+        OR      E
+        JR      NZ,PLYEQ_DLP
+        JR      PLYEQ_OLP       ; Digits are on the stack, most significant last pushed... pop order below
+PLYEQ_OLP: LD      A,(PLY_XLEN)
+        OR      A
+        JR      Z,PLYEQ_POP2
+        DEC     A
+        LD      (PLY_XLEN),A
+        POP     AF
+        CALL    PLYSTORE
+        JR      PLYEQ_OLP
+PLYEQ_POP2: JP     PLYCP_POP2   ; Stack: [ret][parent end] (digits drained)
+PLYEQ_NF: LD      A,'0'
+        CALL    PLYSTORE
+        JR      PLYEQ_POP2
+PLYEQ_NEXT: LD      BC,6
+        ADD     HL,BC
+        JP      PLYEQ_LP
+PLYEQ_NEXT2: LD     BC,5
+        ADD     HL,BC
+        JP      PLYEQ_LP
+
+        endif                   ; (end of the Z80AIO PLAY statement handler)
+
+; PLAY(n): -1 while playing, 0 when finished. n = 0 all channels, 1..3 one.
+PLAYFN:
+        ifdef Z80FRAME
+        JP      FCERR           ; No PIT on Z80FRAME (PLAY is NOT SUPPORTED there)
+        endif
+        ifdef Z80AIO
+        CALL    DEINT           ; DE = channel selector (already evaluated)
+        LD      A,D
+        OR      A
+        JP      NZ,FCERR        ; >255 or negative
+        LD      A,E
+        CP      4
+        JP      NC,FCERR        ; 0..3 only
+        DI
+        OR      A
+        JR      Z,PLYFN_ALL
+        DEC     A               ; Channel = n-1
+        LD      L,A
+        LD      H,0
+        ADD     HL,HL
+        ADD     HL,HL
+        ADD     HL,HL           ; 8*channel
+        PUSH    HL
+        POP     DE
+        ADD     HL,HL           ; 16*channel
+        ADD     HL,DE           ; 24*channel
+        LD      DE,PLYST1
+        ADD     HL,DE
+        LD      BC,PLYFLAGS
+        ADD     HL,BC
+        LD      A,(HL)
+        AND     1
+        JR      PLYFN_DO
+PLYFN_ALL: LD      A,(PLYST1+PLYFLAGS)
+        AND     1
+        JR      NZ,PLYFN_DO
+        LD      A,(PLYST2+PLYFLAGS)
+        AND     1
+        JR      NZ,PLYFN_DO
+        LD      A,(PLYST3+PLYFLAGS)
+        AND     1
+PLYFN_DO: EI
+        AND     A
+        JR      Z,PLYFN_ZERO
+        LD      A,1
+        LD      HL,PLYFN_NEG
+        PUSH    HL
+        JP      PASSA           ; Return 1, negated to -1 on the way back
+PLYFN_NEG: JP      INVSGN        ; FPREG = 1 -> negate to -1, RET to RETNUM
+PLYFN_ZERO: XOR    A
+        JP      PASSA
+        endif
 
 ; check that a disk/file name follows
 CHKFLNM:dec     HL              ; dec 'cause GETCHR increments

@@ -26,6 +26,9 @@ include "svcroutine.inc"
                 endif
                 extern KB_INIT
                 extern PSG_INIT, CHIMPSOUND, PSG_OFF
+                ifdef Z80AIO
+                extern PLY_TICK
+                endif
                 extern VDP_INIT, VDP_BLINK_CURSOR, BUFF_PUTC, KB_KEYSCAN
 
                 extern CON_PRINT, CON_PUTC, CON_CKINCHAR, CON_GETCHAR
@@ -253,7 +256,9 @@ BOOT_UART_PR:
                CALL      PPI_LED_BLINK          ; PPI LED Hello world welcome
                CALL      PPI_IDL                 ; Fixed LED state: D1=on (ready), D2=off
                CALL      BOOT_RAMTEST          ; Full RAM check, BIOS-style KB counter
-               CALL      MON_WELCOM      
+               LD        A,1
+               LD        (PLYENBL),A           ; PLAY player on: RAM test done, $FA00.. is free for it to touch
+               CALL      MON_WELCOM
 
                EI
 
@@ -313,6 +318,10 @@ PIT_TK_DONE:
                 JR     NZ,PIT_SND_DONE  ; Tone still running
                 CALL   PSG_OFF          ; Expired: silence all channels
 PIT_SND_DONE:
+
+                ; BASIC PLAY (MSX1 MML) player: count channel notes down
+                ; and fetch the next event when one expires.
+                CALL   PLY_TICK
 
                ; Blink text cursor and D1 LED together every 0.5 seconds.
                ; PIT ticks ~20ms; count 25 ticks = 0.5s.
