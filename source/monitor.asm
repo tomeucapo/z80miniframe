@@ -374,7 +374,9 @@ CFL_NAMECR:
 				CALL	ABOOT_ABORT		; Bad script name: do not run the rest
 				RET
 CFL_LOAD:
-				CALL	F32LOAD			; Direct CALL: RST $20 restores AF, losing carry
+				DI
+				CALL	F32LOAD			; Direct CALL: RST $20 restores AF, losing carry. DI/EI like the $0020 wrapper: F32LOAD must run with IRQs off
+				EI
 				JR		C, CFL_FAIL
 				LD		HL, CFL_OK_MSG
 				CALL	CON_PRINT
@@ -435,7 +437,9 @@ MON_AUTOBOOT::
                 LD      (FPTR),HL
                 LD      HL,ABOOT_BUFSIZ
                 LD      (FLEN),HL
-                CALL    F32LOAD         ; CF_INIT + mount + find + load. Direct CALL, not RST $20: the service trampoline restores AF, so carry (the result) would be lost
+                DI
+                CALL    F32LOAD         ; CF_INIT + mount + find + load. Direct CALL, not RST $20: the service trampoline restores AF, so carry (the result) would be lost. DI/EI like the $0020 wrapper: F32LOAD must run with IRQs off
+                EI
                 RET     C               ; No CF, no script, or script too large
                 LD      HL,ABOOT_MSG
                 CALL    CON_PRINT
