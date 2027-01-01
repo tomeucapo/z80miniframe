@@ -820,7 +820,7 @@ WELCOMEMSG:    .BYTE     "Z80MiniFrame 32K",CR,LF
                .BYTE     "Firmware v2.0 by Tomeu Capo",CR,LF,0
 
 
-MON_PRMPT:		.BYTE   CR,LF,">",0
+MON_PRMPT:		.BYTE   CR,LF,":",0
 
 MON_MENU:		.BYTE	CR,LF,"Monitor v2.0",CR,LF,CR,LF
 				.BYTE	"B - Z80 BASIC",CR,LF
