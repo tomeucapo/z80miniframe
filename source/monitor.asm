@@ -14,6 +14,7 @@ include "bas32k.inc"
 				extern CON_PUTC, PRHEXBYTE
 				extern CASWRLEADER
 				extern CVT83
+				extern F32LOAD
 				extern UART_GETCHAR
 				extern MON_TEST
 
@@ -373,8 +374,7 @@ CFL_NAMECR:
 				CALL	ABOOT_ABORT		; Bad script name: do not run the rest
 				RET
 CFL_LOAD:
-				LD		B,F32LOADSVC
-				RST		$20
+				CALL	F32LOAD			; Direct CALL: RST $20 restores AF, losing carry
 				JR		C, CFL_FAIL
 				LD		HL, CFL_OK_MSG
 				CALL	CON_PRINT
@@ -426,6 +426,7 @@ ABOOT_BUF       .EQU    $F000           ; Scratch RAM below the $FE00 sector buf
 ABOOT_BUFSIZ    .EQU    $0100           ; Max script size; larger files are rejected (RANGE) and BASIC boots normally
 
 MON_AUTOBOOT::
+                CALL    ABOOT_ABORT     ; No script pointer until a load really succeeds
                 LD      HL,ABOOT_FNAME
                 LD      DE,FNAME
                 LD      BC,11
@@ -434,8 +435,7 @@ MON_AUTOBOOT::
                 LD      (FPTR),HL
                 LD      HL,ABOOT_BUFSIZ
                 LD      (FLEN),HL
-                LD      B,F32LOADSVC
-                RST     $20             ; F32LOAD: CF_INIT + mount + find + load
+                CALL    F32LOAD         ; CF_INIT + mount + find + load. Direct CALL, not RST $20: the service trampoline restores AF, so carry (the result) would be lost
                 RET     C               ; No CF, no script, or script too large
                 LD      HL,ABOOT_MSG
                 CALL    CON_PRINT
@@ -819,7 +819,7 @@ CFL_RANGE_MSG: .BYTE "CF load failed; bad address", CR, LF, 0
 CFL_NAMEERR_MSG: .BYTE "CF load failed; bad filename", CR, LF, 0
 CFL_FAIL_MSG:  .BYTE "CF load failed; error=$", 0
 CFL_OK_MSG:    .BYTE "CF file loaded, bytes=$", 0
-ABOOT_FNAME: .BYTE "AUTOBOOT TXT"       ; 11-byte space-padded 8.3 name (no dot)
+ABOOT_FNAME: .BYTE "AUTOBOOTTXT"        ; 11 bytes: 8 name + 3 ext, no dot, no separator
 ABOOT_MSG:   .BYTE "Autoboot: AUTOBOOT.TXT", CR, LF, 0
 FAT32_MOUNT_OK_MSG: .BYTE "FAT32 volume mounted", CR, LF, 0
 FAT32_MOUNT_ERROR_MSG: .BYTE "FAT32 mount failed; code/status=$", 0
