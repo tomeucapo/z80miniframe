@@ -370,6 +370,7 @@ CFL_NAMECR:
 				JR		NC, CFL_LOAD
 				LD		HL, CFL_NAMEERR_MSG
 				CALL	CON_PRINT
+				CALL	ABOOT_ABORT		; Bad script name: do not run the rest
 				RET
 CFL_LOAD:
 				LD		B,F32LOADSVC
@@ -388,10 +389,12 @@ CFL_FAIL:
 				POP		AF
 				CALL	PRHEXBYTE
 				CALL	CON_NL
+				CALL	ABOOT_ABORT		; Load failed: a scripted G must not run
 				RET
 CFL_RANGEERR:
 				LD		HL, CFL_RANGE_MSG
 				CALL	CON_PRINT
+				CALL	ABOOT_ABORT		; Bad address: do not run the rest of a script
 				RET
 
 MON_UNK_CMD:
@@ -409,6 +412,50 @@ MON_WELCOM::
   			    LD        HL,WELCOMEMSG  ; Print welcome message      
                 CALL      CON_PRINT
 				RET
+
+; Power-up autoboot: if AUTOBOOT.TXT (FAT32 root, 8.3) exists on the CF,
+; load it into ABOOT_BUF and feed it char by char through CON_GETCHAR
+; into MON_MAIN, exactly as if typed at the monitor prompt. The monitor
+; is a character stream, not line based, e.g. the file content:
+;   L8300BBCZ80.BIN<CR>GC100<CR>
+; (no space before the filename: the name loop would take it as part of
+; the name). Returns carry if there is no usable script; the caller then
+; boots BASIC as usual. On success MON_MAIN is entered by the caller and
+; normally never returns: a trailing G jumps away for good (GO_COMMAND).
+ABOOT_BUF       .EQU    $F000           ; Scratch RAM below the $FE00 sector buffer; script is consumed before BASIC starts
+ABOOT_BUFSIZ    .EQU    $0100           ; Max script size; larger files are rejected (RANGE) and BASIC boots normally
+
+MON_AUTOBOOT::
+                LD      HL,ABOOT_FNAME
+                LD      DE,FNAME
+                LD      BC,11
+                LDIR
+                LD      HL,ABOOT_BUF
+                LD      (FPTR),HL
+                LD      HL,ABOOT_BUFSIZ
+                LD      (FLEN),HL
+                LD      B,F32LOADSVC
+                RST     $20             ; F32LOAD: CF_INIT + mount + find + load
+                RET     C               ; No CF, no script, or script too large
+                LD      HL,ABOOT_MSG
+                CALL    CON_PRINT
+                LD      HL,(FLEN)       ; Actual bytes loaded
+                LD      DE,ABOOT_BUF
+                ADD     HL,DE
+                LD      (HL),0          ; Terminate (also when the file exactly fills the buffer)
+                LD      HL,ABOOT_BUF
+                LD      (ABOOTPTR),HL
+                XOR     A
+                RET
+
+; Discard whatever autoboot script is left (e.g. after a failed L, so a
+; following G in the script does not jump to unloaded code). Harmless when
+; the monitor was entered by hand: ABOOTPTR is 0 then.
+ABOOT_ABORT:
+                XOR     A
+                LD      (ABOOTPTR),A
+                LD      (ABOOTPTR+1),A
+                RET
 
 ;**************************************************************************************
 ; Decide if start BASIC in Warm or Cold start mode
@@ -772,6 +819,8 @@ CFL_RANGE_MSG: .BYTE "CF load failed; bad address", CR, LF, 0
 CFL_NAMEERR_MSG: .BYTE "CF load failed; bad filename", CR, LF, 0
 CFL_FAIL_MSG:  .BYTE "CF load failed; error=$", 0
 CFL_OK_MSG:    .BYTE "CF file loaded, bytes=$", 0
+ABOOT_FNAME: .BYTE "AUTOBOOT TXT"       ; 11-byte space-padded 8.3 name (no dot)
+ABOOT_MSG:   .BYTE "Autoboot: AUTOBOOT.TXT", CR, LF, 0
 FAT32_MOUNT_OK_MSG: .BYTE "FAT32 volume mounted", CR, LF, 0
 FAT32_MOUNT_ERROR_MSG: .BYTE "FAT32 mount failed; code/status=$", 0
 

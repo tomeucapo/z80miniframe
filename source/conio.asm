@@ -87,6 +87,20 @@ endif
 ;;      Returns readed character to upper into A
 
 CON_GETCHAR::
+        LD       HL,(ABOOTPTR)          ; Autoboot script being fed? (power-up monitor only)
+        LD       A,H
+        OR       L
+        JR       Z,CON_GETCHAR_NORMAL
+        LD       A,(HL)
+        INC      HL
+        LD       (ABOOTPTR),HL
+        OR       A
+        RET      NZ                     ; Next script character, as if typed
+        XOR      A                      ; End of script: clear and fall through to a real key
+        LD       (ABOOTPTR),A
+        LD       (ABOOTPTR+1),A
+        JR       CON_GETCHAR
+CON_GETCHAR_NORMAL:
 ifdef Z80AIO
 ifndef PSG_DISABLE
 CON_GETCHAR_WAIT:
