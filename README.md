@@ -100,9 +100,8 @@ Full documentation lives in the [project wiki](https://github.com/tomeucapo/z80m
 
 The BBC BASIC (Z80) port now lives in its own fork,
 [tomeucapo/bbcbasic-z80](https://github.com/tomeucapo/bbcbasic-z80/tree/z80miniframe)
-(branch `z80miniframe`): build it there with `make z80mf`; the
-generated `BBCZ80.BIN` / `BBCBASIC_Z80MF.hex` are the images to
-load on the machine and are no longer kept in this repository.
+(branch `z80miniframe`): build it there with `make z80mf` and copy
+the resulting `BBCZ80.BIN` / `BBCBASIC_Z80MF.hex` into `roms/` here.
 
 ## Hardware documentation
 
