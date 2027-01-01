@@ -1100,7 +1100,7 @@ PUTCTL: LD      A,B             ; Get number of bytes in buffer
 OUTIT:  CALL    OUTC            ; Output the character entered
         JP      MORINP          ; Get another character
 
-OUTNBS: CALL    OUTC            ; Output bell (PSG beep in VDP_PUTCHAR: no print/advance)
+OUTNBS: CALL    OUTC            ; Output bell (PSG beep in CON_PUTC: no print/advance)
         JP      MORINP          ; Get another character
 
 ; Quick functions for F1..F8 while typing a line (see PROCES/MORINP):

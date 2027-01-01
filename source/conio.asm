@@ -49,6 +49,8 @@ CON_CLR::
 ;;      A = Character to print
 
 CON_PUTC::
+        CP       CTRLG          ; BEL: PSG beep, no VDP print (glyph 7
+        JR       Z,CON_PUTC_BEL ; is a dot that would advance the cursor)
         ifndef VDP_DISABLE
           DI
           CALL     VDP_PUTCHAR
@@ -67,8 +69,17 @@ CON_PUTC::
         CP       CUR_RT
         RET    Z
 
+CON_PUTC_SER:
         CALL       UART_WRITE
 		RET
+
+CON_PUTC_BEL:
+        PUSH     AF
+        DI
+        CALL     PSG_BEEP
+        EI
+        POP      AF
+        JR       CON_PUTC_SER   ; serial terminal gets its BEL too
 
 ;; CON_CKINCHAR - Check if exists any character into input buffer
 
