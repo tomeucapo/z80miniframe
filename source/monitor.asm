@@ -420,6 +420,7 @@ MON_WELCOM::
 ; into MON_MAIN, exactly as if typed at the monitor prompt. The monitor
 ; is a character stream, not line based, e.g. the file content:
 ;   L8300BBCZ80.BIN<CR>GC100<CR>
+; Lines starting with ';' are comments and are skipped.
 ; (no space before the filename: the name loop would take it as part of
 ; the name). Returns carry if there is no usable script; the caller then
 ; boots BASIC as usual. On success MON_MAIN is entered by the caller and

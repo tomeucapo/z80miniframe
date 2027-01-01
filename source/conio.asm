@@ -121,19 +121,63 @@ CON_GETCHAR::
         LD       A,H
         OR       L
         JR       Z,CON_GETCHAR_NORMAL
+        LD       A,(HL)                 ; script character at ABOOTPTR
+        OR       A
+        JR       Z,CON_GETCHAR_END      ; 0 terminator: clear, retry for a real key
+        CP       ';'
+        JR       NZ,CON_GETCHAR_ADV
+        ; ';' starts a comment only at line start: buffer start
+        ; (ABOOT_BUF $F000, see monitor.asm) or previous byte CR/LF.
+        ; A ';' mid-line (e.g. in a filename) is an ordinary char.
+        PUSH     AF                     ; save ';'
+        PUSH     HL                     ; save ptr
+        LD       A,L
+        OR       A
+        JR       NZ,CGC_PREV
+        LD       A,H
+        CP       $F0
+        JR       Z,CGC_COMMENT
+CGC_PREV:
+        DEC      HL
+        LD       A,(HL)
+        CP       CR
+        JR       Z,CGC_COMMENT
+        CP       LF
+        JR       Z,CGC_COMMENT
+        POP      HL                     ; not a comment: restore ptr
+        POP      AF                     ; restore ';'
+        JR       CON_GETCHAR_ADV
+CGC_COMMENT:
+        POP      HL                     ; HL = ptr (at ';')
+        POP      AF                     ; discard ';'
+        INC      HL
+CGC_SKIP:
         LD       A,(HL)
         INC      HL
-        LD       (ABOOTPTR),HL
         OR       A
-        JR       NZ,CON_GETCHAR_SCRIPT
+        JR       Z,CON_GETCHAR_END      ; EOF mid-comment: clear, retry
+        CP       CR
+        JR       Z,CGC_ENDLINE
+        CP       LF
+        JR       Z,CGC_ENDLINE
+        JR       CGC_SKIP
+CGC_ENDLINE:
+        LD       (ABOOTPTR),HL          ; first char of the next line
+        LD       A,CR                   ; deliver an empty line
+        POP      HL
+        RET
+CON_GETCHAR_ADV:
+        INC      HL
+        LD       (ABOOTPTR),HL
+CON_GETCHAR_SCRIPT:
+        POP      HL
+        RET                             ; A = script character, as if typed
+CON_GETCHAR_END:
         XOR      A                      ; End of script: clear and fall through to a real key
         LD       (ABOOTPTR),A
         LD       (ABOOTPTR+1),A
         POP      HL
         JR       CON_GETCHAR
-CON_GETCHAR_SCRIPT:
-        POP      HL
-        RET                             ; A = script character, as if typed
 CON_GETCHAR_NORMAL:
         POP      HL
 ifdef Z80AIO
