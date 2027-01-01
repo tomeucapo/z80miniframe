@@ -84,12 +84,18 @@ CON_PUTC_BEL:
         JR       CON_PUTC_SER   ; serial terminal gets its BEL too
 
 CON_PUTC_CS:
-        PUSH     AF
+        PUSH     AF             ; VDP_CLRSCR trashes BC/DE/HL: keep the
+        PUSH     BC             ; CON_PUTC register-preservation contract
+        PUSH     DE             ; (callers keep pointers in HL across RST $08)
+        PUSH     HL
         ifndef VDP_DISABLE
           DI
           CALL     VDP_CLRSCR
           EI
         endif
+        POP      HL
+        POP      DE
+        POP      BC
         POP      AF
         JR       CON_PUTC_SER   ; serial terminal gets its form feed too
 
