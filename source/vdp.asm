@@ -19,6 +19,7 @@ include "common.inc"
 
                 extern DIV_8_8, absHL, negHL, CMP16
                 extern PRHEXBYTE, CON_PUTC, CON_NL
+                extern PSG_BEEP
 
 ; ************************************************************************************
 ; VDP_INIT - VDP Initialization routine
@@ -436,6 +437,13 @@ VDP_PUTC_RDY:   POP   AF                ; Restore character to print
                 PUSH BC
 
 
+                ; BEL ($07): short PSG beep, nothing printed (the
+                ; glyph 7 of the text charset is a dot that would
+                ; also advance the cursor). Before the mode 2
+                ; return so it beeps in graphics modes too.
+                CP CTRLG
+                JR Z, BELLCHAR
+
                 ; In mode 2 not write anything
 
                 LD B, A
@@ -475,6 +483,9 @@ VDP_PUTC_RDY:   POP   AF                ; Restore character to print
 
                 ; Otherwise print character
                 JP PUTC
+
+BELLCHAR:       CALL PSG_BEEP                 ; $07: beep, no glyph, no advance
+                JP PUTEND
 
                 ; Clear screen
 CLEARSCREEN:    CALL VDP_CLRSCR
