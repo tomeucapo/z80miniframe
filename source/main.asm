@@ -32,7 +32,7 @@ include "svcroutine.inc"
                 extern VDP_INIT, VDP_BLINK_CURSOR, BUFF_PUTC, KB_KEYSCAN
 
                 extern CON_PRINT, CON_PUTC, CON_CKINCHAR, CON_GETCHAR
-                extern MON_WELCOM, BASIC_INIT, MON_MAIN, BOOT_RAMTEST
+                extern MON_WELCOM, BASIC_INIT, MON_MAIN, BOOT_RAMTEST, MON_AUTOBOOT
                
 
                 .ORG $0000
@@ -264,7 +264,16 @@ BOOT_UART_PR:
                EI
 
                LD        A, 'N'
-               LD        (basicStarted),A        
+               LD        (basicStarted),A
+
+               ; Autoboot: AUTOBOOT.TXT on the CF (monitor commands as
+               ; typed keystrokes, e.g. L8300BBCZ80.BIN / GC100). If a
+               ; script was loaded, enter the monitor feeding it (a
+               ; scripted G never returns here); otherwise go to BASIC.
+               CALL      MON_AUTOBOOT
+               JR        C,BOOT_BASIC
+               JP        MON_MAIN
+BOOT_BASIC:
                CALL      BASIC_INIT
                  
 ;;-----------------------------------------------------------------------------

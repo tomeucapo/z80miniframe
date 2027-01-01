@@ -1100,9 +1100,8 @@ PUTCTL: LD      A,B             ; Get number of bytes in buffer
 OUTIT:  CALL    OUTC            ; Output the character entered
         JP      MORINP          ; Get another character
 
-OUTNBS: CALL    OUTC            ; Output bell and back over it
-        LD      A,BKSP          ; Set back space
-        JP      OUTIT           ; Output it and get more
+OUTNBS: CALL    OUTC            ; Output bell (PSG beep in CON_PUTC: no print/advance)
+        JP      MORINP          ; Get another character
 
 ; Quick functions for F1..F8 while typing a line (see PROCES/MORINP):
 ; each string is fed through the input loop as if typed, CR included

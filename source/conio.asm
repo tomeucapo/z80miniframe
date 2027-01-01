@@ -6,7 +6,7 @@
 include "globals.inc"
 
         extern TO_UPPER, CHAR_ISHEX
-        extern VDP_PUTCHAR, UART_WRITE, BUFF_CKINCHAR, BUFF_GETC
+        extern VDP_PUTCHAR, VDP_CLRSCR, UART_WRITE, BUFF_CKINCHAR, BUFF_GETC
         extern PSG_BEEP
         extern PPI_SND_BYTE
 ifdef Z80AIO
@@ -49,6 +49,10 @@ CON_CLR::
 ;;      A = Character to print
 
 CON_PUTC::
+        CP       CTRLG          ; BEL: PSG beep, no VDP print (glyph 7
+        JR       Z,CON_PUTC_BEL ; is a dot that would advance the cursor)
+        CP       CS             ; Clear screen: whole-screen console
+        JR       Z,CON_PUTC_CS  ; action, as BEL (not a glyph print)
         ifndef VDP_DISABLE
           DI
           CALL     VDP_PUTCHAR
@@ -67,8 +71,33 @@ CON_PUTC::
         CP       CUR_RT
         RET    Z
 
+CON_PUTC_SER:
         CALL       UART_WRITE
 		RET
+
+CON_PUTC_BEL:
+        PUSH     AF
+        DI
+        CALL     PSG_BEEP
+        EI
+        POP      AF
+        JR       CON_PUTC_SER   ; serial terminal gets its BEL too
+
+CON_PUTC_CS:
+        PUSH     AF             ; VDP_CLRSCR trashes BC/DE/HL: keep the
+        PUSH     BC             ; CON_PUTC register-preservation contract
+        PUSH     DE             ; (callers keep pointers in HL across RST $08)
+        PUSH     HL
+        ifndef VDP_DISABLE
+          DI
+          CALL     VDP_CLRSCR
+          EI
+        endif
+        POP      HL
+        POP      DE
+        POP      BC
+        POP      AF
+        JR       CON_PUTC_SER   ; serial terminal gets its form feed too
 
 ;; CON_CKINCHAR - Check if exists any character into input buffer
 
@@ -87,6 +116,26 @@ endif
 ;;      Returns readed character to upper into A
 
 CON_GETCHAR::
+        PUSH     HL                     ; Callers (GETLIN) keep HL across input: preserve it like KB_GETCHAR/BUFF_GETC
+        LD       HL,(ABOOTPTR)          ; Autoboot script being fed? (power-up monitor only)
+        LD       A,H
+        OR       L
+        JR       Z,CON_GETCHAR_NORMAL
+        LD       A,(HL)
+        INC      HL
+        LD       (ABOOTPTR),HL
+        OR       A
+        JR       NZ,CON_GETCHAR_SCRIPT
+        XOR      A                      ; End of script: clear and fall through to a real key
+        LD       (ABOOTPTR),A
+        LD       (ABOOTPTR+1),A
+        POP      HL
+        JR       CON_GETCHAR
+CON_GETCHAR_SCRIPT:
+        POP      HL
+        RET                             ; A = script character, as if typed
+CON_GETCHAR_NORMAL:
+        POP      HL
 ifdef Z80AIO
 ifndef PSG_DISABLE
 CON_GETCHAR_WAIT:

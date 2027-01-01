@@ -352,7 +352,7 @@ CLR_LAST_LINE:  PUSH BC
 ; ************************************************************************************
 ; VDP_CLRSCR - Clear text screen area routine
 
-VDP_CLRSCR:     LD    A, (VDP_READY)        
+VDP_CLRSCR::    LD    A, (VDP_READY)        
                 CP    0
                 RET   Z  
 
@@ -456,8 +456,6 @@ VDP_PUTC_RDY:   POP   AF                ; Restore character to print
 
                 ; Read control charaters to do something different
 
-                CP CS                          
-                JR Z, CLEARSCREEN
                 CP LF
                 JR Z, NEW_LINE
                 CP CR
@@ -475,10 +473,6 @@ VDP_PUTC_RDY:   POP   AF                ; Restore character to print
 
                 ; Otherwise print character
                 JP PUTC
-
-                ; Clear screen
-CLEARSCREEN:    CALL VDP_CLRSCR
-                JP PUTEND
 
                 ; New line
 NEW_LINE:       XOR A                          ; Disable cursor

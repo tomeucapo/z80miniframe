@@ -138,19 +138,18 @@ PSG_BEEP::
             LD     C, 0
             CALL   AYREGWRITE
 
-            LD     A, R10               
-            LD     C, 255
-            CALL   AYREGWRITE
+            LD     A, 8                  ; R8: channel A volume = 15
+            LD     C, 15                 ; (R10/channel C was set here
+            CALL   AYREGWRITE            ;  before: beep was silent)
 
-
-            LD     A, AYMIXCTRL
-            LD     C, 200
+            LD     A, AYMIXCTRL          ; Tone A only, keyboard I/O
+            LD     C, 01111110B          ; dirs preserved (as PSG_TONE)
             CALL   AYREGWRITE
 
             LD     BC, 1500
             CALL   PAUSE
 
-            LD     A, R10
+            LD     A, 8                  ; R8: channel A volume = 0
             LD     C, 0
             CALL   AYREGWRITE
 
