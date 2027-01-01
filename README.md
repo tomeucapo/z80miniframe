@@ -98,6 +98,12 @@ Full documentation lives in the [project wiki](https://github.com/tomeucapo/z80m
 | `firmware/` | Checked-in firmware images from earlier releases |
 | `build/bin/` | CMake build output (generated) |
 
+The BBC BASIC (Z80) port now lives in its own fork,
+[tomeucapo/bbcbasic-z80](https://github.com/tomeucapo/bbcbasic-z80/tree/z80miniframe)
+(branch `z80miniframe`): build it there with `make z80mf`; the
+generated `BBCZ80.BIN` / `BBCBASIC_Z80MF.hex` are the images to
+load on the machine and are no longer kept in this repository.
+
 ## Hardware documentation
 
 - PDF schematics: [`schematics/`](schematics/) (`CPU_IO_Board.pdf`, `VDP.pdf`, `PSG.pdf`, `SIO_PIO.pdf`)
