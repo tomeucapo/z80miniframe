@@ -171,6 +171,7 @@ FWCNT .EQU    FLEN+2
 ; FAT32 file transfer workspace (F32LOAD/F32SAVE).
 FREM            .EQU     FWCNT+1       ; (2) bytes remaining in the transfer
 FNEED           .EQU     FREM+2        ; (2) clusters still needed (SAVE)
+FVRAM           .EQU     FNEED         ; (1) F32LOADVRAM mode flag; FNEED is SAVE-only, unused by LOAD
 FCUR            .EQU     FNEED+2       ; (4) current cluster
 FPREV           .EQU     FCUR+4        ; (4) previous cluster allocated (SAVE)
 FOLDCLU         .EQU     FPREV+4       ; (4) first cluster of the file being overwritten

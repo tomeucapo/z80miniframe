@@ -19,12 +19,14 @@
                 include "globals.inc"
                 include "cf.inc"
                 include "fat32.inc"
+                include "vdp.inc"
 
                 extern CF_READ_SECTOR, CF_WRITE_SECTOR, CF_FLUSH
                 extern CF_INIT, CON_PRINT, CON_PUTC, CON_NL, DIV_16_16
+                extern VDPADDR
                 public F32MNT
                 public F32DIR
-                public F32LOAD, F32SAVE, F32DEL
+                public F32LOAD, F32LVRAM, F32SAVE, F32DEL
 
 F32MNT::
                 XOR     A
@@ -1407,8 +1409,25 @@ F32SFAIL:
                 RET
 
 ;; Load the root file FNAME into (FPTR); FLEN is the buffer capacity
-;; on entry and the actual byte count on return.
+;; on entry and the actual byte count on return. F32LVRAM (the
+;; F32LOADVRAM entry point; short name for the --rel7 symbol limit) shares
+;; this core (FVRAM flag): same mount/find/cluster walk, but each
+;; sector read into the $FE00 buffer is streamed to VDP_DATA instead
+;; of LDIRed to RAM, the VDP write address starts at $0000 and jumps
+;; to $2000 once 6144 bytes (half the file) are out, and the RAM
+;; path's sector re-read verification is skipped (there is no RAM
+;; copy to compare against; CF read errors still abort via F32DRD).
+;; VRAM mode requires FSIZE == 12288 exactly. The RAM path only gains
+;; a flag test (FVRAM=0) at the points marked below; its copy,
+;; verify/retry and advance code is byte-for-byte the original.
+F32LVRAM::
+                LD      A,1
+                LD      (FVRAM),A
+                JR      F32LCOMMON
 F32LOAD::
+                XOR     A
+                LD      (FVRAM),A
+F32LCOMMON:
                 CALL    CF_INIT
                 JP      C,F32LERRIO
                 CALL    F32MNT
@@ -1433,6 +1452,15 @@ F32LRANGE:
                 SCF
                 RET
 F32LSIZEOK:
+                LD      A,(FVRAM)       ; VRAM: file must be exactly 12288 bytes
+                OR      A
+                JR      Z,F32LVOK
+                LD      HL,(FSIZE)
+                LD      DE,$3000
+                OR      A
+                SBC     HL,DE
+                JR      NZ,F32LRANGE
+F32LVOK:
                 LD      HL,(FSIZE)
                 LD      (FREM),HL
                 LD      HL,FCLST
@@ -1444,6 +1472,11 @@ F32LSIZEOK:
                 JP      Z,F32LDONE
                 CALL    F32CLUOK
                 JP      C,F32LCHAIN
+                LD      A,(FVRAM)       ; VRAM: write address starts at $0000
+                OR      A
+                JR      Z,F32LCLU
+                LD      HL,0
+                CALL    VDPADDR
 F32LCLU:
                 LD      HL,FCUR
                 LD      DE,DCLST
@@ -1471,6 +1504,25 @@ F32LREAD:
 F32L512:
                 LD      BC,512
 F32LCOPY:
+                LD      A,(FVRAM)
+                OR      A
+                JR      Z,F32LRAMCP     ; RAM: original copy + verify below
+                PUSH    BC              ; chunk size for F32LADV
+                LD      D,B
+                LD      E,C             ; DE = chunk counter
+                LD      HL,FAT32_SECTOR_BUFFER
+                LD      BC,VDP_DATA
+F32LVLOOP:
+                LD      A,(HL)
+                INC     HL
+                OUT     (C),A           ; TMS9918 auto-increments VRAM addr
+                DEC     DE
+                LD      A,D
+                OR      E
+                JR      NZ,F32LVLOOP
+                POP     BC
+                JP      F32LADV         ; same advance (FREM/cluster) as RAM
+F32LRAMCP:
                 PUSH    BC
                 LD      HL,FAT32_SECTOR_BUFFER
                 LD      DE,(FPTR)
@@ -1518,6 +1570,18 @@ F32LADV:
                 LD      A,H
                 OR      L
                 JR      Z,F32LDONE
+                LD      A,(FVRAM)       ; VRAM: halfway ($1800 left) -> colours at $2000
+                OR      A
+                JR      Z,F32LADV1
+                LD      A,H
+                CP      $18
+                JR      NZ,F32LADV1
+                LD      A,L
+                OR      A
+                JR      NZ,F32LADV1
+                LD      HL,$2000
+                CALL    VDPADDR
+F32LADV1:
                 LD      A,(FSECT)
                 DEC     A
                 LD      (FSECT),A
@@ -1540,6 +1604,12 @@ F32LUPDATE:
                 CALL    F32CP4
                 JP      F32LCLU
 F32LDONE:
+                LD      A,(FVRAM)       ; VRAM success flag for BASIC (RST $20 drops carry/A)
+                OR      A
+                JR      Z,F32LDRET
+                LD      A,2
+                LD      (FDIRFOUND),A
+F32LDRET:
                 LD      HL,(FSIZE)
                 LD      (FLEN),HL
                 XOR     A

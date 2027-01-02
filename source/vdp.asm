@@ -217,6 +217,7 @@ SENDCHRPTRNS:   LD A, (HL)
                 DJNZ NXTCHAR        
                 RET                
 
+VDPADDR::       ; public alias for F32LVRAM (--rel7: VDP_SET_ADDR would truncate to VDP_SET, VDP_SETCOLOR's export)
 VDP_SET_ADDR:
                 LD BC, VDP_REG
                 SET 6, H

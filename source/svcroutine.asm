@@ -18,7 +18,7 @@ include "svcroutine.inc"
                 extern MON_MAIN
                 extern VDP_INIT, VDP_LOCATE, VDP_SETCOLOR, VDP_WRITE_VIDEO_LOC, VDP_READ_VIDEO_LOC, VDP_PLOT
                 extern VDP_CURSOR, VDP_LINE, VDP_CIRCLE, KB_READKEY, KB_WAITKEY_TMO
-                extern F32DIR, F32LOAD, F32SAVE, F32DEL, F32MNT, CF_INIT
+                extern F32DIR, F32LOAD, F32LVRAM, F32SAVE, F32DEL, F32MNT, CF_INIT
                 extern JOY_GETDIR, JOY_TRIGGER, PSG_TONE
                 ifdef Z80AIO
                 extern PLY_ARM, PLY_STOP
@@ -55,12 +55,12 @@ SVC_ROUTINE::
                 CP      VDLINE
                 JR      Z, _VDP_LINE
                 CP      VDCIRCLE
-                JR      Z, _VDP_CIRCLE
+                JP      Z, _VDP_CIRCLE      ; JP (was JR): chain grew with F32VRAMSVC below
 
                 ;; Keyboard control
 
                 CP      KBWAITKEY
-                JR      Z, _KB_WAITFORKEY
+                JP      Z, _KB_WAITFORKEY   ; JP (was JR): chain grew with F32VRAMSVC below
                 CP      F32DIRSVC
                 JP      Z, _F32_DIR
                 CP      F32LOADSVC
@@ -82,6 +82,8 @@ SVC_ROUTINE::
                 JP      Z, _PLAY_STOP
                 endif
 
+                CP      F32VRAMSVC
+                JP      Z, _F32_VRAM
                 CP      JOYREAD
                 JP      Z, _JOY_READ
 
@@ -149,6 +151,12 @@ _F32_LOAD:
 _F32_SAVE:
                 EX      AF, AF'
                 CALL    F32SAVE
+                EX      AF, AF'
+                JP      END20
+
+_F32_VRAM:
+                EX      AF, AF'
+                CALL    F32LVRAM
                 EX      AF, AF'
                 JP      END20
 
