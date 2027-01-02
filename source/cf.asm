@@ -27,13 +27,19 @@ CF_INIT::
                 ; without one).  That stale error is cleared by the
                 ; SET FEATURES below, which is checked.
 
-                ; Select master in LBA mode.
+                ; Select master in LBA mode.  Do not check the status
+                ; here either: writing the device/head register is not
+                ; a command, so a stale ERR from a previous aborted
+                ; command (e.g. FLUSH CACHE on a card without a write
+                ; cache, ignored as best effort at the end of SAVE)
+                ; is still posted and would abort the init before the
+                ; SET FEATURES below can clear it.  That command is
+                ; the first one issued by CF_INIT and its completion
+                ; status is checked at the end of this routine.
                 LD      A,$E0
                 LD      BC,CF_DEVICE
                 OUT     (C),A
                 CALL    CF_WAIT_NOT_BUSY
-                RET     C
-                CALL    CF_CHECK_STATUS
                 RET     C
 
                 ; CompactFlash SET FEATURES: enable 8-bit data transfers.

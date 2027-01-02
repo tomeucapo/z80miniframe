@@ -1750,6 +1750,16 @@ F32DEL::
                 CALL    F32DRW
                 JR      C,F32DELFAILIO
                 CALL    CF_FLUSH        ; Best effort, as at the end of SAVE
+                CALL    CF_INIT         ; Clear a stale ERR left by an
+                                        ; aborted FLUSH (no write cache)
+                                        ; before freeing the chain: the
+                                        ; FAT reads/writes below check
+                                        ; the status before issuing a
+                                        ; command, unlike every other
+                                        ; entry point, which starts at
+                                        ; CF_INIT.  Best effort: a
+                                        ; failure here surfaces as an
+                                        ; I/O error in F32FREECHAIN.
                 LD      HL,FCLST
                 LD      DE,FCUR
                 CALL    F32CP4
