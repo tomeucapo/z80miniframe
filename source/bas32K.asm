@@ -184,7 +184,6 @@ FNCTAB: .WORD   SGN     ; B9
         .WORD   SNERR   ; BLOAD placeholder (statement only)
         .WORD   SNERR   ; KILL placeholder (statement only)
         .WORD   PLAYFN  ; PLAY() function (after the placeholders above)
-        .WORD   SNERR   ; BITMAP placeholder (statement only)
 
 ; RESERVED WORD LIST
 
@@ -294,9 +293,6 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'K'+80H,"ILL"   ; KILL "name" (appended after BLOAD, same reason)
         .BYTE   'P'+80H,"LAY"   ; PLAY (appended after KILL, same reason;
                                 ; statement and PLAY() function, as on MSX)
-        .BYTE   'B'+80H,"ITMAP" ; BITMAP (appended after PLAY, same reason;
-                                ; not BLOADV: CRUNCH accepts a prefix match,
-                                ; so BLOAD would win over BLOADV)
         .BYTE   80H             ; End of list marker
 
 ; KEYWORD ADDRESS TABLE
@@ -396,7 +392,6 @@ ZBLOAD  .EQU    0DFH            ; BLOAD (appended after SAVE, same reason)
 ZKILL   .EQU    0E0H            ; KILL (appended after BLOAD, same reason;
                                 ; BLOAD stays the highest token of saved programs)
 ZPLAY   .EQU    0E1H            ; PLAY (appended after KILL, same reason)
-ZBITMAP .EQU    0E2H            ; BITMAP (appended after PLAY, same reason)
 
 ; ARITHMETIC PRECEDENCE TABLE
 
@@ -1382,8 +1377,6 @@ ONJMP:  SUB     ZEND            ; Is it a token?
         JP      Z,SNDJMP        ; Yes - dispatch it (not in WORDTB)
         CP      ZPLAY-ZEND      ; PLAY token (appended after KILL) ?
         JP      Z,PLYJMP        ; Yes - dispatch it (not in WORDTB)
-        CP      ZBITMAP-ZEND    ; BITMAP token (appended after PLAY) ?
-        JP      Z,BVJMP         ; Yes - dispatch it (not in WORDTB)
         CP      ZFILES+1-ZEND   ; END to FILES ?
         JP      NC,SNERR        ; Not a key word - ?SN Error
         RLCA                    ; Double it
@@ -1432,10 +1425,6 @@ BLDJMP: LD      BC,BINLOAD      ; BLOAD statement dispatch (token appended
 
 KILLJMP: LD     BC,DKILL       ; KILL statement dispatch (token appended
         PUSH    BC              ; after BLOAD, so it has no WORDTB entry)
-        JP      GETCHR
-
-BVJMP:  LD      BC,BINLOADV     ; BITMAP statement dispatch (token appended
-        PUSH    BC              ; after PLAY, so it has no WORDTB entry)
         JP      GETCHR
 
 RESTOR: EX      DE,HL           ; Save code string address
@@ -5050,10 +5039,17 @@ DKILLSET:
         RET     Z               ; Deleted
         JP      DIOERR          ; ?IO: not found / read / write error
 
-; BLOAD "name",address -- load a binary file from the FAT32 root
-; directory into RAM at address (e.g. a binary saved from the monitor
-; with W, then started with CALL address).  The destination must be
-; at or above the program area and below the $FE00 sector buffer.
+; BLOAD "name",address[,vram] -- load a binary file from the FAT32
+; root directory into RAM at address (e.g. a binary saved from the
+; monitor with W, then started with CALL address).  The destination
+; must be at or above the program area and below the $FE00 sector
+; buffer.  Optional third parameter: 0/omitted = RAM load as above;
+; 1 = load a 12288-byte Graphic 2 bitmap (6144 pattern bytes to VRAM
+; $0000 + 6144 colour bytes to $2000) straight into VRAM instead
+; (F32LVRAM; the address parameter is ignored, write 0).  Any other
+; third-parameter value is ?FC.  (No separate BITMAP keyword: CRUNCH
+; accepts prefix matches, so BITMAP's sibling name BLOADV tokenised
+; as BLOAD + variable V and gave ?TM.)
 BINLOAD:
         DEC     HL
         CALL    GETCHR
@@ -5078,7 +5074,53 @@ BINLOADADDR:
         CALL    DEINT           ; DE = address
         DEC     HL
         CALL    GETCHR
-        JP      NZ,SNERR        ; reject trailing text
+        JR      Z,BINLDGO       ; no third parameter: RAM load below
+        CALL    CHKSYN
+        defb    ','
+        PUSH    DE              ; save address across the flag evaluation
+        CALL    GETNUM          ; third parameter: VRAM flag
+        CALL    DEINT           ; DE = flag (0 = RAM, 1 = VRAM)
+        DEC     HL
+        CALL    GETCHR
+        JR      Z,BINLDCHK
+        POP     DE
+        JP      SNERR           ; reject trailing text
+BINLDCHK:
+        LD      A,D
+        OR      A
+        JR      NZ,BINLDERR2    ; flag >255 or negative: ?FC
+        LD      A,E
+        OR      A
+        JR      Z,BINLDRAM0     ; 0: RAM load at the saved address
+        CP      1
+        JR      Z,BINLDVRAM     ; 1: VRAM bitmap (address ignored)
+BINLDERR2:
+        POP     DE
+        JP      FCERR
+BINLDRAM0:
+        POP     DE              ; restore destination address
+        JR      BINLDGO
+BINLDVRAM:
+        POP     DE              ; discard address (ignored in VRAM mode)
+        PUSH    HL              ; save code pointer across the service calls
+        LD      A,2             ; SCREEN 2 first (VDP_INIT clears VRAM and
+        LD      (SCRMODE),A     ; sets the name table up; a SCREEN 2 after
+        LD      B,VDMODE        ; this would wipe the picture). Success
+        RST     $20             ; comes back as FDIRFOUND=2 because the
+        LD      HL,0            ; RST $20 trampoline restores AF (DKILL)
+        LD      (FPTR),HL       ; VRAM mode: no RAM destination buffer
+        LD      HL,$3000
+        LD      (FLEN),HL       ; capacity == exact bitmap size
+        XOR     A
+        LD      (FDIRFOUND),A
+        LD      B,F32VRAMSVC
+        RST     $20
+        POP     HL
+        LD      A,(FDIRFOUND)
+        CP      2
+        RET     Z               ; bitmap loaded
+        JP      DIOERR          ; ?IO: not found / wrong size / read error
+BINLDGO:
         PUSH    HL              ; save code pointer across the service call
         LD      HL,(BASTXT)
         CALL    CPDEHL          ; HL = program base, DE = address
@@ -5105,49 +5147,6 @@ BINLOADERR:
 BINLDERR:
         POP     HL
         JP      FCERR
-
-; BITMAP "name" -- load a Graphic 2 bitmap (exactly 12288 bytes:
-; 6144 pattern bytes to VRAM $0000, then 6144 colour bytes to $2000)
-; from the FAT32 root directory straight into VRAM (see F32LVRAM).
-; Forces SCREEN 2 first (VDP_INIT clears VRAM and sets the name
-; table up), so it must come from its own statement: a SCREEN 2 after
-; it would wipe the picture. Success comes back as FDIRFOUND=2
-; because the RST $20 trampoline restores AF, so carry/A from the
-; service routine do not reach this handler (same pattern as DKILL).
-BINLOADV:
-        DEC     HL
-        CALL    GETCHR
-        JP      Z,SNERR         ; a filename is required
-        CALL    EVAL
-        CALL    CHKFN1
-        DEC     HL
-        CALL    GETCHR
-        JP      NZ,SNERR        ; reject trailing text
-        PUSH    HL              ; save code pointer across the service calls
-        LD      HL,(DKNMPT)
-        LD      A,(DKLNPT)
-        CALL    CVT83
-        JR      NC,BVSET
-        POP     HL
-        JP      FCERR           ; bad 8.3 name
-BVSET:
-        LD      A,2             ; SCREEN 2 (see SCREEN statement)
-        LD      (SCRMODE),A
-        LD      B,VDMODE
-        RST     $20
-        LD      HL,0
-        LD      (FPTR),HL       ; VRAM mode: no RAM destination buffer
-        LD      HL,$3000
-        LD      (FLEN),HL       ; capacity == exact bitmap size
-        XOR     A
-        LD      (FDIRFOUND),A
-        LD      B,F32VRAMSVC
-        RST     $20
-        POP     HL
-        LD      A,(FDIRFOUND)
-        CP      2
-        RET     Z               ; bitmap loaded
-        JP      DIOERR          ; ?IO: not found / wrong size / read error
 
 DIOERR: LD      E,IO
         JP      ERROR
