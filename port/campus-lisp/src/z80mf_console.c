@@ -10,7 +10,6 @@
  * "long" is a 16-bit int, and %ld arguments arrive as int.
  */
 #include <stdio.h>
-#include <stdarg.h>
 #include "z80mf.h"
 
 static int pushback = -1;
@@ -104,11 +103,17 @@ static int print_long(long v)
     return n;
 }
 
+/* SDCC 3.8's va_arg macro miscompiles here (the %s pointer ends up
+ * loaded from wrong frame slots — visible as garbage instead of the
+ * format string). Walk the stack argument area manually instead:
+ * SDCC pushes arguments right-to-left with no padding, so the
+ * variadic arguments start right after the fmt parameter slot,
+ * exactly as va_start computes it. All consumed args are int-sized
+ * under -DSHORT (%ld included); without SHORT, %ld reads a long. */
 int printf(const char *fmt, ...)
 {
-    va_list ap;
+    unsigned char *ap = (unsigned char *)&fmt + sizeof(fmt);
     int n = 0;
-    va_start(ap, fmt);
     while (*fmt) {
         if (*fmt != '%') {
             putchar((unsigned char)*fmt++);
@@ -120,18 +125,23 @@ int printf(const char *fmt, ...)
             long v;
             fmt++;
 #ifdef SHORT
-            v = (long)va_arg(ap, int);
+            v = (long)*(int *)ap;
+            ap += sizeof(int);
 #else
-            v = va_arg(ap, long);
+            v = *(long *)ap;
+            ap += sizeof(long);
 #endif
             n += print_long(v);
         } else if (*fmt == 'd' || *fmt == 'i') {
-            n += print_long((long)va_arg(ap, int));
+            n += print_long((long)*(int *)ap);
+            ap += sizeof(int);
         } else if (*fmt == 'c') {
-            putchar(va_arg(ap, int));
+            putchar(*(int *)ap);
+            ap += sizeof(int);
             n++;
         } else if (*fmt == 's') {
-            char *s = va_arg(ap, char *);
+            char *s = *(char **)ap;
+            ap += sizeof(char *);
             while (*s) {
                 putchar((unsigned char)*s++);
                 n++;
@@ -150,6 +160,5 @@ int printf(const char *fmt, ...)
         if (*fmt)
             fmt++;
     }
-    va_end(ap);
     return n;
 }

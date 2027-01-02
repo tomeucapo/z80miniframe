@@ -22,7 +22,10 @@ ORG      := 0x9000
 # Campus options: SHORT (16-bit atoms; numbers -2047..2048) so the whole
 # system fits in RAM $9000-$F9FF together with its data structures.
 OPTS     := -DZ80MF -DSHORT -DLARGEMEM=1200 -DNOTIMER -DFORCE_LOWER
-CFLAGS   := -mz80 -Isrc $(OPTS)
+# --fsigned-char: Campus assumes a signed char (sccz80/host semantics:
+# err_msg returns -1 as char, EOF checks are <0); SDCC defaults to
+# unsigned char on Z80, which turns those into 255.
+CFLAGS   := -mz80 --fsigned-char -Isrc $(OPTS)
 
 all: $(BUILD)/campus.ihx $(BUILD)/campus.bin
 	@grep -E "__start|_main" $(BUILD)/campus.map | head -3
@@ -54,6 +57,15 @@ $(BUILD)/campus.ihx: $(BUILD)/campus.lnk $(BUILD)/crt0.rel $(BUILD)/clisp.rel \
 $(BUILD)/campus.bin: $(BUILD)/campus.ihx ihx2bin.py
 	python3 ihx2bin.py $< $@ 0xF9FF
 
+# Diagnostic build: same as `all` plus ;s=/;v= dumps in the REPL
+# (Z80MF_DEBUG in src/clisp.c). Output: build/campus_diag.bin
+diag:
+	rm -rf build-diag
+	$(MAKE) BUILD=build-diag OPTS="$(OPTS) -DZ80MF_DEBUG" all
+	cp build-diag/campus.bin build/campus_diag.bin
+	cp build-diag/campus.ihx build/campus_diag.ihx
+	md5sum build/campus_diag.bin
+
 host: $(BUILD)/clisp_host
 
 $(BUILD)/clisp_host: src/clisp.c $(BUILD)
@@ -65,4 +77,4 @@ $(BUILD):
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all host clean
+.PHONY: all host clean diag

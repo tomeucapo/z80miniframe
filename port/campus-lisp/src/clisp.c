@@ -729,16 +729,27 @@ toplevel(void)
   for (;;){
     t_stack_ptr = 0;
     printf("\n] ");             /* prompt */
-    if ((s = l_read()) < 0)     /* read */
+    if ((s = l_read()) < 0){     /* read */
+#ifdef Z80MF_DEBUG
+      printf(";read=%d\n", (int)s);
+#endif
       continue;
+    }
     if (s == TAG_EOF)           /* end of file */
       break;
     if (gc_protect(s) < 0)
       break;
-    if ((v = l_eval(s)) < 0)    /* eval */
+    if ((v = l_eval(s)) < 0){    /* eval */
+#ifdef Z80MF_DEBUG
+      printf(";s=%d v=%d\n", (int)s, (int)v);
+#endif
       continue;
+    }
     gc_unprotect(s);
         printf("\n");
+#ifdef Z80MF_DEBUG
+    printf(";s=%d v=%d\n", (int)s, (int)v);
+#endif
     (void) l_print(v);          /* print */
   }
 }
