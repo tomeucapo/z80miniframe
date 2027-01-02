@@ -184,7 +184,7 @@ FNCTAB: .WORD   SGN     ; B9
         .WORD   SNERR   ; BLOAD placeholder (statement only)
         .WORD   SNERR   ; KILL placeholder (statement only)
         .WORD   PLAYFN  ; PLAY() function (after the placeholders above)
-        .WORD   SNERR   ; BLOADV placeholder (statement only)
+        .WORD   SNERR   ; BITMAP placeholder (statement only)
 
 ; RESERVED WORD LIST
 
@@ -294,7 +294,9 @@ WORDS:  .BYTE   'E'+80H,"ND"
         .BYTE   'K'+80H,"ILL"   ; KILL "name" (appended after BLOAD, same reason)
         .BYTE   'P'+80H,"LAY"   ; PLAY (appended after KILL, same reason;
                                 ; statement and PLAY() function, as on MSX)
-        .BYTE   'B'+80H,"LOADV" ; BLOADV (appended after PLAY, same reason)
+        .BYTE   'B'+80H,"ITMAP" ; BITMAP (appended after PLAY, same reason;
+                                ; not BLOADV: CRUNCH accepts a prefix match,
+                                ; so BLOAD would win over BLOADV)
         .BYTE   80H             ; End of list marker
 
 ; KEYWORD ADDRESS TABLE
@@ -394,7 +396,7 @@ ZBLOAD  .EQU    0DFH            ; BLOAD (appended after SAVE, same reason)
 ZKILL   .EQU    0E0H            ; KILL (appended after BLOAD, same reason;
                                 ; BLOAD stays the highest token of saved programs)
 ZPLAY   .EQU    0E1H            ; PLAY (appended after KILL, same reason)
-ZBLOADV .EQU    0E2H            ; BLOADV (appended after PLAY, same reason)
+ZBITMAP .EQU    0E2H            ; BITMAP (appended after PLAY, same reason)
 
 ; ARITHMETIC PRECEDENCE TABLE
 
@@ -1380,7 +1382,7 @@ ONJMP:  SUB     ZEND            ; Is it a token?
         JP      Z,SNDJMP        ; Yes - dispatch it (not in WORDTB)
         CP      ZPLAY-ZEND      ; PLAY token (appended after KILL) ?
         JP      Z,PLYJMP        ; Yes - dispatch it (not in WORDTB)
-        CP      ZBLOADV-ZEND    ; BLOADV token (appended after PLAY) ?
+        CP      ZBITMAP-ZEND    ; BITMAP token (appended after PLAY) ?
         JP      Z,BVJMP         ; Yes - dispatch it (not in WORDTB)
         CP      ZFILES+1-ZEND   ; END to FILES ?
         JP      NC,SNERR        ; Not a key word - ?SN Error
@@ -1432,7 +1434,7 @@ KILLJMP: LD     BC,DKILL       ; KILL statement dispatch (token appended
         PUSH    BC              ; after BLOAD, so it has no WORDTB entry)
         JP      GETCHR
 
-BVJMP:  LD      BC,BINLOADV     ; BLOADV statement dispatch (token appended
+BVJMP:  LD      BC,BINLOADV     ; BITMAP statement dispatch (token appended
         PUSH    BC              ; after PLAY, so it has no WORDTB entry)
         JP      GETCHR
 
@@ -5104,7 +5106,7 @@ BINLDERR:
         POP     HL
         JP      FCERR
 
-; BLOADV "name" -- load a Graphic 2 bitmap (exactly 12288 bytes:
+; BITMAP "name" -- load a Graphic 2 bitmap (exactly 12288 bytes:
 ; 6144 pattern bytes to VRAM $0000, then 6144 colour bytes to $2000)
 ; from the FAT32 root directory straight into VRAM (see F32LVRAM).
 ; Forces SCREEN 2 first (VDP_INIT clears VRAM and sets the name
