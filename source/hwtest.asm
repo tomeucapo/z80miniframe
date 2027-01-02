@@ -5,8 +5,8 @@
 ;;
 ;; Devices covered: TMS9918 VRAM + graphics demo, AY-3-8910 PSG,
 ;; keyboard matrix, 8253 PIT tick rate, 16550 UART + PPI DIP switches
-;; and LEDs, CompactFlash (read-only), cassette motor/input, the
-;; reserved RAM sector buffer and the Atari-style joystick. Every
+;; and LEDs, CompactFlash (read-only), the reserved RAM sector buffer
+;; and the Atari-style joystick. Every
 ;; sub-test restores the state it temporarily changes (video mode and
 ;; colours, cassette motor, LED idle pattern, PSG keyboard I/O
 ;; directions) and returns to this menu.
@@ -21,7 +21,6 @@ include "ppi.inc"
                 extern PRHEXBYTE, PRHEXWORD
                 extern KB_READKEY
                 extern JOY_MONITOR
-                extern CASMON, CASMOF
                 extern CF_INIT, CF_READ_SECTOR
                 extern F32MNT
                 extern PPI_GETSWSTATE, PPI_LED_BLINK, PPI_IDL
@@ -73,8 +72,6 @@ MON_TEST::
 		JR Z, TSUB_UART
 		CP 'C'
 		JR Z, TSUB_CF
-		CP 'M'
-		JR Z, TSUB_TAPE
 		CP 'R'
 		JR Z, TSUB_RAM
 		CP 'J'
@@ -99,8 +96,6 @@ TSUB_PIT:	CALL TST_PIT
 TSUB_UART:	CALL TST_UART
 		JP MON_TEST
 TSUB_CF:	CALL TST_CF
-		JP MON_TEST
-TSUB_TAPE:	CALL TST_TAPE
 		JP MON_TEST
 TSUB_RAM:	CALL TST_RAM
 		JP MON_TEST
@@ -577,38 +572,6 @@ CF_FAIL:
 		CALL CON_NL
 		RET
 
-TST_TAPE:
-		LD HL, TST_TAPE_MSG
-		CALL CON_PRINT
-		CALL CASMON
-TAPE_LOOP:
-		CALL CON_CKINCHAR
-		JR Z, TAPE_SAMPLE
-		CALL CON_GETCHAR
-		CP ESCAPE
-		JR Z, TAPE_DONE
-		CP CTRLC
-		JR Z, TAPE_DONE
-		JR TAPE_LOOP
-TAPE_SAMPLE:
-		IN A,(CAS_PORT_IN)	; PA4 cassette comparator level
-		AND CAS_INPUT_MASK
-		JR Z, TAPE_ZERO
-		LD A,'1'
-		JR TAPE_OUT
-TAPE_ZERO:
-		LD A,'0'
-TAPE_OUT:
-		CALL CON_PUTC
-		LD BC,500
-		CALL PAUSE
-		JR TAPE_LOOP
-TAPE_DONE:
-		CALL CASMOF
-		LD HL, TST_TAPE_DONE_MSG
-		CALL CON_PRINT
-		RET
-
 TST_AUTO:
 		LD HL, TST_AUTO_MSG
 		CALL CON_PRINT
@@ -637,7 +600,6 @@ TST_MENU_MSG:	.BYTE CR,LF," * Hardware tests",CR,LF
 		.BYTE " P PIT ticks",CR,LF
 		.BYTE " U UART/DIP/LED + echo",CR,LF
 		.BYTE " C CompactFlash (read-only)",CR,LF
-		.BYTE " M Cassette motor/input",CR,LF
 		.BYTE " R RAM sector buffer",CR,LF
 		.BYTE " J Joystick (Atari)",CR,LF
 		.BYTE " A Automatic (safe tests)",CR,LF
@@ -685,9 +647,6 @@ TST_CF_SIG_BAD_MSG: .BYTE " (no 55AA sig)",CR,LF,0
 TST_CF_FAT_OK_MSG: .BYTE "FAT32 mount OK",CR,LF,0
 TST_CF_FAT_FAIL_MSG: .BYTE "FAT32 mount FAIL code=$",0
 TST_CF_FAIL_MSG: .BYTE "CF FAIL status=$",0
-
-TST_TAPE_MSG:	.BYTE CR,LF,"Cassette: motor on, PA4 level shown; PLAY tape, ESC exits",CR,LF,0
-TST_TAPE_DONE_MSG: .BYTE CR,LF,"Cassette motor off OK",CR,LF,0
 
 TST_AUTO_MSG:	.BYTE CR,LF," * Automatic tests",CR,LF,0
 TST_AUTO_DONE_MSG: .BYTE "Automatic tests done",CR,LF,0
